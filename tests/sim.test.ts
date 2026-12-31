@@ -21,6 +21,9 @@ import "./rangs.test";
 import "./reveil.test";
 import "./production.test";
 import "./fleches.test";
+import "./delais.test";
+import "./reserves_hautes.test";
+import "./moralite.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";
@@ -1619,6 +1622,7 @@ test("D99 : un mort qu'aucun choix n'évite ne coûte pas d'étoile, et les donn
   sc.forEach((s, i) => fouiller(s, `s0${i + 1}`));
   fouiller(EV_GENERIQUES, "generiques");
   fouiller(EV_PRODUCTION, "production");
+  fouiller((await import("../src/data/scenarios/reserves_hautes")).EV_RESERVES, "reserves");
   fouiller(EV_INFLUENCE, "influence");
   for (const t of TRAMES) fouiller(t, (t as { id?: string }).id ?? "trame");
   assert.deepEqual(fautes, []);
@@ -1864,4 +1868,30 @@ test("D285 : on peut attirer une deuxième bande vers la même escouade", async 
   assert.ok(B.provoquer(a, 6, 1, carte));
   assert.equal(B.refusProvocation(b, 6, 1, carte), null, "pas de refus « Une autre bande vient déjà »");
   assert.ok(B.provoquer(b, 6, 1, carte));
+});
+
+test("D344 : une bande réveillée par un combat voisin le soutient, puis le rejoint, sans aller prendre une autre région", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  // 3 = combat (escouade contre une bande) ; 5 voisine de 3 et de 7 ; 7 est à nous, sans escouade
+  const V: Record<number, number[]> = { 0: [1], 1: [0, 2], 2: [1, 3], 3: [2, 5], 5: [3, 6, 7], 6: [5], 7: [5, 8], 8: [7] };
+  const carte = { voisins: (id: number) => V[id] ?? [], possede: (id: number) => id <= 3 || id === 7 || id === 8, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  const B = new Bataille();
+  const a = B.ajouterBande("morts", 2, 3, 0);
+  a.dort = false;
+  const b = B.ajouterBande("morts", 1, 5, 0);
+  b.dort = true; b.corrompt = false; B.corruption[5] = 100; b.dortSur = 5;
+  const e = { id: 1, tuile: 3, pv: 400, pvMax: 400, xp: 0 };
+  let j = 0, ailleurs = false, vuOeil = false;
+  while (j < 10 && !B.combatSur(3)) { j += 0.25; B.avance(j, [e], 0, carte); }
+  assert.ok(B.combatSur(3), "combat ouvert en 3");
+  while (j < 200 && B.combatSur(3)) {
+    j += 0.25; B.avance(j, [e], 0, carte);
+    if ((b.vers ?? b.tuile) === 7 || b.tuile === 7) ailleurs = true;
+    if (B.combatSur(3) && b.attiree) vuOeil = true;
+  }
+  assert.ok(!ailleurs, "elle ne part pas prendre la région 7");
+  assert.ok(vuOeil, "œil rouge pendant qu'elle soutient");
+  // le combat fini, notre escouade tient toujours la région : la bande y entre
+  for (let k = 0; k < 120 && !B.combatSur(3) && b.pv > 0; k++) { j += 0.25; B.avance(j, [e], 0, carte); }
+  assert.ok(B.combatSur(3) || b.tuile === 3 || b.vers === 3, "elle rejoint le combat");
 });

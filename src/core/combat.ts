@@ -106,6 +106,8 @@ export interface Bande {
   provoqueA?: number;
   /** D285 : attirée par le joueur ; garde son œil rouge jusqu'au combat. */
   attiree?: boolean;
+  /** D344 : région du combat voisin qui l'a réveillée ; elle le soutient, puis s'y rend dès qu'il cesse. */
+  ecoute?: number;
 }
 
 /**
@@ -394,6 +396,12 @@ export class Bataille {
         if (dormait) { b.dort = false; b.eveilA = jour; }
         b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + EVEIL_JOURS);
         if (dormait && carte.cachee?.(b.tuile) && !this.surprises.includes(c.tuile) && this.surprisePossible()) { this.surprises.push(c.tuile); this.surprisesFaites++; }
+        // D344 (Thomas, 30/12 : « des squelettes qui ont entendu le bruit de la cellule d'à côté. Donc il y a eu l'œil rouge.
+        // Ils ont quand même préféré aller conquérir une cellule où mes soldats n'étaient pas présents, plutôt que de
+        // rejoindre le combat ») : une bande libre réveillée par le combat d'une de nos escouades le soutient sans partir
+        // ailleurs (œil gardé), puis entre dans la région du combat dès qu'il cesse, si nos troupes la tiennent encore
+        const libre = !b.butFixe && !b.incendie && !b.gardien && !this.combatSur(b.tuile) && !(b.corrompt && (this.corruption[b.tuile] ?? 0) < 100);
+        if (libre && b.ecoute === undefined && allies.some((e) => e.tuile === c.tuile && e.vers === undefined && (e.pv ?? 0) > 0)) { b.ecoute = c.tuile; b.attiree = true; }
       }
     }
     // D254 (Thomas 28/12 13 h 28 : « je suis sur une cellule à côté d'une escouade qui dort et elle ne m'attaque pas ») :
@@ -444,6 +452,15 @@ export class Bataille {
             continue;
           }
         }
+      }
+      // D344 : réveillée par un combat voisin, elle reste et le soutient tant qu'il dure, puis y entre
+      if (b.ecoute !== undefined) {
+        const T = b.ecoute;
+        if (this.combatSur(T) && carte.voisins(b.tuile).includes(T)) { b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + 1); continue; }
+        b.ecoute = undefined;
+        const tenue = allies.some((e) => e.tuile === T && e.vers === undefined && (e.pv ?? 0) > 0) || carte.possede(T);
+        if (tenue && T !== carte.citadelle && carte.voisins(b.tuile).includes(T) && !occupee(T, b) && !eau(T)) { b.corrompt = false; this.lancerPas(b, T, jour, carte); continue; }
+        b.attiree = undefined;
       }
       // C543 : sur un lac, une bande ne s'arrête pas : ni annexion, ni repos, ni sommeil ; elle reprend sa route
       if (eau(b.tuile)) {

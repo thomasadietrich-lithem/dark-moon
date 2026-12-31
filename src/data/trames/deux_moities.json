@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 14,
+ "revision": 15,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -21,6 +21,7 @@
    "c": 20
   },
   "peur": 20,
+  "contact_jours": 55,
   "cases": [
    {
     "min": 1,
@@ -42,8 +43,8 @@
   {
    "id": "hautecombe",
    "anneau": [
-    6,
-    6
+    5,
+    5
    ],
    "biomes": [
     "argile",
@@ -72,7 +73,7 @@
   {
    "id": "bout",
    "anneau": [
-    5,
+    4,
     9
    ],
    "pas_lac": true,
@@ -89,7 +90,7 @@
   {
    "id": "champ",
    "anneau": [
-    5,
+    4,
     9
    ],
    "biomes": [

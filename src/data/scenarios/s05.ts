@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 82,
+ "revision": 84,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -1061,7 +1061,11 @@ export const S05: Scenario = {
          "effets": {
           "p": 1
          },
-         "texte": "Le noyé est revenu trois fois contre les barques. Les pêcheurs ne sortent plus seuls."
+         "texte": "Le noyé est revenu trois fois contre les barques. Les pêcheurs ne sortent plus seuls.",
+         "jours": [
+          6,
+          10
+         ]
         },
         {
          "effets": {},
@@ -1071,7 +1075,11 @@ export const S05: Scenario = {
          "texte": "Au matin, les filets sont pleins : les poissons étaient venus au corps. Les pêcheurs les ont vendus sans dire d'où ils venaient."
         }
        ],
-       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
+       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé.",
+       "jours": [
+        1,
+        2
+       ]
       }
      }
     ]

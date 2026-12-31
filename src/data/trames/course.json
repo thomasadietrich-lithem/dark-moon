@@ -581,8 +581,8 @@
       "retour": {
        "texte": "Les graines que vous avez gardées ont poussé. Les champs donnent plus que le mois de nourriture espéré.",
        "jours": [
-        15,
-        30
+        60,
+        90
        ],
        "ecran": true,
        "gain": {

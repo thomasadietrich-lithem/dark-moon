@@ -126,5 +126,17 @@ export const NIVEAUX = {
   3: { nom: "Rude", stocks: 0.75, influence: 8 },
 } as Record<number, { nom: string; stocks: number; influence: number }>;
 
+/**
+ * D330 (Thomas, 2026-12-30 : « J'ai presque pas d'attaque pendant l'objectif 1 ») : jour où la garde commence dans une partie
+ * libre, puis jours sans ennemi au contact avant qu'une petite bande (un crâne) vienne, par niveau. Avant, rien ne sortait hors
+ * de l'histoire avant la fin de la première année, soit presque toute la partie. Les grosses sorties attendent toujours l'an 2.
+ * Une intrigue peut demander moins de calme (depart.contact_jours, « La route d'Hautecombe » : 55).
+ */
+export const CONTACT_LIBRE: Record<number, { contact_des: number; contact_jours: number }> = {
+  1: { contact_des: 0, contact_jours: 110 },
+  2: { contact_des: 0, contact_jours: 95 },
+  3: { contact_des: 0, contact_jours: 80 },
+};
+
 /** Plus grande graine (on l'affiche en entier : six chiffres au plus). */
 export const GRAINE_MAX = 999999;

@@ -12,6 +12,8 @@ import { S07 } from "./scenarios/s07";
 import { S08 } from "./scenarios/s08";
 import { S09 } from "./scenarios/s09";
 import { S10 } from "./scenarios/s10";
+import { S11 } from "./scenarios/s11";
+import { S12 } from "./scenarios/s12";
 import { RESERVE } from "./scenarios/reserve";
 import { genererPartie, type PartieGeneree } from "../world/generation";
 import { ORDRE_C2, TRONC } from "./campagne2";
@@ -19,7 +21,7 @@ import { ACQUIS_DEPART } from "./technologies";
 
 export const MISSIONS: Scenario[] = [S01, S02, S03, S04, S05];
 /** Campagne 2, « Le mal des ardents » (D233) : chapitres écrits. Leur ordre est dans campagne2.ts. Les menus ne la montrent que si ses îles sont embarquées. */
-export const CAMPAGNE_2: Scenario[] = [S06, S07, S08, S09, S10];
+export const CAMPAGNE_2: Scenario[] = [S06, S07, S08, S09, S10, S11, S12];
 const ecrite = (mission: number): boolean => CAMPAGNE_2.some((s) => s.mission === mission);
 
 /** Campagne et chapitre d'une mission : la mission 6 est le chapitre 3 de la campagne 2 (D326). */

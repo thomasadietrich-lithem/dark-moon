@@ -153,6 +153,8 @@ export class AnimatedMap {
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
   /** Campagne 2 : le mal des ardents, au sol (taches, plants) puis par-dessus (pastilles). */
   dessinerMaladie: ((g: CanvasRenderingContext2D, px: number, couche: "sol" | "dessus") => void) | null = null;
+  /** D334 : la pastille « Infectée » est au même endroit que le nom de la région touchée. */
+  sansNom?: (id: number) => boolean;
   dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume") => void) | null = null;
   /** Cases reliées à une case (terre ou pont). */
   private anneaux: number[] = [];
@@ -275,6 +277,33 @@ export class AnimatedMap {
   private reprisesAnim = new Map<number, number>();
   /** C469 (Thomas, 2026-12-21, §9 du brief troupes) : la case reprise s'anime (cendre qui s'efface, liseré doré). */
   animerReprise(id: number): void { this.reprisesAnim.set(id, performance.now() / 1000); }
+  /**
+   * D328 : l'ancienne carte rend tout de suite la mémoire de ses calques (sinon elle attend le ramasse-miettes, et un
+   * téléphone peut fermer la page avant). Vide les canevas et les images qu'elle garde, à un ou deux niveaux.
+   */
+  liberer(): void {
+    const vus = new Set<object>();
+    const vider = (v: unknown, n: number): void => {
+      if (v instanceof HTMLCanvasElement) { v.width = 0; v.height = 0; return; }
+      if (v instanceof HTMLImageElement) { v.removeAttribute("src"); return; }
+      if (typeof ImageBitmap !== "undefined" && v instanceof ImageBitmap) { v.close(); return; }
+      if (n <= 0 || !v || typeof v !== "object" || vus.has(v) || v instanceof Node || ArrayBuffer.isView(v)) return;
+      vus.add(v);
+      if (v instanceof Map) { for (const x of v.values()) vider(x, n - 1); v.clear(); return; }
+      if (v instanceof Set) { for (const x of v) vider(x, n - 1); v.clear(); return; }
+      if (Array.isArray(v)) { for (const x of v) vider(x, n - 1); return; }
+      for (const x of Object.values(v)) vider(x, n - 1); // objets de la carte aussi (brouillard, météo…)
+    };
+    for (const v of Object.values(this)) vider(v, 4);
+    this.ready = false;
+  }
+  /** D328 : la carte d'une nouvelle île reprend le contexte WebGL de l'ancienne (un navigateur en limite le nombre). */
+  reprendreGL(ancienne: AnimatedMap): void {
+    if (ancienne.gl === undefined) return;
+    this.gl = ancienne.gl;
+    ancienne.gl = null;
+    this.gl?.oublierTextures();
+  }
   /** C464 : WebGL même sans vraie carte graphique (essais, « ?gl=1 »). */
   forcerWebGL = false;
   /** C464 : la carte est-elle dessinée en WebGL à cette image ? (essais, mesure) */
@@ -300,6 +329,8 @@ export class AnimatedMap {
   /** Couleur du ciel au-delà de la carte (lue sur la texture des nuages). */
   ciel = "#8e8aa8";
   private sols = new Map<Saison, HTMLImageElement>();
+  /** D328 : les sols de la carte sont là (sinon elle se dessine en noir) ; le voile du passage attend ce moment. */
+  get solsCharges(): boolean { return SAISONS.every((k) => this.sols.has(k)); }
   ready = false;
   private neighbors: Set<number>[] = [];
   /**
@@ -1648,6 +1679,8 @@ export class AnimatedMap {
   prixAnnonce = new Map<number, { or: number; dans: number }>();
   /** D329 : régions cachées regardées par une escouade au repos (région regardée → région de l'escouade). */
   regardes = new Map<number, number>();
+  /** D333 : escouade touchée (au repos) : son milieu dessiné et sa région, pour le lien vers sa lentille. */
+  lienRegard: { tuile: number; x: number; y: number } | null = null;
   private pieceOr = (() => { const i = new Image(); i.src = __PIECE_OR__; return i; })();
   /** D11 : patrouilles (2 soldats sous la loupe dans la case voisine) et leur étiquette « Explorer ». */
   patrouilles: { id: number; cible: number; x: number; y: number; lx: number; ly: number; rang: number; n: number; avant: number; prix: number }[] = [];
@@ -1676,17 +1709,27 @@ export class AnimatedMap {
   private foyersActifsVus = new Set<number>();
 
   /** D58 : vrilles, mur magique et tas d'os des cases foyers (sous la brume, sous les troupes). */
+  /** D345 : autour d'une Herboristerie bâtie, les racines maudites reculent (centre et demi-axes, unités de carte). */
+  clairieres = new Map<number, { x: number; y: number; rx: number; ry: number }>();
   private dessinerFoyersOs(g: CanvasRenderingContext2D): void {
     const now = performance.now(), t = now / 1000;
     for (const [id, f] of this.foyersOs) {
       if (this.hidden.has(id)) continue;
+      const cl = this.clairieres.get(id), b0 = this.bounds[id];
+      if (cl && b0) {
+        g.save();
+        g.beginPath();
+        g.rect(b0.x0 - 40, b0.y0 - 40, b0.x1 - b0.x0 + 80, b0.y1 - b0.y0 + 80);
+        g.ellipse(cl.x, cl.y, cl.rx, cl.ry, 0, 0, Math.PI * 2);
+        g.clip("evenodd");
+      }
       let C = this.calquesFoyers.get(id);
       if (C === undefined) {
         const b = this.bounds[id], fi = this.fiches[id];
         C = b && fi ? calquesFoyer(id, b.x0, b.y0, b.x1, b.y1, fi.x, fi.y, (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && this.ids[y * MW + x] === id + 1) : null;
         this.calquesFoyers.set(id, C);
       }
-      if (!C) continue;
+      if (!C) { if (cl && b0) g.restore(); continue; }
       let k = 1;
       if (!f.eteint) this.foyersActifsVus.add(id);
       else if (this.foyersActifsVus.has(id)) {
@@ -1694,6 +1737,7 @@ export class AnimatedMap {
         k = Math.max(0, 1 - (now - this.purifieA.get(id)!) / FONDU_PURIFIE);
       } else k = 0;
       dessinerFoyer(g, C, k, t, f.force);
+      if (cl && b0) g.restore();
     }
   }
 
@@ -1779,21 +1823,56 @@ export class AnimatedMap {
    * avec un reflet, cerclé de laiton. Elle ne dévoile rien (la brume reste), elle dit seulement « on regarde là ».
    */
   private dessinerLongueVue(g: CanvasRenderingContext2D, px: number, t: number): void {
-    for (const [id] of this.regardes) {
+    for (const [id, de] of this.regardes) {
       if (!this.hidden.has(id) || !this.fiches[id]) continue;
       const pts = this.cheminLentille(id), n = pts.length;
       const u = (((t + id * 1.7) / REGARD.tour) % 1) * n, i = Math.floor(u), q = u - i;
       const [ax, ay] = pts[i % n], [bx, by] = pts[(i + 1) % n];
       const x = ax + (bx - ax) * q, y = ay + (by - ay) * q;
       // Thomas (30/12 16 h 04 : « Fait passer la lentille en transparence à travers les nuages, et vérifie que c'est la
-      // même lentille en plus petite ») : la lentille des éclaireurs, plus petite, à demi fondue dans la brume ; le
-      // verre reste vide (rien de la région ne se dévoile)
+      // même lentille en plus petite ») : la lentille des éclaireurs, plus petite, à demi fondue dans la brume
       const r = this.largeurCase() * 0.2 * REGARD.taille;
+      // Thomas (30/12 17 h 29 : « faut juste qu'on puisse voir à travers les nuages ») : dans le verre, la brume s'efface
+      // et le terrain de la région se voit, comme sous la lentille de l'Éclaireur ; seulement dans cette région (jamais
+      // une voisine grisée ou fermée), seulement le sol peint (ni troupes, ni lieux) ; rien ne reste après son passage
+      const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
+      const sol = this.sols.get(sais) ?? this.sols.get("ete"), bord = this.contourCase(id);
+      if (sol && bord.length > 3) {
+        g.save();
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+        g.beginPath(); bord.forEach(([bx2, by2], k) => (k ? g.lineTo(bx2, by2) : g.moveTo(bx2, by2))); g.closePath(); g.clip();
+        g.globalAlpha = REGARD.net;
+        g.drawImage(sol, 0, 0, MW, MH);
+        g.restore();
+      }
+      // D333 (Thomas, 30/12 : « Ne l'afficher qu'au clic […] une forme arrondie qui fasse des vagues », « en doré »,
+      // « Tu peux faire onduler ? », force 2 choisie le 31/12) : seulement pour l'escouade touchée
+      if (this.lienRegard && this.lienRegard.tuile === de) this.dessinerLienRegard(g, px, t, this.lienRegard.x, this.lienRegard.y - 6, x, y, r);
       g.save();
       g.globalAlpha = REGARD.opacite;
       this.lentille(g, x, y, r, px);
       g.restore();
     }
+  }
+
+  /** D333 : fil de petits points d'or pâle, en grande courbe souple, parcouru par une vague, de l'escouade au bord du verre. */
+  private dessinerLienRegard(g: CanvasRenderingContext2D, px: number, t: number, sx: number, sy: number, x: number, y: number, r: number): void {
+    const d = Math.hypot(x - sx, y - sy);
+    if (d <= r + 8) return;
+    const Lp = REGARD.lien, ux = (x - sx) / d, uy = (y - sy) / d, nx = -uy, ny = ux, L = d - r - 4, N = 48;
+    g.save();
+    g.beginPath();
+    for (let k = 0; k <= N; k++) {
+      const q = k / N, env = Math.sin(Math.PI * q);
+      const off = env * Lp.courbe * L * (1 + Lp.respire * Math.sin(t * 0.5)) + env * Lp.vague * Math.sin(2 * Math.PI * (q * Lp.vagues - t * Lp.vitesse));
+      const X = sx + ux * (6 + L * q) + nx * off, Y = sy + uy * (6 + L * q) + ny * off;
+      if (k) g.lineTo(X, Y); else g.moveTo(X, Y);
+    }
+    g.lineCap = "round"; g.lineJoin = "round";
+    g.setLineDash([0.1, Lp.ecart * px]); g.lineDashOffset = -t * 6 * px;
+    g.globalAlpha = 0.55; g.strokeStyle = "rgba(40,28,12,1)"; g.lineWidth = Lp.bord * px; g.stroke();
+    g.globalAlpha = 0.95; g.strokeStyle = "rgba(255,226,150,1)"; g.lineWidth = Lp.epaisseur * px; g.stroke();
+    g.restore();
   }
 
   private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number, dessusBrume = false): void {
@@ -3456,7 +3535,7 @@ export class AnimatedMap {
       const bat = this.batiments.get(f.id);
       const res = f.ressource ?? null;
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? res ?? (f.ressource ? "aucune" : "friche")), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
+      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

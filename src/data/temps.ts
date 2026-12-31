@@ -25,11 +25,14 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m5:pierre30": [125, 175, 260], "m5:age4": [340, 485, 710], "m5:mine_fer": [25, 45, 75], "m5:mine": [250, 350, 520],
   "m5:soldats2": [40, 60, 110], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
   // campagne 2 (D233, 2026-12-27) : première mesure, robot moyen, 4 parties par chapitre
-  "m6:terres": [32, 45, 67], "m6:champs": [22, 32, 48], "m6:recherche": [22, 32, 48], "m6:herboristerie": [40, 55, 80], "m6:remedes": [50, 70, 104], "m6:maisons": [40, 60, 90], "m6:final": [32, 45, 67],
-  "m7:cueillettes": [86, 120, 178], "m7:champs": [36, 50, 74], "m7:moulin": [22, 32, 48], "m7:remedes": [173, 240, 355], "m7:final": [43, 60, 89],
-  "m8:villages": [72, 100, 148], "m8:champs": [58, 80, 118], "m8:cueillettes": [151, 210, 311], "m8:age3": [101, 140, 207], "m8:final": [79, 110, 163],
-  "m9:maison": [48, 68, 100], "m9:elevages": [29, 42, 62], "m9:remedes10": [145, 205, 300], "m9:braseros5": [42, 60, 88], "m9:final": [100, 145, 210],
-  "m10:peur30": [85, 120, 175], "m10:moulin": [22, 32, 48], "m10:sains20": [460, 655, 960], "m10:final": [180, 255, 375],
+  "m6:terres": [32, 45, 67], "m6:moulin": [22, 32, 48], "m6:recherche": [22, 32, 48], "m6:herboristerie": [40, 55, 80], "m6:remedes": [50, 70, 104], "m6:maisons": [40, 60, 90], "m6:final": [32, 45, 67],
+  "m7:cueillettes": [149, 211, 310], "m7:age3": [114, 162, 238], "m7:remedes": [25, 45, 75], "m7:final": [42, 60, 88],
+  "m8:villages": [52, 73, 108], "m8:cueillettes": [30, 45, 75], "m8:champs2": [42, 60, 90], "m8:final": [100, 145, 212],
+  "m9:maison": [48, 68, 100], "m9:remedes10": [115, 162, 238], "m9:elevages": [48, 68, 100], "m9:braseros5": [45, 64, 94], "m9:final": [54, 76, 112],
+  "m10:peur30": [85, 120, 175], "m10:moulin": [22, 32, 48], "m10:reserve3": [111, 157, 231], "m10:final": [180, 255, 375],
+  // D326 (2026-12-30) : deux chapitres d'ouverture, robot moyen, 8 parties chacun
+  "m11:moulin_duc": [25, 45, 75], "m11:huit_regions": [97, 138, 202], "m11:reserve_duc": [37, 53, 78], "m11:grain_duc": [72, 102, 150], "m11:final": [76, 107, 158],
+  "m12:escouade": [25, 45, 75], "m12:briqueterie_route": [80, 114, 168], "m12:purifier_route": [174, 246, 362], "m12:route": [42, 60, 88], "m12:final": [122, 174, 256],
 };
 
 /**
@@ -43,7 +46,7 @@ export const SANS_SABLIER = new Set(["m5:tenir", "m5:reserve80", "m5:peur30"]);
 export const TEMPS_LIBRE: Record<string, Temps> = {
   // D243 (2026-12-28) : toutes les trames remesurées au robot moyen, 6 à 8 parties chacune
   rg_audiences: [195, 275, 405], rg_taxe: [25, 35, 50], rg_age: [145, 205, 300], rg_coffre: [105, 150, 220], rg_garenne: [70, 100, 150], "regence:final": [80, 110, 165],
-  dm_route: [210, 300, 440], dm_embuscade: [65, 95, 140], dm_feux: [65, 95, 135], dm_champ: [40, 55, 80], dm_maisons: [35, 50, 75], "deux_moities:final": [65, 95, 140],
+  dm_route: [160, 225, 330], dm_embuscade: [65, 95, 140], dm_feux: [65, 95, 135], dm_champ: [40, 55, 80], dm_maisons: [35, 50, 75], "deux_moities:final": [65, 95, 140],
   tb_ble: [25, 35, 50], tb_reserve: [120, 175, 255], tb_camp: [30, 40, 60], tb_pop: [60, 90, 130], tb_garder: [80, 115, 170], "bouches:final": [110, 155, 230],
   pp_armes: [25, 35, 50], pp_ferme: [30, 40, 60], pp_village: [70, 100, 150], pp_feux: [195, 280, 410], pp_bourg: [65, 95, 135], "pays_perdu:final": [145, 205, 300],
   in_cabane: [25, 35, 55], in_peur: [140, 200, 290], in_nids: [90, 130, 190], in_taxe: [25, 35, 50], in_bois: [75, 110, 160], "insomnie:final": [95, 135, 195],
@@ -65,10 +68,10 @@ export const TRAMES_A_MESURER = new Set<string>([]);
  * référence en jours de jeu, au lieu de 540 pour toutes. Référence = 1,1 × la médiane des victoires du robot moyen
  * (campagne 0.0.379 / 0.0.392, parties libres 0.0.363). Au-delà, −1 étoile par tranche de PAS_ETOILE × la référence.
  */
-export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480 };
+export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480, 11: 400, 12: 420 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 435, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /**

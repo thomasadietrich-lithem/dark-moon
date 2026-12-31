@@ -1,5 +1,28 @@
 # Journal des versions
 
+## 0.0.469
+- D328 : la carte change sans recharger la page (plein écran gardé) ; plus d'écran de chargement, le menu s'efface en fondu, un croissant si l'attente dépasse 1,5 s
+- D351, D359, D360, D356 : nouvelle production de remèdes, objectifs raccourcis, bois du « Jour des rechutes », notification « Morts de faim » (NARRATION)
+- D345 : l'Herboristerie dessinée sur sa lande, fioles et plantations, les racines reculent autour (BÂTIMENTS)
+- D333 : au toucher d'une escouade qui regarde à la longue-vue, un fil d'or pâle ondulant la relie à la lentille (TROUPES)
+- D363 : six succès de moralité, famille « Conscience »
+
+## 0.0.468
+- D329 v3 : longue-vue, le sol se voit à travers le verre ; le prix d'exploration baisse de 1 or tous les 6 jours
+- D337 : plus de « Aucun danger. » dans les notifications, la colonne reste vide
+- D346 : une récolte de remèdes fait monter un picto « +1 », comme les autres productions (plus de jauge)
+- D344 : une bande réveillée par un combat voisin reste et le soutient, puis entre dans la région du combat
+- D340 : la longue-vue ne vise plus une région déjà en exploration
+- D352 : les pêcheurs se bâtissent sur pilotis quand le lac couvre la région (nouvelles cartes de la Campagne 2)
+- D361 : le trait de soutien de la citadelle part du centre de son dessin, à chaque niveau
+- D343 : une conséquence arrive après son délai (« La porte clouée »), jamais sur une autre fenêtre
+- D362, D348 : la tache d'une région infectée s'installe, s'aggrave puis recule après le soin ; l'étiquette dit seulement « Infectée »
+- D300 (rouvert) : la fenêtre « Conséquence » attend la fête de l'objectif atteint, 4 s au plus
+- D339 : onglet « Vos choix » sur l'écran de fin (jauge et trois choix qui ont compté)
+- D357 : cinq événements quand l'or, les remèdes, les briques ou la pierre restent trop hauts un mois
+- D355 : une toux au loin quand la maladie gagne une région (une fois par région, 30 s au moins entre deux ; BigSoundBank 0488, CC0)
+- D336 : l'ombre qui bat au bord de l'écran quand la Peur passe 70, plus forte à 90
+
 ## 0.0.467
 - D329 : longue-vue : une escouade au repos à côté d'une région cachée fait baisser son prix d'exploration (1 or tous les 3 jours, jamais sous 2), avec la lentille des éclaireurs en plus petit.
 - D300 (réglage) : une fenêtre attend la fête de l'objectif 4 s au plus ; les suites différées d'un choix n'attendent plus la fête (elles faisaient perdre « Insomnie »).

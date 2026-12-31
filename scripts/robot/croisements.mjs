@@ -81,7 +81,7 @@ async function unePartie(nav, adresse, qui) {
         if (suite !== undefined) { bd.cible = suite; bd.vers = suite; bd.depart = jour + dec; bd.arrivee = bd.depart + 4; }
         const part = type === 3 ? jour + dec + 1.6 + hasard() * 1.6 : jour + hasard() * 4;
         const [x0, y0] = place(a), [x1, y1] = place(vers);
-        let parti = false, touche = null, combat = false, repli = false, min = Infinity, vuP = null, vuQ = null;
+        let parti = false, touche = null, combat = false, repli = false, autre = false, min = Infinity, vuP = null, vuQ = null;
         for (let k = 0; k < 170; k++) {
           h.vitesse = 2; h.enPause = false;
           if (!parti && h.jour >= part) {
@@ -89,7 +89,12 @@ async function unePartie(nav, adresse, qui) {
             if (B.combats.length) repli = true;
             else { const p = d.positionsEscouades().find(([id]) => id === 77)?.[1]; e.ox = p?.x ?? x0; e.oy = p?.y ?? y0; j.envoyer(77, vers, h.jour, Math.hypot(x1 - e.ox, y1 - e.oy) / (m.longueur ?? 1)); }
           }
+          // fil DÉMO (0.0.468) : une bande née pendant l'essai (D330 : parties libres moins calmes au début) attendait
+          // sur la région d'arrivée et le combat contre ELLE passait pour un combat ouvert ailleurs ; seule la bande de
+          // l'essai reste sur la carte, et un combat qui ne la concerne pas annule le cas
+          for (let i = B.bandes.length - 1; i >= 0; i--) if (B.bandes[i] !== bd) B.bandes.splice(i, 1);
           H.avancer(50);
+          if (B.combats.length && B.bandes.some((x) => x !== bd && B.combats.some((c) => c.tuile === x.tuile)) && !B.combats.some((c) => c.tuile === bd.tuile)) { autre = true; break; }
           if (B.combats.length) {
             combat = true;
             // D166 (Thomas, 26/12 : « le combat s'est téléporté sur la case du dessous ») : la mêlée s'ouvre dans la
@@ -105,7 +110,7 @@ async function unePartie(nav, adresse, qui) {
           if (touche !== null && h.jour - touche > 1) break;
           if (h.jour - jour > 16) break;
         }
-        if (repli || h.jour - jour < 0.2) continue;
+        if (repli || autre || h.jour - jour < 0.2) continue;
         out.cas++;
         if (combat || touche !== null) out.contacts++;
         if (!combat && touche !== null) out.defauts.push({ qui: partie, quoi: `${TYPES[type]} : escouade ${a} vers ${vers}, bande ${de}${suite === undefined ? " à l'arrêt" : ` vers ${suite}`}, se touchent (${Math.round(min)} px) sans combat` });
