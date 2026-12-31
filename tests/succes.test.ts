@@ -120,7 +120,8 @@ test("D363 : succès de Conscience, assez de choix et le bon côté de la jauge"
   assert.deepEqual(faits({ morale: { score: 60, justes: 5, durs: 1 } }), []);
   assert.deepEqual(faits({ morale: dur, victoire: false, cause: "peur" }), ["ce_qu_il_fallait"]);
   assert.deepEqual(faits({ morale: null }), []);
-  assert.deepEqual(chapitre(3, { morale: juste, etoilesPartie: 5, lunes: [100], faits: { ...faitsNeufs(), pertes: [105] } }), ["pain_partage", "aucun_sang"]);
+  assert.deepEqual(chapitre(3, { morale: juste, etoilesPartie: 5, morts: 0, lunes: [100], faits: { ...faitsNeufs(), pertes: [105] } }), ["pain_partage", "aucun_sang"]);
+  assert.deepEqual(chapitre(3, { morale: juste, etoilesPartie: 5, morts: 1, lunes: [100], faits: { ...faitsNeufs(), pertes: [105] } }), ["pain_partage"]);
   assert.deepEqual(chapitre(3, { morale: juste, etoilesPartie: 4, lunes: [100], faits: { ...faitsNeufs(), pertes: [105] } }), ["pain_partage"]);
   const p = neuf();
   decrocher(p, bilanDesFaits(fin({ morale: juste })), LISTE);
