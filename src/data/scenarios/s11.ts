@@ -24,7 +24,7 @@ export const S11: Scenario = {
   // D425 (Thomas, 31/12 : « assez sans intérêt », puis « Ok » au camp et aux affamés) : ce chapitre n'a que des brigands,
   // venus d'un camp visible dès le départ ; chaque vol réussi le fait grossir, et les choix aussi (D426)
   paix_jours: 90, bandes_max: [[0, 0]], surprises_max: 0, replis_brigands: 1,
-  camps: [{ id: "affames", region: CAMP, force: 2, force_max: 4, premier_raid: 25, raids_jours: 45 }],
+  camps: [{ id: "affames", region: CAMP, force: 3, force_max: 4, raid_moins: 1, premier_raid: 25, raids_jours: 35 }],
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   objectifs: [
@@ -32,6 +32,7 @@ export const S11: Scenario = {
     { id: "raid_duc", texte: "Chasser une bande venue voler le grain", categorie: "mil", mesure: { type: "raids_chasses", but: 1 }, action_attendue: "combat" },
     // D354 (Thomas, 30/12) : améliorer plutôt que s'étendre
     { id: "reserve_duc", texte: "Agrandir la Réserve de nourriture au niveau II", categorie: "eco", mesure: { type: "batiment", id: "depot_nourriture", niveau: 2 }, action_attendue: "construction" },
+    { id: "armes_duc", texte: "Rechercher l'Armement pour attaquer le camp", categorie: "mil", mesure: { type: "recherche", id: "armes1" }, action_attendue: "construction" },
   ],
   objectif_final: "Vider le camp des brigands sur la lande",
   objectif_final_mesure: { type: "camp_vide", region: CAMP },

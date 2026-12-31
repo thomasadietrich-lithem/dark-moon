@@ -4021,7 +4021,8 @@ function foyersEnJeu(): boolean {
 /** Cases-foyers possibles, par priorité : scénario, cases perdues, cases corrompues, puis les 2 landes les plus proches. */
 function sourcesFoyers(): number[] {
   // C554 : jamais de foyer sur une case du joueur, même en cours de revendication
-  const libre = (id: number) => map.fiches[id] && !map.fermees.has(id) && map.fiches[id].biome !== "lac" && !map.statuts.get(id) && !campSur(jeu.brigands, id); // D427 : aucun mort ne sort d'un camp debout
+  const libre = (id: number) => map.fiches[id] && !map.fermees.has(id) && map.fiches[id].biome !== "lac" && !map.statuts.get(id) && !campSur(jeu.brigands, id) // D427 : aucun mort ne sort d'un camp debout
+    && !((SC as { camps?: CampEcrit[] }).camps ?? []).some((c) => c.region === id); // D425 : ni d'un camp du chapitre, même vidé
   const ecrits = ((SC as { foyers?: number[] }).foyers ?? []).filter(libre);
   const perdues = (jeu.perdues ?? []).filter((id) => libre(id) && !jeu.brigands?.prises.includes(id)); // D427
   const B = jeu.bataille;

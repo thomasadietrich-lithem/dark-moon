@@ -2745,6 +2745,7 @@ export const EN: Record<string, string> = {
   "Brûler leurs tentes pendant la nuit": "Burn their tents during the night",
   "Vos soldats ont brûlé la moitié des tentes. Le lendemain, des enfants dormaient dans la cendre.": "Your soldiers burned half the tents. The next day, children were sleeping in the ash.",
   "Les guetteurs du camp ont vu vos torches de loin. Un de vos hommes n'est pas rentré.": "The camp's lookouts saw your torches from afar. One of your men did not come home.",
+  "Rechercher l'Armement pour attaquer le camp": "Research Weapons to attack the camp",
   "Le grenier interdit": "The forbidden granary",
   "Trente familles affamées attendent devant un grenier du duc, plein de seigle. L'intendant du duc interdit de l'ouvrir et refuse de dire pourquoi.": "Thirty starving families wait outside one of the duke's granaries, full of rye. The duke's steward forbids opening it and refuses to say why.",
   "Faire chasser les familles par vos soldats": "Have your soldiers drive the families away",

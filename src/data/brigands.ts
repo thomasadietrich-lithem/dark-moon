@@ -31,6 +31,8 @@ export const CAMPS = {
   forceMax: 3,
   /** Crânes de la dernière bande qui sort d'un camp rendu. */
   derniere: 2,
+  /** D425 : part de vie que la garde retrouve chaque jour sans combat ; un assaut manqué se recommence presque de zéro. */
+  soinGarde: 0.02,
 };
 /** Camp posé par un chapitre (champ `camps` du scénario). */
-export interface CampEcrit { id: string; region: number; force: number; force_max?: number; premier_raid?: number; raids_jours?: number }
+export interface CampEcrit { id: string; region: number; force: number; force_max?: number; premier_raid?: number; raids_jours?: number; /** D425 : crânes de moins que le camp pour une bande de raid (1 au moins reste). */ raid_moins?: number }

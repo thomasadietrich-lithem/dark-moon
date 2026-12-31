@@ -18,6 +18,8 @@ export interface Camp {
   /** Jours entre deux raids, et jour du prochain. */
   raids: number;
   prochain: number;
+  /** D425 : crânes de moins pour une bande de raid. */
+  raidMoins?: number;
   /** Bande qui garde le camp. */
   garde: number;
   etat: "debout" | "detruit" | "rendu";
@@ -98,7 +100,7 @@ const garder = (b: Bande, region: number): void => {
 export function poserCamp(etat: EtatBrigands, B: Bataille, jour: number, c: CampEcrit, bande?: Bande): Camp {
   const g = bande ?? B.ajouterBande("brigands", c.force, c.region, jour);
   garder(g, c.region);
-  const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, etat: "debout" };
+  const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, raidMoins: c.raid_moins, etat: "debout" };
   etat.camps.push(camp);
   return camp;
 }
@@ -151,9 +153,11 @@ export function jourDesCamps(etat: EtatBrigands, B: Bataille, jour: number, nouv
   for (const c of etat.camps) {
     if (c.etat !== "debout") continue;
     if (!B.bandes.some((b) => b.id === c.garde && b.pv > 0)) { c.etat = "detruit"; r.detruits.push(c); continue; }
+    const g = B.bandes.find((b) => b.id === c.garde)!;
+    if (!B.combatSur(c.region)) g.pv = Math.min(g.pvMax, g.pv + g.pvMax * CAMPS.soinGarde);
     if (sansRaid || jour < c.prochain || B.combatSur(c.region) || B.bandes.some((b) => b.camp === c.id && b.pv > 0)) continue;
     const cible = cibleDe(c.region);
-    if (cible === null || !sortir(B, c, c.force, jour, cible, replis, carte)) { c.prochain = jour + 1; continue; }
+    if (cible === null || !sortir(B, c, Math.max(1, c.force - (c.raidMoins ?? 0)), jour, cible, replis, carte)) { c.prochain = jour + 1; continue; }
     c.prochain = jour + c.raids;
     r.partis.push(c);
   }
