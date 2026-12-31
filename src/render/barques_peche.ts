@@ -226,6 +226,42 @@ function croise(a: [number, number], b: [number, number], c: [number, number], d
   const o = (p: [number, number], q: [number, number], r: [number, number]) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
 }
+/**
+ * D366 (coordinateur, 31/12 : les barques des escouades font partie de la demande) : une barque de pêche s'écarte en
+ * douceur d'une barque d'escouade qui passe près d'elle, sans quitter l'eau libre ; elle reprend sa route ensuite.
+ */
+export const GARDE_ESCOUADE = 11;
+/**
+ * Les barques de pêche d'un lac s'écartent des barques d'escouade, et entre elles, en quelques passes : chacune n'avance
+ * que vers de l'eau libre. Les escouades ne bougent pas (leur place est celle du jeu).
+ */
+export function separer(ps: { x: number; y: number }[], escouades: [number, number][], eau: (x: number, y: number) => boolean): void {
+  if (!escouades.length) return;
+  for (let passe = 0; passe < 24; passe++) {
+    let bouge = false;
+    for (let i = 0; i < ps.length; i++) {
+      const p = ps[i];
+      let dx = 0, dy = 0;
+      const pousse = (ox: number, oy: number, garde: number, part: number) => {
+        const vx = p.x - ox, vy = p.y - oy, d = Math.hypot(vx, vy);
+        if (d >= garde) return;
+        const ux = d > 0.01 ? vx / d : Math.cos(i * 2.4), uy = d > 0.01 ? vy / d : Math.sin(i * 2.4);
+        dx += ux * (garde - d) * part; dy += uy * (garde - d) * part;
+      };
+      for (const [ox, oy] of escouades) pousse(ox, oy, GARDE_ESCOUADE, 1.1);
+      for (let j = 0; j < ps.length; j++) if (j !== i) pousse(ps[j].x, ps[j].y, ECART_BARQUES * 1.1, 0.6);
+      if (Math.hypot(dx, dy) < 0.05) continue;
+      // vers de l'eau libre : la poussée, sinon tournée de ±45° ou ±90°, sinon plus courte
+      const l = Math.hypot(dx, dy), a0 = Math.atan2(dy, dx);
+      essai: for (const k of [1, 0.6, 1.6, 0.3]) for (const da of [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36]) {
+        const x = p.x + Math.cos(a0 + da) * l * k, y = p.y + Math.sin(a0 + da) * l * k;
+        if (libre(eau, x, y)) { p.x = x; p.y = y; bouge = true; break essai; }
+      }
+    }
+    if (!bouge) break;
+  }
+}
+
 /** D366 ponton : part de sa place au quai, pêche à son coin, revient décharger à sa place. */
 function positionPonton(plan: Plan, id: number, b: number, t: number) {
   const port = plan.quai[b], spot = plan.coin[b], a = plan.aller[b];
@@ -309,7 +345,7 @@ function dessinerPaire(g: Ctx, pts: [number, number][], port: [number, number], 
 }
 
 /** Les barques de toutes les régions de Pêcheurs visibles. */
-export function dessinerBarquesPeche(g: Ctx, t: number, regions: { id: number; niveau: number; x: number; y: number; port?: [number, number]; repos?: boolean }[], eau: (id: number, x: number, y: number) => boolean, rayon: number, nuit: number, schema: SchemaBarques = B.schema, px = 1): void {
+export function dessinerBarquesPeche(g: Ctx, t: number, regions: { id: number; niveau: number; x: number; y: number; port?: [number, number]; repos?: boolean }[], /** `eau(id, x, y)` : eau de la région id, ou toute l'eau libre si id vaut -1 */ eau: (id: number, x: number, y: number) => boolean, rayon: number, nuit: number, schema: SchemaBarques = B.schema, px = 1, escouades: [number, number][] = []): void {
   for (const r of regions) {
     const pts = passages(r.id, r.x, r.y, rayon, (x, y) => eau(r.id, x, y));
     if (pts.length < 3) continue;
@@ -330,14 +366,20 @@ export function dessinerBarquesPeche(g: Ctx, t: number, regions: { id: number; n
       for (let k = 0; k < Math.max(1, Math.floor(n / 2)); k++) dessinerPaire(g, pts, port, r.id, k, t, nuit);
       continue;
     }
-    for (let b = 0; b < n; b++) {
-      if (schema === "ponton") {
-        const plan = planPonton(r.id, n, pts, port, r.x, r.y, (x, y) => eau(r.id, x, y));
-        const p = positionPonton(plan, r.id, b, t);
-        if (!p) continue; // pas de place au quai pour elle : le lac est trop petit pour toutes
+    if (schema === "ponton") {
+      const e = (x: number, y: number) => eau(r.id, x, y);
+      const plan = planPonton(r.id, n, pts, port, r.x, r.y, e);
+      // pas de place au quai pour toutes sur un petit lac : seules celles qui en ont une sortent
+      const ps = plan.quai.map((_, b) => ({ ...positionPonton(plan, r.id, b, t)! }));
+      separer(ps, escouades, (x, y) => eau(-1, x, y)); // pour céder le passage, toute l'eau libre (id -1)
+      ps.forEach((p, b) => {
         sillage(g, (u) => positionPonton(plan, r.id, b, u)!, t, r.id * 13 + b);
         barque(g, p.x, p.y, p.a, p.rame, p.halte, t, nuit, r.id * 13 + b, "filet", 0, true);
-      } else if (schema === "mouillage") {
+      });
+      continue;
+    }
+    for (let b = 0; b < n; b++) {
+      if (schema === "mouillage") {
         const q = pts[(b * 5 + r.id) % pts.length], a = hache(r.id, b) * Math.PI * 2 + Math.sin(t * 0.15 + b) * 0.25;
         const cyc = B.prise * (0.7 + 0.6 * hache(r.id * 3, b)), u = ((t + hache(r.id, b + 9) * cyc) % cyc) / cyc;
         const prise = u > 0.85 ? Math.sin(((u - 0.85) / 0.15) * Math.PI) : 0;
@@ -366,12 +408,28 @@ export function controleBarques(regions: { id: number; niveau: number; x: number
     if (plan.quai.length < n) defauts.push({ id: r.id, t: 0, quoi: `info : ${plan.quai.length} barques sur ${n} (lac trop petit)` });
     const immobiles = plan.coin.filter((c, b) => c === plan.quai[b]).length;
     if (immobiles) defauts.push({ id: r.id, t: 0, quoi: `info : ${immobiles} barques restent au quai` });
+    // une barque d'escouade traverse le lac, d'une rive à l'autre, en passant au plus près du ponton puis au large
+    const travers: [[number, number], [number, number]][] = [];
+    for (const via of [plan.quai[0] ?? [r.x, r.y], [r.x, r.y] as [number, number]]) for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 4, ux = Math.cos(a), uy = Math.sin(a);
+      let d0 = 0, d1 = 0;
+      while (d0 < 200 && e(via[0] - ux * (d0 + 2), via[1] - uy * (d0 + 2))) d0 += 2;
+      while (d1 < 200 && e(via[0] + ux * (d1 + 2), via[1] + uy * (d1 + 2))) d1 += 2;
+      if (d0 + d1 > 20) travers.push([[via[0] - ux * d0, via[1] - uy * d0], [via[0] + ux * d1, via[1] + uy * d1]]);
+    }
+    const vitEsc = 7, tours = travers.map(([a, b2]) => Math.hypot(b2[0] - a[0], b2[1] - a[1]) / vitEsc);
     for (let t = 0; t < duree; t += 0.25) {
-      const ps = Array.from({ length: plan.quai.length }, (_, b) => positionPonton(plan, r.id, b, t)!);
+      // l'escouade de ce moment : une traversée après l'autre
+      const ti = Math.floor(t / 30) % Math.max(1, travers.length), tr = travers[ti];
+      const esc: [number, number][] = [];
+      if (tr) { const u = ((t % 30) / tours[ti]) % 1; esc.push([tr[0][0] + (tr[1][0] - tr[0][0]) * u, tr[0][1] + (tr[1][1] - tr[0][1]) * u]); }
+      const ps = Array.from({ length: plan.quai.length }, (_, b) => ({ ...positionPonton(plan, r.id, b, t)! }));
+      separer(ps, esc, (x, y) => eau(-1, x, y));
+      for (const [b, p] of ps.entries()) for (const o of esc) if (!vu.has("e" + b) && Math.hypot(p.x - o[0], p.y - o[1]) < ECART_BARQUES) { vu.add("e" + b); defauts.push({ id: r.id, t, quoi: `barque ${b} touche une barque d'escouade` }); }
       ps.forEach((p, b) => {
         const k = `${b}`;
         const bouts = [[p.x, p.y], [p.x + Math.cos(p.a) * B.longueur * 0.5, p.y + Math.sin(p.a) * B.longueur * 0.5], [p.x - Math.cos(p.a) * B.longueur * 0.5, p.y - Math.sin(p.a) * B.longueur * 0.5]];
-        if (!vu.has("t" + k) && bouts.some(([x, y]) => !e(x, y))) { vu.add("t" + k); defauts.push({ id: r.id, t, quoi: `barque ${b} hors de l'eau` }); }
+        if (!vu.has("t" + k) && bouts.some(([x, y]) => !eau(-1, x, y))) { vu.add("t" + k); defauts.push({ id: r.id, t, quoi: `barque ${b} hors de l'eau` }); }
         if (!vu.has("h" + k) && hors(p.x, p.y)) { vu.add("h" + k); defauts.push({ id: r.id, t, quoi: `barque ${b} sous un pont ou sur la glace` }); }
         for (let c = b + 1; c < ps.length; c++) {
           const q = ps[c];

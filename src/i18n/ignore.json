@@ -1006,5 +1006,6 @@
   "info : {0} barques restent au quai",
   "barque {0} hors de l'eau",
   "barque {0} sous un pont ou sur la glace",
-  "barques {0} et {1} se touchent"
+  "barques {0} et {1} se touchent",
+  "barque {0} touche une barque d'escouade"
 ]
