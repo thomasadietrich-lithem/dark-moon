@@ -46,6 +46,9 @@ export interface EtatObjectif {
   lunesSangPassees?: number;
   /** s03 rév. 21 : attaques écrites dont la bande est détruite. */
   attaquesDetruites?: string[];
+  /** D425 : bandes de pillards chassées depuis l'ouverture de l'objectif, et camp de brigands vide (détruit ou rendu, plus aucune de ses bandes). */
+  raidsChasses?: number;
+  campVide?: boolean;
   /** s04 : impôts exceptionnels levés dans la mission. */
   impotsLeves?: number;
   /** D243 : taxes levées depuis l'ouverture de l'objectif en cours. */
@@ -163,6 +166,12 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
   }
 }
 
+/** D425 : mesures du camp de brigands. */
+function mesureCamp(m?: { type?: string; but?: number }): { but: number; mesure: (e: EtatObjectif) => number } | undefined {
+  if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e) => Math.min(but, e.raidsChasses ?? 0) }; }
+  return m?.type === "camp_vide" ? { but: 1, mesure: (e) => (e.campVide ? 1 : 0) } : undefined;
+}
+
 /** Objectifs de la mission en cours ; le tableau est rempli par chargerObjectifs (même objet, pour les écrans). */
 export const OBJECTIFS: Objectif[] = [];
 
@@ -238,11 +247,13 @@ export function chargerObjectifs(sc: Scenario): void {
     // parties libres (2026-12-22) : la bande d'une attaque écrite est détruite, comme pour la fin
     const batO = mo?.type === "batiment" && mo.id ? { but: mo.niveau ?? 1, mesure: (e: EtatObjectif) => e.base?.[mo.id!] ?? 0 } : undefined;
     const att = mo?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((m as { attaque?: string }).attaque ?? "") ? 1 : 0) } : undefined;
+    // D425 : { type: "raids_chasses", but } = pillards chassés pendant l'objectif
+    const camp = mesureCamp(mo);
     // s05 rév. 54 (Thomas, 2026-12-22 10 h 21) : { type: "tenir_lune", rang, bandes } = la lune écrite de ce rang est
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? camp ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
     // un objectif tenu qui attend un événement reste acquis : l'événement fait souvent retomber la Peur ou les habitants en bonne santé
     if (mo?.type === "sains" || mo?.type === "peur_sous") { const x = OBJECTIFS[OBJECTIFS.length - 1], lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
   }
@@ -271,6 +282,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // D178 (Thomas, 2026-12-26 : « fixer l'objectif tenir le temps de la lune noir ») : { type: "survivre_lune", jours } =
     // `jours` de Lune Noire passés ET plus aucune bande sur les terres du joueur : attendre sans se battre ne suffit pas
     : fm?.type === "survivre_lune" ? (() => { const but = (fm as { jours?: number }).jours ?? 120; return { but, reste: true, encore: (e: EtatObjectif) => (e.terresOccupees && (e.joursNoire ?? 0) >= but ? "Chassez les dernières bandes de vos terres" : null), mesure: (e: EtatObjectif) => Math.min(but - (e.terresOccupees ? 1 : 0), Math.floor(e.joursNoire ?? 0)) }; })()
+    : mesureCamp(fm) ? mesureCamp(fm)!
     : mesureMal(fm as never) ? mesureMal(fm as never)
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;

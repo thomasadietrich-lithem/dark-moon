@@ -50,8 +50,8 @@ export const S11: Scenario = {
       id: "c2_grenier_interdit", t: "Le grenier interdit", th: "peuple", ty: "K", gravure: "obj_cles",
       tx: "Trente familles affamées attendent devant un grenier du duc, plein de seigle. L'intendant du duc interdit de l'ouvrir et refuse de dire pourquoi.",
       o: [
-        ["Faire chasser les familles par vos soldats", {}, {"m": 1, "p": 1}, {"camp": 1, "retour": {"jours": [10, 15], "ecran": true, "texte": "Vos soldats ont chassé les familles du grenier. Une vieille femme est morte sur la route, et les autres ont rejoint le camp des brigands."}}],
-        ["Nourrir les familles avec votre réserve", {"nou": 12}, {}, {"camp": -1, "gain": {"pop": 2}, "retour": {"jours": [15, 25], "ecran": true, "texte": "Vous avez nourri les familles, et deux hommes travaillent maintenant pour vous. Au camp des brigands, on a appris que vous donniez du pain."}}],
+        ["Faire chasser les familles par vos soldats", {}, {"m": 1, "p": 1}, {"retour": {"jours": [10, 15], "ecran": true, "texte": "Vos soldats ont chassé les familles du grenier. Une vieille femme est morte sur la route, et les autres ont rejoint le camp des brigands.", "camp": 1}}],
+        ["Nourrir les familles avec votre réserve", {"nou": 12}, {}, {"gain": {"pop": 2}, "retour": {"jours": [15, 25], "ecran": true, "texte": "Vous avez nourri les familles, et deux hommes travaillent maintenant pour vous. Au camp des brigands, on a appris que vous donniez du pain.", "camp": -1}}],
         ["Forcer la porte du grenier", {}, {}, {"mystere": {"jours": [2, 4], "issues": [{"effets": {"a": 2}, "gain": {"nou": 10}, "texte": "Vous avez forcé la porte du grenier, et les familles ont mangé. L'intendant du duc a envoyé votre nom à la cour."}, {"effets": {"p": 1}, "morts": 1, "texte": "Vous avez forcé la porte du grenier. Les gardes du duc se sont défendus, et un de vos hommes est mort."}]}}],
       ],
     },
@@ -90,7 +90,7 @@ export const S11: Scenario = {
       id: "c2_camp_parole", t: "La femme du camp", th: "peuple", ty: "K", gravure: "peu_paysanne",
       tx: "Une femme du camp vient vous parler, les mains vides. Ses voleurs sont des familles chassées des greniers du duc, et elles demandent à entrer chez vous.",
       o: [
-        ["Ouvrir vos portes aux familles", {"nou": 20}, {"a": 2}, {"camp": "rend", "gain": {"pop": 4}, "retour": {"jours": [2, 4], "ecran": true, "texte": "Les familles du camp sont entrées chez vous avant la nuit. Une dernière bande a refusé de rendre ses fourches, et elle arrive."}}],
+        ["Ouvrir vos portes aux familles", {"nou": 20}, {"a": 2}, {"gain": {"pop": 4}, "retour": {"jours": [2, 4], "ecran": true, "texte": "Les familles du camp sont entrées chez vous avant la nuit. Une dernière bande a refusé de rendre ses fourches, et elle arrive.", "camp": "rend"}}],
         ["Renvoyer la femme et préparer l'assaut", {}, {"m": 1, "p": 1}, {"retour": {"jours": [5, 8], "ecran": true, "texte": "Vous avez renvoyé la femme au camp. Elle a compté vos soldats en partant."}}],
         ["Exiger d'abord le grain volé", {}, {}, {"mystere": {"jours": [3, 6], "issues": [{"effets": {}, "gain": {"nou": 12}, "camp": -1, "texte": "Les familles ont rendu une partie du grain volé. Plusieurs hommes ont quitté le camp plutôt que de voir ça."}, {"effets": {"p": 1}, "camp": 1, "texte": "Le camp a gardé le grain et relevé sa palissade. La femme n'est jamais revenue vous parler."}]}}],
       ],
@@ -99,7 +99,7 @@ export const S11: Scenario = {
       id: "c2_camp_pierre", t: "La pierre dans la cour", th: "peuple", ty: "K", gravure: "peu_sanslogis",
       tx: "Quelqu'un jette dans votre cour une pierre enveloppée dans un sac du duc. Les familles que vous avez chassées vivent maintenant au camp, et elles veulent du grain.",
       o: [
-        ["Laisser du grain au bord de la lande", {"nou": 20}, {"a": 1}, {"camp": -1, "retour": {"jours": [5, 8], "ecran": true, "texte": "Vous avez laissé des sacs au bord de la lande. Au matin, les sacs avaient disparu, et une partie du camp aussi."}}],
+        ["Laisser du grain au bord de la lande", {"nou": 20}, {"a": 1}, {"retour": {"jours": [5, 8], "ecran": true, "texte": "Vous avez laissé des sacs au bord de la lande. Au matin, les sacs avaient disparu, et une partie du camp aussi.", "camp": -1}}],
         ["Doubler la garde sur les murs", {}, {"m": 1, "p": 1}, {"retour": {"jours": [5, 8], "ecran": true, "texte": "Vos soldats ont gardé les murs toute la nuit. Personne n'est venu, et personne n'a dormi."}}],
         ["Brûler leurs tentes pendant la nuit", {}, {}, {"mystere": {"jours": [2, 4], "issues": [{"effets": {"p": 1}, "camp": -1, "texte": "Vos soldats ont brûlé la moitié des tentes. Le lendemain, des enfants dormaient dans la cendre."}, {"effets": {"m": 1}, "morts": 1, "texte": "Les guetteurs du camp ont vu vos torches de loin. Un de vos hommes n'est pas rentré."}]}}],
       ],

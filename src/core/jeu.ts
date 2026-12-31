@@ -997,7 +997,7 @@ export class Jeu {
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
   cranesAuDebut?: number;
   /** Choix durs (2026-12-22) : lignes de la cloche à venir, jour tiré à la graine ; gardées dans la sauvegarde. */
-  echos?: { jour: number; titre: string; texte: string; /** D114 : événement et option d'origine, pour la fenêtre « Conséquence ». */ ev?: string; o?: number; ecran?: boolean; /** D343 : issue d'un choix « ? », à montrer dans tous les modes. */ tiree?: boolean; proche?: boolean; perte_pct?: Record<string, number>; effets?: { a?: number; m?: number; c?: number; p?: number }; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }[];
+  echos?: { jour: number; titre: string; texte: string; /** D114 : événement et option d'origine, pour la fenêtre « Conséquence ». */ ev?: string; o?: number; ecran?: boolean; /** D343 : issue d'un choix « ? », à montrer dans tous les modes. */ tiree?: boolean; proche?: boolean; perte_pct?: Record<string, number>; effets?: { a?: number; m?: number; c?: number; p?: number }; gain?: Record<string, number>; morts?: number; /** D425 : force du camp de brigands (+1, −1), ou « rend » : il se vide sans assaut. */ camp?: number | "rend"; maladie?: EffetMaladie }[];
   /** s05 rév. 54 : bandes détruites (toutes, par famille) à l'ouverture de l'objectif en cours. */
   /** D243 : taxes déjà levées quand l'objectif en cours s'est ouvert. */
   impotsAuDebut?: number;

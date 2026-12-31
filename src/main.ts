@@ -5296,7 +5296,7 @@ function appliquerOption(e: Evenement, i: number): void {
         // seulement quand le récit le demande, dans la fenêtre « Conséquence »
         const [a, b] = delai;
         const gain = iss.gain && Object.fromEntries(Object.entries(iss.gain).map(([k, v]) => [STOCK[k] ?? k, v]));
-        (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte: iss.texte, ev: e.id, o: i, ecran: true, tiree: true, proche: b <= SUITE_PROCHE, effets: iss.effets, gain, perte_pct: iss.perte_pct, morts: iss.morts, maladie: iss.maladie });
+        (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte: iss.texte, ev: e.id, o: i, ecran: true, tiree: true, proche: b <= SUITE_PROCHE, effets: iss.effets, gain, perte_pct: iss.perte_pct, morts: iss.morts, camp: iss.camp, maladie: iss.maladie });
       } else {
       eff = { ...eff0, ...(iss.effets ?? {}) };
       suite = { ...(suite0 ?? {}), gain: iss.gain, perte_pct: iss.perte_pct, morts: iss.morts, ...(iss.maladie ? { maladie: iss.maladie } : {}), ...(iss.retour ? { retour: iss.retour } : {}) } as typeof suite0;
@@ -5356,11 +5356,11 @@ function appliquerOption(e: Evenement, i: number): void {
     if (dette?.paie) jeu.dettePayee = (jeu.dettePayee ?? 0) + dette.paie;
     if (dette?.cede_region) cederRegion();
     if (dur?.retour?.texte) {
-      const { jours, texte, ecran, effets, gain, perte_pct, morts, maladie: malR } = dur.retour;
+      const { jours, texte, ecran, effets, gain, perte_pct, morts, camp, maladie: malR } = dur.retour;
       const [a, b] = jours ?? [30, 45];
       // D114 : [0, 0] avec « ecran » = la fenêtre « Conséquence » s'ouvre juste après le choix
       if (ecran && b === 0) { issueTiree = { texte: tr(texte), effets: eff }; if (gardeMorale) gardeMorale.texte = texte; }
-      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, proche: b <= SUITE_PROCHE, effets, gain, perte_pct, morts: mortsPlusTard ? dur.morts : morts, maladie: malR });
+      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, proche: b <= SUITE_PROCHE, effets, gain, perte_pct, morts: mortsPlusTard ? dur.morts : morts, camp, maladie: malR });
     }
     for (const [g, v] of Object.entries({ ...(suite?.gain ?? {}), ...pertes })) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
@@ -5457,7 +5457,7 @@ const ALERTE_DUREE = 30;
  * les fiches « Nouveau » et l'annonce d'objectif passent devant.
  */
 /** D114 : suite d'un choix, dans la cloche ou dans la fenêtre « Conséquence » (« ecran »), avec ou sans effet réel. */
-interface RetourChoix { jours?: [number, number]; texte: string; perte_pct?: Record<string, number>; ecran?: boolean; /** D343 : les morts annoncées par le choix arrivent avec la suite, pas au moment du choix. */ avec_morts?: boolean; effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }
+interface RetourChoix { jours?: [number, number]; texte: string; perte_pct?: Record<string, number>; ecran?: boolean; /** D343 : les morts annoncées par le choix arrivent avec la suite, pas au moment du choix. */ avec_morts?: boolean; effets?: Effets; gain?: Record<string, number>; morts?: number; camp?: number | "rend"; maladie?: EffetMaladie }
 /** Une fenêtre « Conséquence » qui ne trouve pas sa place en 30 jours finit dans la cloche ; son effet vaut quand même. */
 const CONSEQUENCE_ATTENTE_MAX = 30;
 /** D343 : une suite prévue dans ce délai (jours) arrive à l'heure, même si un autre losange attend. */
@@ -5500,9 +5500,14 @@ function texteEffets(effets: Effets, stocks: Record<string, number>): string {
   sens(effets.c, tr("Clergé en hausse"), tr("Clergé en baisse"));
   return l.length ? `(${l.join(", ")})` : "";
 }
+/** D425 : un choix grossit, affaiblit ou vide le camp de brigands du chapitre (règle D426). */
+function effetCamp(v: number | "rend"): void {
+  void v; // à brancher sur la règle des camps (D426)
+}
 /** Effets réels d'une suite ; rend les stocks vraiment changés (une perte ne dépasse jamais le stock). */
-function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; perte_pct?: Record<string, number>; morts?: number; maladie?: EffetMaladie }): Record<string, number> {
+function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; perte_pct?: Record<string, number>; morts?: number; camp?: number | "rend"; maladie?: EffetMaladie }): Record<string, number> {
   const delta: Record<string, number> = {};
+  if (r.camp !== undefined) effetCamp(r.camp);
   if (r.maladie) maladie.appliquer(r.maladie);
   if (r.morts) {
     const n = Math.max(0, Math.min(r.morts, Math.floor(jeu.stocks.population) - 1));

@@ -401,7 +401,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "factions_sous": return ["#fioles"];
     case "purifier": return ["purifier"];
     case "peur_sous": return ["braseros"];
-    case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
+    case "raids_chasses": case "camp_vide": case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
     case "lune": return ["#lune"];
     case "renover_lieu": case "etages": return ["tour"];
     default: return [];
