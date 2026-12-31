@@ -29,3 +29,28 @@ test("D254 : revendiquer à côté d'une bande la réveille et elle vient sur la
   assert.equal(B.reveillerPourPrise(5, 10, carte), 1);
   assert.ok(!a.dort && (a.eveilJusqu ?? 0) > 10, "réveillée, œil rouge");
 });
+
+test("D367 : deux bandes ne partagent jamais une région (revendication entre deux bandes, provocation vers un combat)", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  // ligne 0 à 9 ; nous possédons 5 ; deux bandes de part et d'autre (4 et 6) : revendiquer 5 n'en envoie qu'une
+  const B = new Bataille();
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id === 5, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  const a = B.ajouterBande("morts", 1, 4, 0), b = B.ajouterBande("morts", 1, 6, 0);
+  for (const x of [a, b]) { x.repos = 9999; x.corrompt = false; }
+  assert.equal(B.reveillerPourPrise(5, 1, carte), 1, "une seule bande part vers la région revendiquée");
+  // une escouade au repos sur 5 ; on la fait combattre, puis on provoque la deuxième bande vers 5
+  const e = { id: 1, tuile: 5, pv: 400, pvMax: 400, xp: 0 };
+  const pres = (j0: number, j1: number) => {
+    for (let j = j0; j <= j1; j += 0.25) {
+      B.avance(j, [e], 0, carte);
+      const L = B.bandes.filter((x) => x.pv > 0 && x.vers === undefined);
+      for (const x of L) for (const y of L) if (x !== y) assert.notEqual(x.tuile, y.tuile, `jour ${j} : bandes ${x.id} et ${y.id} sur la même région ${x.tuile}`);
+    }
+  };
+  pres(1, 12);
+  const libre = [a, b].find((x) => x.tuile !== 5 && x.pv > 0);
+  if (libre) {
+    assert.ok(B.provoquer(libre, 5, 12, carte, [e]), "la deuxième bande se laisse attirer");
+    pres(12.25, 40);
+  }
+});

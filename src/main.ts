@@ -1346,7 +1346,6 @@ function choixRevendiquer(id: number): Choix {
     // C554 (Thomas, 2026-12-22 10 h 11) : une case qui porte un foyer actif ne se revendique pas avant d'être purifiée
     bloque: ennemiSur(id) ? tr("Ennemis sur la région") : foyerSur(id) ? tr("Purifiez d'abord") : tropTot(id) ? tropTot(id) : !relieeSiAnnexee(id) ? tr("Non reliée à la citadelle") : jeu.terresPleines() ? tr("Dix terres : abandonnez-en une") : undefined,
     isole: !ennemiSur(id) && !foyerSur(id) && !relieeSiAnnexee(id),
-    reveil: jeu.bataille.reveilleraPourPrise(id, graphe) ? tr("Réveille la bande voisine") : undefined,
     valider: () => {
       if (ennemiSur(id) || foyerSur(id) || tropTot(id) || !relieeSiAnnexee(id) || jeu.terresPleines()) return;
       // D151 : revendiquer un sol souillé le nettoie
