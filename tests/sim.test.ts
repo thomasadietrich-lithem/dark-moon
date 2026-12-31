@@ -524,7 +524,7 @@ test("statistiques : un bug ou un avis part même sans accord, et attend le rés
   assert.equal(sansAdresse.messagesEnAttente(), 0, "sans adresse : rien n'est gardé");
 });
 
-import { genererPartie, controler, anneauxDepuis, normaliserGraine } from "../src/world/generation";
+import { genererPartie, controler, regleTenue, anneauxDepuis, normaliserGraine } from "../src/world/generation";
 import { TERRAINS, EXIGENCES } from "../src/data/generation";
 import { BATIMENT_RESSOURCE as BAT_GEN } from "../src/data/batiments";
 
@@ -540,7 +540,7 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
   for (let g = 1; g <= 300; g++) {
     const p = genererPartie(g * 7919);
     const t = TERRAINS.find((x) => x.cle === p.terrain)!;
-    assert.ok(controler(t, p.citadelle, p.exigences).every((c) => c.ok), `graine ${p.graine} : règle non tenue`);
+    assert.ok(regleTenue(controler(t, p.citadelle, p.exigences), p.citadelle), `graine ${p.graine} : règle non tenue`);
     const an = anneauxDepuis(t, p.citadelle);
     // une case de rôle d'une trame peut être plus loin (deux_moities : Hautecombe à 3 ou 4 pas)
     const roles = new Set(Object.values(p.roles ?? {}));

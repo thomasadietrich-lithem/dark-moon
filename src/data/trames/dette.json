@@ -1,6 +1,6 @@
 {
  "id": "dette",
- "revision": 5,
+ "revision": 6,
  "famille": "gouverner",
  "rythme": "court",
  "titre": "La dette",
@@ -80,7 +80,7 @@
  "objectifs": [
   {
    "id": "de_reserve",
-   "texte": "Agrandir la réserve de nourriture à 80 places, pour ne plus emprunter",
+   "texte": "Agrandir la réserve de nourriture jusqu'à 80, pour ne plus emprunter",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
@@ -1140,7 +1140,7 @@
   "La marchande a retrouvé la selle de son mulet dans vos écuries. Elle exige d'être payée pour la bête.": "The merchant found her mule's saddle in your stables. She demands to be paid for the animal.",
   "L'enfant et le mulet de la marchande portent maintenant l'eau de tout le quartier. Il dort contre lui.": "The child and the merchant's mule now carry water for the whole quarter. The boy sleeps against it.",
   "La marchande a retrouvé son mulet chez l'enfant. Elle a repris la bête, et elle a écrit le nom de l'enfant dans son livre.": "The merchant found her mule with the child. She took it back, and wrote the child's name in her book.",
-  "Agrandir la réserve de nourriture à 80 places, pour ne plus emprunter": "Enlarge the food store to 80 places, so you never borrow again",
+  "Agrandir la réserve de nourriture jusqu'à 80, pour ne plus emprunter": "Enlarge the food store to hold 80, so you never borrow again",
   "Lever deux taxes d'urgence, pour payer la marchande": "Raise two emergency taxes, to pay the merchant",
   "Garder 20 /f ou plus pendant deux mois, sans rien demander": "Keep 20 /f or more for two months, asking no one for help"
  }

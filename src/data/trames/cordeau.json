@@ -1,9 +1,9 @@
 {
  "id": "cordeau",
- "revision": 14,
+ "revision": 15,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
- "synopsis": "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
+ "synopsis": "Les squelettes arrivent de trois côtés, et vos escouades ne peuvent pas tout défendre. La capitaine Rosemonde abandonne les terres lointaines et ferme une palissade autour des vôtres. Fortifiez ce qui reste et repoussez toutes les attaques.",
  "regle": "On ne peut pas s'étendre au-delà de deux pas de la citadelle. Tout se joue sur la place des escouades, l'emplacement des braseros et les feux à éteindre. Les attaques viennent de trois côtés, de plus en plus fortes.",
  "depart": {
   "age": [
@@ -93,7 +93,7 @@
   },
   {
    "id": "ct_reserve",
-   "texte": "Agrandir la réserve de bois à 80 places, avant le siège",
+   "texte": "Agrandir la réserve de bois jusqu'à 80, avant le siège",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
@@ -229,14 +229,14 @@
  "evenements": [
   {
    "id": "ct_cordeau",
-   "t": "La corde",
+   "t": "Neuf habitants dehors",
    "th": "mil",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "La capitaine Rosemonde a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.",
+   "tx": "La capitaine Rosemonde a fait fermer la palissade autour de vos terres. Neuf habitants sont restés dehors et dressent une échelle pour passer par-dessus.",
    "o": [
     [
      "Leur prendre l'échelle",
@@ -252,7 +252,7 @@
       "role": "dur",
       "morts": 2,
       "retour": {
-       "texte": "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur.",
+       "texte": "Vous avez pris l'échelle des neuf habitants restés dehors. Sept ont trouvé un autre passage, et deux sont morts.",
        "jours": [
         30,
         45
@@ -291,7 +291,7 @@
      }
     ],
     [
-     "Tendre la corde plus haut",
+     "Rehausser la palissade",
      {},
      {
       "p": 3,
@@ -300,7 +300,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "L'échelle est toujours contre le mur. Elle a deux barreaux de plus.",
+       "texte": "Vous avez fait rehausser la palissade. Les neuf habitants restés dehors ont rallongé leur échelle, et ils essaient encore d'entrer.",
        "jours": [
         30,
         45
@@ -325,10 +325,10 @@
     1,
     5
    ],
-   "tx": "La corde coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.",
+   "tx": "La palissade passe au milieu de la maison du vieux Josse. Le lit de sa femme malade est resté du côté abandonné.",
    "o": [
     [
-     "Murer le long de la corde",
+     "Murer la maison le long de la palissade",
      {},
      {
       "p": 3,
@@ -364,7 +364,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Le lit de la femme du vieux Josse est maintenant du bon côté de la corde. Elle est guérie.",
+       "texte": "Vous avez déplacé le lit de la femme du vieux Josse du bon côté de la palissade. Elle est guérie.",
        "jours": [
         30,
         45
@@ -385,7 +385,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Le vieux Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.",
+       "texte": "Vous avez laissé le vieux Josse choisir. Il a quitté vos terres pour rester avec sa femme, de l'autre côté de la palissade.",
        "jours": [
         30,
         45
@@ -636,7 +636,7 @@
     1,
     5
    ],
-   "tx": "Les enfants jouent au siège : une corde autour du puits, une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.",
+   "tx": "Les enfants jouent au siège autour du puits : il faut donner une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.",
    "o": [
     [
      "Leur confier le vrai rationnement",
@@ -670,7 +670,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Chaque enfant a eu sa pomme, et la corde a disparu autour du puits. Ils jouent maintenant à vous.",
+       "texte": "Vous avez donné une pomme à chaque enfant. Plus personne ne reste dehors, et leur jeu consiste maintenant à vous imiter.",
        "jours": [
         15,
         30
@@ -836,13 +836,13 @@
    }
   ]
  },
- "fin_texte": "Les ennemis sont battus, et la corde n'a pas reculé d'un pas. Vous pouvez enfin la faire retirer.",
+ "fin_texte": "Les squelettes sont battus et la palissade a tenu. Vous pouvez enfin la rouvrir.",
  "rythme": "crescendo",
  "en": {
   "Pas une terre de plus": "Not One Land More",
   "Leur prendre l'échelle": "Take their ladder",
   "Les faire entrer un par un": "Bring them in one by one",
-  "Tendre la corde plus haut": "Raise the line higher",
+  "Rehausser la palissade": "Raise the palisade",
   "La maison de trop": "One House Too Many",
   "Déplacer le lit et la cloison": "Move the bed and partition",
   "Laisser le vieux Josse choisir son côté": "Let old Josse choose his side",
@@ -869,24 +869,24 @@
   "Lui parler à travers la porte": "Talk to him through the gate",
   "Détruire la dernière bande qui marche sur la citadelle": "Destroy the last band marching on the citadel",
   "Chasser les incendiaires et éteindre la région en feu": "Drive off the fire-raisers and put out the burning region",
-  "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur.": "Seven of the nine found another way in. Two coats were left at the foot of the wall.",
+  "Vous avez pris l'échelle des neuf habitants restés dehors. Sept ont trouvé un autre passage, et deux sont morts.": "You took the ladder from the nine villagers left outside. Seven found another way in, and two died.",
   "Les neuf ont rendu l'échelle. Il manque un barreau, brûlé pour se chauffer.": "The nine gave the ladder back. One rung is missing, burned for warmth.",
-  "L'échelle est toujours contre le mur. Elle a deux barreaux de plus.": "The ladder still leans on the wall. It has two more rungs.",
+  "Vous avez fait rehausser la palissade. Les neuf habitants restés dehors ont rallongé leur échelle, et ils essaient encore d'entrer.": "You had the palisade raised. The nine villagers left outside have made their ladder longer, and they are still trying to get in.",
   "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère.": "The servant's mother is still looking for him. The nobles gave her a spoon.",
   "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds.": "The servant sleeps outdoors now. He can no longer bear ceilings.",
-  "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the rope all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
-  "Les ennemis sont battus, et la corde n'a pas reculé d'un pas. Vous pouvez enfin la faire retirer.": "The enemy is beaten, and the rope has not moved back one step. At last you can have it taken down.",
-  "La corde": "The Rope",
-  "La capitaine Rosemonde a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.": "Captain Rosemonde has run a rope around your lands: nothing beyond it will be defended. Nine villagers are still outside, raising a ladder against the wall.",
-  "La corde coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.": "The rope cuts old Josse's house in two. His sick wife's bed is on the wrong side.",
-  "Murer le long de la corde": "Wall it off along the rope",
-  "Le vieux Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.": "Old Josse has joined his wife on the far side of the rope. His chair is empty.",
+  "Les squelettes arrivent de trois côtés, et vos escouades ne peuvent pas tout défendre. La capitaine Rosemonde abandonne les terres lointaines et ferme une palissade autour des vôtres. Fortifiez ce qui reste et repoussez toutes les attaques.": "Skeletons are coming from three sides, and your squads cannot defend everything. Captain Rosemonde gives up the far lands and closes a palisade around yours. Fortify what is left and drive back every attack.",
+  "Les squelettes sont battus et la palissade a tenu. Vous pouvez enfin la rouvrir.": "The skeletons are beaten and the palisade held. At last you can open it again.",
+  "Neuf habitants dehors": "Nine Left Outside",
+  "La capitaine Rosemonde a fait fermer la palissade autour de vos terres. Neuf habitants sont restés dehors et dressent une échelle pour passer par-dessus.": "Captain Rosemonde has had the palisade closed around your lands. Nine villagers are still outside, and they are raising a ladder to climb over it.",
+  "La palissade passe au milieu de la maison du vieux Josse. Le lit de sa femme malade est resté du côté abandonné.": "The palisade runs through the middle of old Josse's house. His sick wife's bed is on the abandoned side.",
+  "Murer la maison le long de la palissade": "Wall up the house along the palisade",
+  "Vous avez laissé le vieux Josse choisir. Il a quitté vos terres pour rester avec sa femme, de l'autre côté de la palissade.": "You let old Josse choose. He left your lands to stay with his wife, on the far side of the palisade.",
   "Vous avez fait murer la maison du vieux Josse, avec sa femme malade du mauvais côté. Elle est morte.": "You had old Josse's house walled up, with his sick wife on the wrong side. She has died.",
-  "Le lit de la femme du vieux Josse est maintenant du bon côté de la corde. Elle est guérie.": "The bed of old Josse's wife is now on the right side of the rope. She has recovered.",
+  "Vous avez déplacé le lit de la femme du vieux Josse du bon côté de la palissade. Elle est guérie.": "You moved the bed of old Josse's wife to the safe side of the palisade. She has recovered.",
   "Les nobles ont enterré leur argenterie dehors. Le domestique qui creusait est enterré avec elle, vivant. Ils demandent dix hommes pour sortir l'argenterie.": "The nobles buried their silver outside. The servant who dug the hole is buried with it, alive. They ask for ten men to dig up the silver.",
   "La chemise du domestique": "The Servant's Shirt",
   "Deux nobles partis déterrer l'argenterie ne sont pas rentrés. Ce matin, votre pelle est plantée devant la porte, avec l'argenterie nouée dans la chemise du domestique.": "Two nobles who went to dig up the silver have not come back. This morning your shovel stands at the gate, with the silver knotted in the servant's shirt.",
-  "Les enfants jouent au siège : une corde autour du puits, une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.": "The children are playing siege: a rope around the well, one apple to get in. A six-year-old girl had no apple, so she spent the night outside.",
+  "Les enfants jouent au siège autour du puits : il faut donner une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.": "The children are playing siege around the well: you must give an apple to get in. A six-year-old girl had no apple, so she spent the night outside.",
   "Vous avez brûlé la chemise du domestique. Une deuxième pelle est plantée devant votre porte, avec un bouton de nacre dessus.": "You burned the servant's shirt. A second shovel stands before your door, with a pearl button on it.",
   "Vous avez rendu la chemise à la mère du domestique. Elle l'a enterrée, et la pelle n'a plus reparu devant votre porte.": "You gave the shirt back to the servant's mother. She buried it, and the shovel did not appear at your door again.",
   "Vous n'avez pas touché à la pelle. Chaque matin, elle est plantée un pas plus près de votre porte.": "You did not touch the shovel. Every morning it stands one step closer to your door.",
@@ -894,13 +894,13 @@
   "Grâce à la seconde relève, un guetteur bien réveillé a vu une bande de loin. Les paysans ont pu rentrer.": "Thanks to the second shift, a wide-awake lookout saw a band from afar. The farmers had time to get home.",
   "Vous avez laissé le parapet vide. Au matin, on y a trouvé des traces de mains, du côté extérieur.": "You left the parapet empty. In the morning, handprints were found on it, on the outer side.",
   "Vous avez confié la nourriture aux enfants. Leur première décision : les vieux ne mangent plus que le matin.": "You put the children in charge of the food. Their first decision: the old eat only in the morning.",
-  "Chaque enfant a eu sa pomme, et la corde a disparu autour du puits. Ils jouent maintenant à vous.": "Every child got an apple, and the rope around the well is gone. Now they play at being you.",
+  "Vous avez donné une pomme à chaque enfant. Plus personne ne reste dehors, et leur jeu consiste maintenant à vous imiter.": "You gave every child an apple. No one is left outside any more, and their game is now to imitate you.",
   "Les enfants jouent toujours au siège autour du puits. Cette nuit, ils ont laissé dehors un petit de trois ans.": "The children still play siege around the well. Last night they left a three-year-old outside.",
   "Vous avez gardé le sac du colporteur, et fermé la porte. Il reste onze paires de lunettes, et maintenant la sienne.": "You kept the pedlar's bag, and shut the door. There are eleven pairs of glasses left, and now his.",
   "Le colporteur que vous avez logé est repassé. Il a laissé un sac de clous et de planches devant la porte.": "The pedlar you took in came by again. He left a bag of nails and some planks at the gate.",
   "Vous avez parlé au colporteur à travers la porte. Il a répondu toute la nuit, puis sa voix a changé.": "You spoke to the pedlar through the door. He answered all night, then his voice changed.",
   "Rechercher Armement I, pour que vos escouades frappent plus fort": "Research Armament I, so your squads strike harder",
-  "Agrandir la réserve de bois à 80 places, avant le siège": "Enlarge the wood store to 80 places, before the siege",
+  "Agrandir la réserve de bois jusqu'à 80, avant le siège": "Enlarge the wood store to hold 80, before the siege",
   "Garder 15 /f ou plus pendant deux mois de siège": "Keep 15 /f or more through two months of siege",
   "Construire six braseros sur vos terres": "Build six braziers on your lands"
  }

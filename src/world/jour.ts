@@ -3,9 +3,9 @@
  * créneau (src/data/libre.ts). Tout dépend de la date seule : mêmes parties, mêmes heures pour tous les joueurs.
  */
 import { Rng } from "../core/rng";
-import { CRENEAUX, DECALAGE_H, EMPLACEMENTS, GRAVURES_LIBRE, NIVEAU_PLACE } from "../data/libre";
+import { CRENEAUX, DECALAGE_H, EMPLACEMENTS, ESSAIS_DEPART, GRAVURES_LIBRE, NIVEAU_PLACE, TOUR_DEPARTS } from "../data/libre";
 import { GRAINE_MAX } from "../data/generation";
-import { niveauDe } from "./generation";
+import { genererPartie, groupeDe, niveauDe, premiere } from "./generation";
 
 const HEURE = 3600_000;
 const JOUR = 24 * HEURE;
@@ -31,9 +31,31 @@ function renouvellement(j: number, p: number): number {
   return j * JOUR + minutes * 60_000 - DECALAGE_H * HEURE;
 }
 
-/** Graine de la place `p` née le jour `j` : son niveau (1 + graine % 3) est celui de la place. */
+const GRAINES = new Map<string, number>();
+/**
+ * Graine de la place `p` née le jour `j` : son niveau (1 + graine % 3) est celui de la place, et sa citadelle se pose dans
+ * la région dont c'est le tour (D394), pour que ni les trois parties du jour ni celles du lendemain ne commencent au même endroit.
+ */
 function graineDuJour(j: number, p: number): number {
+  const cle = `${j}/${p}`, connue = GRAINES.get(cle);
+  if (connue !== undefined) return connue;
+  const n = TOUR_DEPARTS.length, rang = (((j * CRENEAUX.length + p) % n) + n) % n;
   const r = new Rng(Math.imul(j + 7, 374761393) ^ Math.imul(p + 3, 668265263));
+  // à défaut de la région voulue, la plus éloignée dans le tour : ni sortie ces derniers jours, ni prévue pour les prochains
+  let graine = 0, mieux = Infinity;
+  for (let k = 0; k < ESSAIS_DEPART && mieux > 0; k++) {
+    let g = tirerGraine(r, p);
+    // l'intrigue tourne aussi : jamais la même deux jours de suite à la même place
+    const m = groupeDe(g).length;
+    while (m > 1 && premiere(g, m) !== ((j % m) + m) % m) g = tirerGraine(r, p);
+    const i = TOUR_DEPARTS.indexOf(genererPartie(g).citadelle);
+    const d = i < 0 ? 0 : (i - rang + n) % n, ecart = i < 0 ? n : d && 1 + Math.abs(d - n / 2);
+    if (ecart < mieux) { mieux = ecart; graine = g; }
+  }
+  GRAINES.set(cle, graine);
+  return graine;
+}
+function tirerGraine(r: Rng, p: number): number {
   const g = r.int(1, Math.floor((GRAINE_MAX - 2) / 3)) * 3;
   // g est un multiple de 3 : on ajoute de quoi tomber sur le niveau voulu
   for (let k = 0; k < 3; k++) if (niveauDe(g + k) === NIVEAU_PLACE[p]) return g + k;

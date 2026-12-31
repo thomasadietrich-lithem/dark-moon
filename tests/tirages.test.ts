@@ -44,3 +44,29 @@ test("Jouer en mode admin : la graine tirée ouvre l'intrigue choisie, et change
   const vues = new Set(Array.from({ length: 60 }, (_, i) => genererPartie(graineAuHasard(1_798_000_000_000 + i * 1000)).trame));
   assert.ok(vues.size >= 9, `sans intrigue choisie, seulement ${vues.size} intrigues en 60 tirages`);
 });
+
+test("D389, D394 : les parties du jour commencent ailleurs à chaque fois, et les départs se répartissent sur la carte", () => {
+  const J = 24 * 3600_000, t0 = Date.UTC(2027, 0, 1, 22, 30);
+  let doublons = 0, avant: { citadelle: number; trame?: string }[] = [];
+  for (let j = 0; j < 30; j++) {
+    const jour = calendrier(t0 + j * J, 1)[0].map((p) => genererPartie(p.graine));
+    const lieux = [...jour, ...avant].map((p) => p.citadelle);
+    if (new Set(lieux).size < lieux.length) doublons++;
+    jour.forEach((p, k) => assert.notEqual(p.trame, avant[k]?.trame, `jour ${j}, place ${k} : même intrigue que la veille`));
+    avant = jour;
+  }
+  assert.ok(doublons <= 6, `même départ deux jours de suite : ${doublons} fois sur 30`);
+  const n = new Map<number, number>();
+  for (let g = 1; g <= 600; g++) { const c = genererPartie(g).citadelle; n.set(c, (n.get(c) ?? 0) + 1); }
+  assert.ok(n.size >= 10, `${n.size} places de citadelle`);
+  assert.ok(Math.max(...n.values()) <= 150, "une place sort plus d'une fois sur quatre");
+});
+
+test("D377, D380, D398 : une région fermée est sous la brume, et l'origine d'une attaque ne se voit pas d'avance", () => {
+  for (let g = 1; g <= 600; g++) {
+    const p = genererPartie(g), tr = TRAMES.find((t) => t.id === p.trame), vues = new Set(p.scenario.regions_visibles);
+    const depart = new Set(p.scenario.cases_depart!.map((c) => c.region));
+    for (const f of (p.scenario as { fermees_jusqu_a?: { regions: number[] }[] }).fermees_jusqu_a ?? []) for (const r of f.regions) assert.ok(!vues.has(r), `graine ${g} : région fermée ${r} visible`);
+    for (const r of tr?.roles ?? []) if (!r.nom && !r.possede && p.anneaux[p.roles![r.id]] > 1 && !depart.has(p.roles![r.id])) assert.ok(!vues.has(p.roles![r.id]), `graine ${g} : ${r.id} visible`);
+  }
+});
