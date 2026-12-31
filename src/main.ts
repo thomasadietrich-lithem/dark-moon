@@ -4039,7 +4039,7 @@ function brigandsDuJour(): void {
   const B = jeu.bataille, nouvelles = B.nouvelles.splice(0);
   for (const n of nouvelles) {
     if (n.quoi === "fuite") journal.ajouter("info", tr("Brigands en fuite"), tr("Ils lâchent une caisse de nourriture."));
-    if (n.quoi === "fuite" || (n.quoi === "battue" && n.butin > 0)) jeu.caisses.push({ stock: "nourriture", gain: BRIGANDS.caisse.base + BRIGANDS.caisse.parCrane * n.cranes, x: NaN, y: NaN, tuile: n.tuile, butin: true, pose: horloge.jour, clignote: false });
+    if (n.quoi === "fuite" || (n.quoi === "battue" && n.butin > 0)) jeu.caisses.push({ stock: "nourriture", gain: Math.max(BRIGANDS.caisse.base + BRIGANDS.caisse.parCrane * n.cranes, Math.round(n.butin)), x: NaN, y: NaN, tuile: n.tuile, butin: true, pose: horloge.jour, clignote: false });
   }
   for (const b of B.bandes) if (b.famille === "brigands") b.replisMax ??= replisBrigands();
   const ecrits = (SC as { camps?: CampEcrit[] }).camps ?? [];
@@ -6689,6 +6689,7 @@ function etatObjectifs(): EtatObjectif {
     luneEcriteLevee: (rang: number) => lunesEcrites[rang - 1] !== undefined && horloge.jour >= lunesEcrites[rang - 1],
     attaquesDetruites: Object.entries(jeu.bandesEcrites ?? {}).filter(([, bid]) => !jeu.bataille.bandes.some((b) => b.id === bid)).map(([k]) => k),
     raidsChasses: jeu.brigands?.raidsChasses ?? 0,
+    butinEnRoute: jeu.bataille.bandes.some((b) => b.pv > 0 && b.camp !== undefined && !!b.rentre && (b.butin ?? 0) > 0),
     campVide: !!jeu.brigands?.camps.length && ((SC as { camps?: CampEcrit[] }).camps ?? []).every((c) => campVide(jeu.brigands, jeu.bataille, c.id)),
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
     partiesCochees: (id: string) => {

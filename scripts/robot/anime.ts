@@ -21,7 +21,7 @@ const terrain = (b: string): string | undefined => Object.keys(BATIMENT_RESSOURC
 
 /** Recherches qui servent l'objectif : la sienne, celles qu'elle demande, et les âges jusque-là. */
 export function recherchesUtiles(m: MesureGuide): Set<string> {
-  const out = new Set<string>();
+  const out = new Set<string>(m.voies?.flatMap((v) => [...recherchesUtiles(v.mesure)]));
   const ages = (n: number): void => { for (let a = 2; a <= n; a++) out.add(`age${a}`); };
   const suivre = (id: string): void => {
     const t = TECHNOS.find((x) => x.id === id);
@@ -42,6 +42,7 @@ export function recherchesUtiles(m: MesureGuide): Set<string> {
 
 /** Cet élément de l'écran (nom de SELECTEURS) sert-il l'objectif ? */
 export function elementUtile(n: string, m: MesureGuide): boolean {
+  if (m.voies) return m.voies.some((v) => elementUtile(n, v.mesure));
   if (n === "arbre") return recherchesUtiles(m).size > 0;
   if (n === "lune") return ["tenir_lune", "survivre_lune", "lune", "attaque_detruite"].includes(m.type ?? "");
   if (n === "peur") return m.type === "peur_sous";
@@ -55,6 +56,7 @@ export function elementUtile(n: string, m: MesureGuide): boolean {
 
 /** Ce bouton d'une fenêtre ouverte (arbre ou roue) sert-il l'objectif ? */
 export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: string; de?: string; roueRecherche?: boolean }, m: MesureGuide): boolean {
+  if (m.voies) return m.voies.some((v) => boutonUtile(b, v.mesure));
   const utiles = [...recherchesUtiles(m)].map((id) => TECHNOS.find((t) => t.id === id)!);
   if (b.onglet) return utiles.some((t) => t.onglet === b.onglet);
   if (b.recherche) return utiles.some((t) => t.id === b.recherche);
@@ -76,6 +78,7 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
 
 /** Cette case éclairée sert-elle l'objectif ? Rend la raison du refus, sinon rien. */
 export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): string | null {
+  if (m.voies) { const l = m.voies.map((v) => caseInutile(c, v.mesure, ageManquant)); return l.includes(null) ? null : l[0]; }
   const t = m.type ?? "";
   // le bâtiment ou la taxe se choisit à la citadelle, qu'une escouade s'y trouve ou non
   if (c.citadelle && ["batiment", "population", "impots_leves", "explore_ressource", "escouades", ...MAL].includes(t)) return null;

@@ -16,6 +16,8 @@ export interface MesureGuide {
   regions?: number[];
   /** D326 : plusieurs bandes à battre l'une après l'autre ; `attaque` est la première. */
   attaques?: string[];
+  /** D432 : « au_choix » : les voies possibles, une seule suffit. */
+  voies?: { texte: string; mesure: MesureGuide }[];
 }
 
 /** « attaque_detruite » à plusieurs bandes : la mesure vise la première qui n'est pas encore battue. */
@@ -351,6 +353,7 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   ennemis_elimines: (_, e) => mener(e.bandes, e),
   // D425 : les pillards sortis du camp, pas la garde qui y reste ; puis le camp, et la dernière bande s'il s'est rendu
   raids_chasses: (_, e) => mener(e.bandes.filter((b) => !e.camps?.includes(b)), e),
+  au_choix: (m, e) => plus(...(m.voies ?? []).map((v) => guider(v.mesure, e))),
   camp_vide: (m, e) => mener(m.region !== undefined && e.camps?.includes(m.region) ? [m.region] : e.bandes, e),
   reprendre: (_, e) => mener(e.incendie === undefined ? e.bandes : [e.incendie], e),
   aucune_case_isolee: (m, e) => {
@@ -406,6 +409,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "factions_sous": return ["#fioles"];
     case "purifier": return ["purifier"];
     case "peur_sous": return ["braseros"];
+    case "au_choix": return [...new Set((m.voies ?? []).flatMap((v) => pictosMesure(v.mesure)))];
     case "raids_chasses": case "camp_vide": case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
     case "lune": return ["#lune"];
     case "renover_lieu": case "etages": return ["tour"];

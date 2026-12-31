@@ -12,7 +12,7 @@ export const S11: Scenario = {
   tuile: "Un camp de brigands vole le grain que le duc attend.",
   recit: "La lettre du duc porte le sceau de messire Aymeric, et rien n'explique pourquoi. Elle vous envoie remplir ses greniers, mais un camp de brigands s'est installé sur la lande.",
   fin_texte: "Le seigle du grenier fermé part le premier, avant votre blé. L'intendant du duc note chaque sac, et une seule destination : Corvaux.",
-  depart: { or: 50, bois: 25, nourriture: 22, population: 14, argile: 0 },
+  depart: { or: 50, bois: 25, nourriture: 22, population: 14, argile: 5 },
   age_depart: 2, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["elevage1"], peur_depart: 20, influence_depart: { a: 35, m: 25, c: 25 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 108 },
@@ -29,19 +29,22 @@ export const S11: Scenario = {
   cadence: { corps_max: 1 },
   objectifs: [
     { id: "moulin_duc", texte: "Rechercher le Moulin pour moudre plus de grain", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
-    { id: "raid_duc", texte: "Chasser une bande venue voler le grain", categorie: "mil", mesure: { type: "raids_chasses", but: 1 }, action_attendue: "combat" },
-    // D354 (Thomas, 30/12) : améliorer plutôt que s'étendre
-    { id: "reserve_duc", texte: "Agrandir la Réserve de nourriture au niveau II", categorie: "eco", mesure: { type: "batiment", id: "depot_nourriture", niveau: 2 }, action_attendue: "construction" },
-    { id: "armes_duc", texte: "Rechercher l'Armement pour attaquer le camp", categorie: "mil", mesure: { type: "recherche", id: "armes1" }, action_attendue: "construction" },
+    // D432 (Thomas, 31/12, « Ok ») : deux voies, une seule suffit. Elles demandent un effort proche depuis le départ du
+    // chapitre (5 briques comprises), et le choix vient avant le premier vol, tant qu'aucune n'est déjà faite
+    { id: "choix_duc", texte: "Agrandir la Réserve ou rechercher l'Armement", categorie: "eco", action_attendue: "construction", mesure: { type: "au_choix", voies: [
+      { texte: "Agrandir la Réserve", mesure: { type: "batiment", id: "depot_nourriture", niveau: 2 } },
+      { texte: "Rechercher l'Armement", mesure: { type: "recherche", id: "armes1" } },
+    ] } },
+    { id: "raid_duc", texte: "Reprendre le grain volé avant qu'il arrive au camp", categorie: "mil", mesure: { type: "raids_chasses", but: 1 }, action_attendue: "combat" },
   ],
   objectif_final: "Vider le camp des brigands sur la lande",
   objectif_final_mesure: { type: "camp_vide", region: CAMP },
   objectif_final_action: "combat",
   evenements_cles: [
-    { id: "c2_brigands_grain", objectif: "raid_duc", moment: "debut", delai_jours: 2 },
+    { id: "c2_brigands_grain", objectif: "choix_duc", moment: "debut", delai_jours: 2 },
     { id: "c2_grenier_interdit", objectif: "raid_duc", moment: "debut", delai_jours: 20, obligatoire_avant: "_fin" },
-    { id: "c2_nuit_moisson", objectif: "reserve_duc", moment: "debut", delai_jours: 20 },
-    { id: "c2_part_duc", objectif: "reserve_duc", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_nuit_moisson", objectif: "raid_duc", moment: "debut", delai_jours: 40 },
+    { id: "c2_part_duc", objectif: "raid_duc", moment: "fin", obligatoire_avant: "_fin" },
     // le premier choix revient à la fin : les familles nourries viennent parler, les familles chassées jettent une pierre
     { id: "c2_camp_parole", objectif: "_fin", moment: "debut", delai_jours: 10, si_choix: { evenement: "c2_grenier_interdit", options: [1, 2] } },
     { id: "c2_camp_pierre", objectif: "_fin", moment: "debut", delai_jours: 10, si_choix: { evenement: "c2_grenier_interdit", options: [0] } },

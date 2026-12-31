@@ -48,6 +48,8 @@ export interface EtatObjectif {
   attaquesDetruites?: string[];
   /** D425 : bandes de pillards chassées depuis le début (un camp vidé avant vaut la mesure : plus aucun pillard n'en sortira), et camp de brigands vide (détruit ou rendu, plus aucune de ses bandes). */
   raidsChasses?: number;
+  /** D432 : un raid rentre vers son camp avec du grain volé. */
+  butinEnRoute?: boolean;
   campVide?: boolean;
   /** s04 : impôts exceptionnels levés dans la mission. */
   impotsLeves?: number;
@@ -114,6 +116,8 @@ export interface Objectif {
   reste?: boolean;
   /** D178 : les jours sont passés mais il reste une chose à faire : ce texte remplace le titre et le compteur. */
   encore?: (e: EtatObjectif) => string | null;
+  /** D432 : objectif au choix, les voies possibles ; une seule suffit. */
+  voies?: Objectif[];
   /** Mesure écrite, pour les éléments animés et les pictos (src/core/guide.ts). */
   guide?: MesureGuide;
 }
@@ -167,8 +171,8 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
 }
 
 /** D425 : mesures du camp de brigands. */
-function mesureCamp(m?: { type?: string; but?: number }): { but: number; mesure: (e: EtatObjectif) => number } | undefined {
-  if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e) => (e.campVide ? but : Math.min(but, e.raidsChasses ?? 0)) }; }
+function mesureCamp(m?: { type?: string; but?: number }): Pick<Objectif, "but" | "mesure" | "encore"> | undefined {
+  if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (e.campVide ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }
   return m?.type === "camp_vide" ? { but: 1, mesure: (e) => (e.campVide ? 1 : 0) } : undefined;
 }
 
@@ -177,7 +181,10 @@ export const OBJECTIFS: Objectif[] = [];
 
 export function chargerObjectifs(sc: Scenario): void {
   OBJECTIFS.length = 0;
-  for (const o of sc.objectifs) {
+  const construire = (o: Scenario["objectifs"][number]): Objectif => {
+    // D432 : { type: "au_choix", voies: [{ texte, mesure }] } = une seule voie remplie suffit
+    const voies = (o.mesure as { voies?: { texte: string; mesure: unknown }[] } | undefined)?.voies?.map((v, k) => construire({ id: `${o.id}_${k}`, texte: v.texte, mesure: v.mesure } as Scenario["objectifs"][number]));
+    if (voies) return { id: o.id, titre: o.texte, guide: mesureDe(o), voies, but: 1, mesure: (e) => (voies.some((v) => v.mesure(e) >= v.but) ? 1 : 0) };
     const m = o.mesure;
     const lieu = m?.type === "lieu" && (m.region !== undefined || (m.x !== undefined && m.y !== undefined)) ? { but: 1, mesure: (e: EtatObjectif) => (e.lieuVu?.(m.x ?? 0, m.y ?? 0, m.region) ? 1 : 0) } : undefined;
     const mo = m as { type?: string; id?: string; niveau?: number } | undefined;
@@ -253,10 +260,12 @@ export function chargerObjectifs(sc: Scenario): void {
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? camp ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    const x: Objectif = { id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? camp ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) };
     // un objectif tenu qui attend un événement reste acquis : l'événement fait souvent retomber la Peur ou les habitants en bonne santé
-    if (mo?.type === "sains" || mo?.type === "peur_sous") { const x = OBJECTIFS[OBJECTIFS.length - 1], lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
-  }
+    if (mo?.type === "sains" || mo?.type === "peur_sous") { const lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
+    return x;
+  };
+  for (const o of sc.objectifs) OBJECTIFS.push(construire(o));
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
   // s03 rév. 4 : { type: "objectif", id } = la mesure d'un objectif connu (lune1 : première lune de sang sans perdre de case)

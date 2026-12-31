@@ -177,6 +177,8 @@ class Cerveau {
     const sc = this.p.sc(), o = this.p.objectifs()[i];
     if (!o || o.id === "final") return { id: "final", m: ((sc as { objectif_final_mesure?: Mesure }).objectif_final_mesure ?? { type: "tour" }) };
     const s = sc.objectifs.find((x) => x.id === o.id);
+    const voies = (s?.mesure as { voies?: { mesure: Mesure }[] } | undefined)?.voies;
+    if (voies) return { id: o.id, m: voies[this.graine % voies.length].mesure }; // D432 : une voie par graine
     return { id: o.id, m: s?.mesure && typeof s.mesure === "object" ? (s.mesure as Mesure) : {} };
   }
 
