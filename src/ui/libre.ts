@@ -3,7 +3,7 @@
  * Grande carte de région qui s'efface dans la nuit, une pastille gravée par partie (nom, temps restant, lunes de
  * difficulté), fiche à droite comme la Campagne. La logique du tirage est dans src/world/jour.ts.
  */
-import { CARTES, variationDe } from "../data/cartes";
+import { carteLibre } from "../data/cartes";
 import { NIVEAUX } from "../data/generation";
 import { genererPartie, type PartieGeneree } from "../world/generation";
 import { variateursHtml } from "./variateurs";
@@ -69,13 +69,12 @@ export function libreHtml(parties: PartieDuJour[], sel: number, maintenant: numb
   const p = parties[sel];
   if (!p) return `${tete}<div class="fiche lj vierge panel"><div class="fc"><div class="desc">${t("Touchez une partie sur la carte pour la découvrir.")}</div></div></div>`;
   const g = partieDe(p.graine);
-  const v = variationDe("libre", 0, g.terrain);
   const sc = g.scenario;
   // micro-synopsis de la partie, sans l'objectif final (Thomas, 2026-12-22)
   const desc = t(sc.recit ?? "");
   const grj = atelier ? `<div class="grj">${t("Graine")} <input id="m5graine" inputmode="numeric" maxlength="6" value="${p.graine}"><button class="btn sec" data-a="libre">${t("Jouer")}</button></div>` : "";
   return `${tete}
-<div class="fiche lj panel"><div class="illu"><img src="${gravure(p.gravure)}" alt=""></div><div class="fc"><div class="kick">${t(CARTES[v.carte].nom)} · ${t("âge")} ${ROMAIN[g.age] ?? g.age}</div><b>${t(sc.titre)}</b>`
+<div class="fiche lj panel"><div class="illu"><img src="${gravure(p.gravure)}" alt=""></div><div class="fc"><div class="kick">${t(carteLibre(g.terrain).nom)} · ${t("âge")} ${ROMAIN[g.age] ?? g.age}</div><b>${t(sc.titre)}</b>`
     + `<div class="dif">${t("Difficulté :")} ${lunes(p.niveau)} <small>${t(NIVEAUX[p.niveau].nom)}</small></div><div class="desc">${desc}</div>${variateursHtml(sc.variateurs, t)}`
     + `<button class="btn" data-a="jourjouer">${t("Jouer")}</button>${grj}</div></div>`;
 }
