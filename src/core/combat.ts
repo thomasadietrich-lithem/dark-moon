@@ -10,6 +10,7 @@
  * Tout le hasard passe par Rng (graine de partie).
  */
 import { Rng } from "./rng";
+import { CRITIQUES } from "../data/critiques";
 
 export type Famille = "morts" | "betes" | "brigands" | "engeance";
 
@@ -127,7 +128,7 @@ export const CORRUPTION: Partial<Record<Famille, { chance: number; parJour: numb
 };
 
 /** Un coup porté (pour l'affichage : la jauge descend, un chiffre s'envole). */
-export interface Coup { tuile: number; camp: "allie" | "ennemi"; degats: number; six: boolean; jour: number; /** tir de la citadelle sur cette bande (siège) */ bande?: number }
+export interface Coup { tuile: number; camp: "allie" | "ennemi"; degats: number; six: boolean; jour: number; crit?: boolean; rate?: boolean; /** tir de la citadelle sur cette bande (siège) */ bande?: number }
 /** Fin d'un combat (pour l'affichage : rayons d'or, étendard du vaincu, cercles dorés de grade). */
 export interface FinCombat { tuile: number; vainqueur: "allie" | "ennemi"; jour: number; grade?: number; famille: Famille; rang: number; cranes?: number }
 
@@ -204,6 +205,8 @@ export class Bataille {
   prendreArmes?: (n: number) => number;
   /** D261 : renfort des escouades armées pour tout un combat. */
   renfortArmes = 1;
+  /** D411 : coup critique (dégâts × mult) et échec critique (coup raté), des deux côtés (réglage src/data/critiques.ts). */
+  critique = { ...CRITIQUES };
   combats: Combat[] = [];
   bandes: Bande[] = [];
   coups: Coup[] = [];
@@ -778,9 +781,11 @@ export class Bataille {
         const de = rng.int(1, 6);
         const dpj = A.reduce((s, e) => s + hommesDebout(e.pv!, sR.pvHomme) * sR.degats * GRADES[gradeDe(e.xp ?? 0)].degats, 0) * this.armes * (c.armes ? 1 + (this.renfortArmes - 1) * Math.min(1, c.armes / A.length) : 1);
         const pas = 0.6 + rng.next() * 0.4;
-        const deg = dpj * pas * (de / 3.5) * c.sortA * ((c.surprise ?? -1) > jour ? SURPRISE.allie : 1) * bonus(c.tuile, "allie");
+        let deg = dpj * pas * (de / 3.5) * c.sortA * ((c.surprise ?? -1) > jour ? SURPRISE.allie : 1) * bonus(c.tuile, "allie");
+        const uA = rng.next(), critA = uA < this.critique.chance, rateA = !critA && uA < this.critique.chance + this.critique.echec;
+        if (critA) deg *= this.critique.mult; else if (rateA) deg = 0;
         this.repartir(E, deg);
-        this.coups.push({ tuile: c.tuile, camp: "ennemi", degats: Math.round(deg), six: de === 6, jour: c.prochainA });
+        this.coups.push({ tuile: c.tuile, camp: "ennemi", degats: Math.round(deg), six: de === 6, jour: c.prochainA, crit: critA, rate: rateA });
         c.prochainA += pas;
       }
       garde = 0;
@@ -789,9 +794,11 @@ export class Bataille {
         const mult = multAnnee(jour);
         const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult) * STATS_FAMILLE[b.famille].degats * mult, 0);
         const pas = 0.6 + rng.next() * 0.4;
-        const deg = dpj * pas * (de / 3.5) * c.sortE * defense * ((c.surprise ?? -1) > jour ? SURPRISE.ennemi : 1) * bonus(c.tuile, "ennemi");
+        let deg = dpj * pas * (de / 3.5) * c.sortE * defense * ((c.surprise ?? -1) > jour ? SURPRISE.ennemi : 1) * bonus(c.tuile, "ennemi");
+        const uE = rng.next(), critE = uE < this.critique.chance, rateE = !critE && uE < this.critique.chance + this.critique.echec;
+        if (critE) deg *= this.critique.mult; else if (rateE) deg = 0;
         this.repartirA(A, deg);
-        this.coups.push({ tuile: c.tuile, camp: "allie", degats: Math.round(deg), six: de === 6, jour: c.prochainE });
+        this.coups.push({ tuile: c.tuile, camp: "allie", degats: Math.round(deg), six: de === 6, jour: c.prochainE, crit: critE, rate: rateE });
         c.prochainE += pas;
       }
     }

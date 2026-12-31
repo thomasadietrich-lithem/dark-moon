@@ -68,3 +68,21 @@ test("D421 : une vieille bande faible au repos grossit jusqu'au niveau du moment
   assert.equal(d.cranes, 1, "en marche");
   assert.equal(a.pv, a.pvMax);
 });
+
+test("D411 : environ 6 % de coups critiques (dégâts doublés) et 6 % de ratés (aucun dégât), des deux côtés", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id <= 6, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  let crit = 0, rate = 0, n = 0;
+  const camps = new Set<string>();
+  for (let g = 0; g < 40; g++) {
+    const B = new Bataille(); B.rngEtat = 77 + g * 131;
+    const b = B.ajouterBande("morts", 4, 5, 5); b.ne = -5;
+    const e = { id: 1, tuile: 5 } as { id: number; tuile: number; pv?: number };
+    for (let j = 5.25; j <= 60; j += 0.25) B.avance(j, (e.pv ?? 1) > 0 ? [e as never] : [], 0, carte);
+    for (const k of B.coups) { n++; if (k.crit) { crit++; camps.add(k.camp); } if (k.rate) { rate++; assert.equal(k.degats, 0); } }
+  }
+  assert.ok(n > 300, `${n} coups`);
+  assert.ok(crit / n > 0.03 && crit / n < 0.09, `critiques ${Math.round(1000 * crit / n) / 10} %`);
+  assert.ok(rate / n > 0.03 && rate / n < 0.09, `ratés ${Math.round(1000 * rate / n) / 10} %`);
+  assert.equal(camps.size, 2, "des deux côtés");
+});
