@@ -99,6 +99,9 @@ test("camp : battre sa garde le détruit, et plus aucun raid n'en part", () => {
   assert.equal(etat.camps[0].etat, "detruit");
   assert.equal(partis.length, 0);
   assert.ok(campVide(etat, B, "c"));
+  poserCamp(etat, B, 300, { id: "c", region: 4, force: 1 });
+  assert.equal(etat.camps.length, 1, "un nouveau camp remplace l'ancien au même endroit");
+  assert.ok(!campVide(etat, B, "c"));
 });
 
 test("camp : force changée par un choix, dans ses bornes ; reddition avec une dernière bande à chasser", () => {

@@ -99,6 +99,7 @@ export function poserCamp(etat: EtatBrigands, B: Bataille, jour: number, c: Camp
   const g = bande ?? B.ajouterBande("brigands", c.force, c.region, jour);
   garder(g, c.region);
   const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, etat: "debout" };
+  etat.camps = etat.camps.filter((x) => x.id !== c.id && (x.region !== c.region || x.etat === "debout")); // l'ancien camp de cette région est oublié
   etat.camps.push(camp);
   return camp;
 }
