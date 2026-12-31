@@ -5912,6 +5912,7 @@ function scenario(): void {
     if (k.si_explore !== undefined && map.hidden.has(k.si_explore)) continue;
     // s02 rév. 33 : seulement si le joueur a pris l'une de ces options à un événement précédent
     if (k.si_choix && !k.si_choix.options.includes((jeu.optionsChoisies ?? {})[k.si_choix.evenement] ?? -1)) continue;
+    if ((k as { si_camp?: string }).si_camp && !jeu.brigands?.camps.some((c) => c.id === (k as { si_camp?: string }).si_camp && c.etat === "debout")) continue; // D425 : le camp parle tant qu'il existe
     let j: number | undefined;
     if (k.mois !== undefined) j = jeu.debutPartie + (k.mois - 1) * 30 + 1;
     // s04 rév. 25 (C350) : moment « apres_evenement » = N jours après le règlement de l'événement nommé

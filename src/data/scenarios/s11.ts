@@ -24,8 +24,9 @@ export const S11: Scenario = {
   // D425 (Thomas, 31/12 : « assez sans intérêt », puis « Ok » au camp et aux affamés) : ce chapitre n'a que des brigands,
   // venus d'un camp visible dès le départ ; chaque vol réussi le fait grossir, et les choix aussi (D426)
   paix_jours: 90, bandes_max: [[0, 0]], surprises_max: 0,
-  // D431, D432 : 3 crânes au départ ; un raid chassé en retire un (2 au moins), un vol réussi le rend. À 4 (pillards), la Milice ne passe plus
-  camps: [{ id: "affames", region: CAMP, force: 3, force_min: 2, force_max: 3, raid_moins: 1, premier_raid: 25, raids_jours: 35 }],
+  // D431, D432 : 4 crânes au départ (pillards), trop pour une Milice ; chaque raid chassé en retire un (2 au moins), chaque vol
+  // réussi en rend un. C'est donc l'objectif « Reprendre le grain volé » qui ouvre l'assaut. Les raids ont 2 crânes au plus.
+  camps: [{ id: "affames", region: CAMP, force: 4, force_min: 2, force_max: 4, raid_moins: 2, premier_raid: 25, raids_jours: 35 }],
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   objectifs: [
@@ -43,12 +44,12 @@ export const S11: Scenario = {
   objectif_final_action: "combat",
   evenements_cles: [
     { id: "c2_brigands_grain", objectif: "choix_duc", moment: "debut", delai_jours: 2 },
-    { id: "c2_grenier_interdit", objectif: "raid_duc", moment: "debut", delai_jours: 20, obligatoire_avant: "_fin" },
-    { id: "c2_nuit_moisson", objectif: "raid_duc", moment: "debut", delai_jours: 40 },
-    { id: "c2_part_duc", objectif: "raid_duc", moment: "fin", obligatoire_avant: "_fin" },
-    // le premier choix revient à la fin : les familles nourries viennent parler, les familles chassées jettent une pierre
-    { id: "c2_camp_parole", objectif: "_fin", moment: "debut", delai_jours: 10, si_choix: { evenement: "c2_grenier_interdit", options: [1, 2] } },
-    { id: "c2_camp_pierre", objectif: "_fin", moment: "debut", delai_jours: 10, si_choix: { evenement: "c2_grenier_interdit", options: [0] } },
+    { id: "c2_grenier_interdit", objectif: "raid_duc", moment: "debut", delai_jours: 5, obligatoire_avant: "_fin" },
+    { id: "c2_nuit_moisson", objectif: "raid_duc", moment: "debut", delai_jours: 22 },
+    { id: "c2_part_duc", objectif: "raid_duc", moment: "debut", delai_jours: 40, obligatoire_avant: "_fin" },
+    // le premier choix revient à la fin, avant l'assaut : les familles nourries viennent parler, les familles chassées jettent une pierre
+    { id: "c2_camp_parole", objectif: "_fin", moment: "debut", delai_jours: 1, si_camp: "affames", si_choix: { evenement: "c2_grenier_interdit", options: [1, 2] } },
+    { id: "c2_camp_pierre", objectif: "_fin", moment: "debut", delai_jours: 1, si_camp: "affames", si_choix: { evenement: "c2_grenier_interdit", options: [0] } },
   ],
   evenements: [
     {
@@ -95,7 +96,7 @@ export const S11: Scenario = {
       id: "c2_camp_parole", t: "La femme du camp", th: "peuple", ty: "K", gravure: "peu_paysanne",
       tx: "Une femme du camp vient vous parler, les mains vides. Ses voleurs sont des familles chassées des greniers du duc, et elles demandent à entrer chez vous.",
       o: [
-        ["Ouvrir vos portes aux familles", {"nou": 20}, {"a": 2}, {"gain": {"pop": 4}, "retour": {"jours": [2, 4], "ecran": true, "texte": "Les familles du camp sont entrées chez vous avant la nuit. Une dernière bande a refusé de rendre ses fourches, et elle arrive.", "camp": "rend"}}],
+        ["Ouvrir vos portes aux familles", {"nou": 20}, {"a": 2}, {"gain": {"pop": 4}, "retour": {"jours": [1, 1], "ecran": true, "texte": "Les familles du camp sont entrées chez vous avant la nuit. Une dernière bande a refusé de rendre ses fourches, et elle arrive.", "camp": "rend"}}],
         ["Renvoyer la femme et préparer l'assaut", {}, {"m": 1, "p": 1}, {"retour": {"jours": [5, 8], "ecran": true, "texte": "Vous avez renvoyé la femme au camp. Elle a compté vos soldats en partant."}}],
         ["Exiger d'abord le grain volé", {}, {}, {"mystere": {"jours": [3, 6], "issues": [{"effets": {}, "gain": {"nou": 12}, "camp": -1, "texte": "Les familles ont rendu une partie du grain volé. Plusieurs hommes ont quitté le camp plutôt que de voir ça."}, {"effets": {"p": 1}, "camp": 1, "texte": "Le camp a gardé le grain et relevé sa palissade. La femme n'est jamais revenue vous parler."}]}}],
       ],
