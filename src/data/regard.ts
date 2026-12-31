@@ -14,4 +14,7 @@ export const REGARD = {
   /** Terrain vu dans le verre (l'Éclaireur : 0,7 sur une fausse piste, 0,8 sur la bonne région). */
   net: 0.75,
   tour: 9,
+  /** D333 (Thomas, 31/12 « Ok » pour la force 2) : lien en points d'or pâle de l'escouade touchée à sa lentille, qui ondule.
+   *  courbe : creux de la grande courbe (part de la longueur) ; vague : hauteur (unités de carte), nombre sur le fil, vitesse (par s). */
+  lien: { courbe: 0.34, respire: 0.1, vague: 9, vagues: 2, vitesse: 0.7, ecart: 5, epaisseur: 2.2, bord: 3.4 },
 };
