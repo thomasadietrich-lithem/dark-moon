@@ -2837,6 +2837,30 @@ export class AnimatedMap {
     }
   }
 
+  /**
+   * D391 (Thomas, 2026-12-31 : « Tour de guet, il y a de la collision avec les troupes, elles devraient être derrière. Et un
+   * peu plus grande. ») : le corps de pierre de la tour se dessine avant les troupes, qui passent donc devant elle ;
+   * ses lumières de nuit (ouvertures, halo, lanterne, faisceau) restent dessinées plus haut.
+   */
+  private dessinerCorpsTours(g: CanvasRenderingContext2D): void {
+    if (!this.tours.length || !BRASERO.meta.poste_ancrage_px) return;
+    const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
+    const ip = imgPoste(sais), ifen = imgPoste("fenetres");
+    if (!ip?.complete) return;
+    const kt = (0.5 / BRASERO.meta.px_par_px_sol_2560) * 0.5 * TOUR_FX.taille;
+    const [px0, py0] = BRASERO.meta.poste_ancrage_px;
+    for (const id of this.tours) {
+      if (this.hidden.has(id)) continue;
+      const [x, y] = this.placeTour(id);
+      const w = ip.naturalWidth * kt, h = ip.naturalHeight * kt;
+      g.drawImage(ip, x - px0 * kt, y - py0 * kt, w, h);
+      // ses ouvertures allumées la nuit restent sur la tour, donc derrière les troupes elles aussi
+      if (this.nuit > 0.02 && ifen?.complete) {
+        g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = this.nuit * TOUR_FX.fenetres;
+        g.drawImage(ifen, x - px0 * kt, y - py0 * kt, w, h); g.restore();
+      }
+    }
+  }
   draw(g: CanvasRenderingContext2D, cam: Camera, t: number, dt: number): void {
     this.budgetChemin = 1;
     this.now = t;
@@ -2994,6 +3018,7 @@ export class AnimatedMap {
     }
 
     // troupes SOUS le brouillard (Thomas, 2026-12-16 : « les troupes sont visibles au-dessus des nuages »)
+    this.dessinerCorpsTours(g);
     this.dessinerTroupes?.(g, px, t, "sol");
     // escouades : le chemin de la marche en pointillés, un halo sous l'escouade choisie, puis les soldats (du nord au sud)
     for (const r of this.releves) dessinerReleve(g, r.x, r.y, r.n, r.age, r.graine);
@@ -3303,18 +3328,15 @@ export class AnimatedMap {
         dessinerFeuBrasero(g, gx, gy + 1, t, id, this.nuit);
       }
       // D170 : tours de guet en pierre (pignon d'ardoise), ouvertures et halos jaune-blanc allumés la nuit, lanterne et faisceau
-      const ifen = imgPoste("fenetres");
       // D217 (Thomas, 2026-12-27 : « trop petite, et trop brillante la nuit, et le faisceau est trop court »)
       const kt = k * TOUR_FX.taille;
       for (const { id, x, y } of toursSeules) {
         if (!ip?.complete || !BRASERO.meta.poste_ancrage_px) continue;
         const [px0, py0] = BRASERO.meta.poste_ancrage_px;
-        const w = ip.naturalWidth * kt, h = ip.naturalHeight * kt;
-        g.drawImage(ip, x - px0 * kt, y - py0 * kt, w, h);
+        // D391 : le corps de la tour est déjà dessiné sous les troupes (dessinerCorpsTours) ; ici, ses lumières
         if (this.nuit > 0.02) {
           g.save();
           g.globalCompositeOperation = "lighter";
-          if (ifen?.complete) { g.globalAlpha = this.nuit * TOUR_FX.fenetres; g.drawImage(ifen, x - px0 * kt, y - py0 * kt, w, h); g.globalAlpha = 1; }
           for (const hn of BRASERO.meta.halo_nuit_poste ?? []) {
             const hx = x + (hn.ancrage_px[0] - px0) * kt, hy = y + (hn.ancrage_px[1] - py0) * kt, r = hn.rayon_px_sol * 0.5 * TOUR_FX.taille;
             const [cr, cg, cb] = hn.couleur, a = hn.force * this.nuit * TOUR_FX.halo;
