@@ -2,6 +2,7 @@
  * Le mal des ardents sur la carte (campagne 2) : taches vert-jaune des régions infectées (D127), pastille « Infectée » à la
  * main tachée (D142), landes à mandragore aux fruits jaunes et leur racine (D128), sablier du remède (chapitre 3).
  */
+import { HERBORISTERIE_VISUEL } from "../data/herboristerie_visuel";
 import { tr } from "../i18n/i18n";
 import { ajouterPictos, picto } from "./pictos";
 import { MALADIE_VISUEL as V } from "../data/maladie_visuel";
@@ -88,7 +89,7 @@ function volets(g: Ctx): void {
 ajouterPictos({ main_tachee: main, mandragore, remede, herboristerie, fermer, maison_soins: maisonSoins, volets });
 
 /** Ce que le dessin demande à la carte. */
-export interface CarteMaladie { fiches: { x: number; y: number }[]; hidden: Set<number>; foyersOs?: Map<number, unknown>; contourCase(id: number): [number, number][]; regionAt(x: number, y: number): number | null }
+export interface CarteMaladie { fiches: { x: number; y: number }[]; hidden: Set<number>; poids?: Record<string, number>; nuit?: number; clairieres?: Map<number, { x: number; y: number; rx: number; ry: number }>; foyersOs?: Map<number, unknown>; contourCase(id: number): [number, number][]; regionAt(x: number, y: number): number | null }
 
 /** Bruit doux entre 0 et 1, le même à chaque partie (dessin seulement). */
 function bruit(x: number, y: number): number {
@@ -97,6 +98,16 @@ function bruit(x: number, y: number): number {
   return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b;
 }
 const FIN = 2; // points par unité de carte
+
+declare const __HERBORISTERIE__: { meta: { taille_px: [number, number]; ancre_px: [number, number] }; images: Record<string, string> };
+const HERBO = typeof __HERBORISTERIE__ === "undefined" ? null : __HERBORISTERIE__;
+const imgsHerbo = new Map<string, HTMLImageElement>();
+function imgHerbo(k: string): HTMLImageElement | undefined {
+  if (!HERBO?.images[k]) return undefined;
+  let im = imgsHerbo.get(k);
+  if (!im) { im = new Image(); im.src = HERBO.images[k]; imgsHerbo.set(k, im); }
+  return im;
+}
 
 export class RenduMaladie {
   private taches = new Map<number, { c: HTMLCanvasElement; x: number; y: number }>();
@@ -268,6 +279,39 @@ export class RenduMaladie {
       if (this.carte.hidden.has(id)) continue;
       const l = this.places(id), n = Math.ceil((l.length * reste) / 1);
       for (let i = 0; i < n; i++) g.drawImage(this.imagePlant(), l[i][0] - 7, l[i][1] - 7, 14, 14);
+    }
+    this.herboristeries(g, m);
+  }
+
+  /** D345 : l'Herboristerie bâtie, dessinée sur sa lande (cabane, fioles, plantations), coupée au bord de la région. */
+  private herboristeries(g: Ctx, m: EtatMaladie): void {
+    if (!HERBO) return;
+    const poids = this.carte.poids ?? { ete: 1 };
+    const sais = Object.entries(poids).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "ete";
+    const im = imgHerbo(sais) ?? imgHerbo("ete"), lueur = imgHerbo("lueur");
+    if (!im?.complete) return;
+    const k = HERBORISTERIE_VISUEL.echelle, [w, h] = HERBO.meta.taille_px, [ax, ay] = HERBO.meta.ancre_px;
+    const nuit = this.carte.nuit ?? 0;
+    this.carte.clairieres?.clear();
+    for (const k2 of Object.keys(m.cueillettes)) {
+      const id = Number(k2), f = this.carte.fiches[id];
+      if (!f || this.carte.hidden.has(id)) continue;
+      const pts = this.carte.contourCase(id);
+      if (pts.length < 4) continue;
+      const x = f.x, y = f.y + (this.carte.foyersOs?.has(id) ? HERBORISTERIE_VISUEL.decalageFoyer : 0);
+      const c = HERBORISTERIE_VISUEL.clairiere;
+      this.carte.clairieres?.set(id, { x, y: y + c.dy, rx: c.rx, ry: c.ry });
+      g.save();
+      g.beginPath();
+      pts.forEach(([u, v], i) => (i ? g.lineTo(u, v) : g.moveTo(u, v)));
+      g.closePath(); g.clip();
+      g.drawImage(im, x - ax * k, y - ay * k, w * k, h * k);
+      if (lueur?.complete) {
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = HERBORISTERIE_VISUEL.lueurJour + HERBORISTERIE_VISUEL.lueurNuit * nuit;
+        g.drawImage(lueur, x - ax * k, y - ay * k, w * k, h * k);
+      }
+      g.restore();
     }
   }
 

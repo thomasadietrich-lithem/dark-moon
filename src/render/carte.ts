@@ -1707,17 +1707,27 @@ export class AnimatedMap {
   private foyersActifsVus = new Set<number>();
 
   /** D58 : vrilles, mur magique et tas d'os des cases foyers (sous la brume, sous les troupes). */
+  /** D345 : autour d'une Herboristerie bâtie, les racines maudites reculent (centre et demi-axes, unités de carte). */
+  clairieres = new Map<number, { x: number; y: number; rx: number; ry: number }>();
   private dessinerFoyersOs(g: CanvasRenderingContext2D): void {
     const now = performance.now(), t = now / 1000;
     for (const [id, f] of this.foyersOs) {
       if (this.hidden.has(id)) continue;
+      const cl = this.clairieres.get(id), b0 = this.bounds[id];
+      if (cl && b0) {
+        g.save();
+        g.beginPath();
+        g.rect(b0.x0 - 40, b0.y0 - 40, b0.x1 - b0.x0 + 80, b0.y1 - b0.y0 + 80);
+        g.ellipse(cl.x, cl.y, cl.rx, cl.ry, 0, 0, Math.PI * 2);
+        g.clip("evenodd");
+      }
       let C = this.calquesFoyers.get(id);
       if (C === undefined) {
         const b = this.bounds[id], fi = this.fiches[id];
         C = b && fi ? calquesFoyer(id, b.x0, b.y0, b.x1, b.y1, fi.x, fi.y, (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && this.ids[y * MW + x] === id + 1) : null;
         this.calquesFoyers.set(id, C);
       }
-      if (!C) continue;
+      if (!C) { if (cl && b0) g.restore(); continue; }
       let k = 1;
       if (!f.eteint) this.foyersActifsVus.add(id);
       else if (this.foyersActifsVus.has(id)) {
@@ -1725,6 +1735,7 @@ export class AnimatedMap {
         k = Math.max(0, 1 - (now - this.purifieA.get(id)!) / FONDU_PURIFIE);
       } else k = 0;
       dessinerFoyer(g, C, k, t, f.force);
+      if (cl && b0) g.restore();
     }
   }
 
