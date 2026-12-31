@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.468
 - D329 v3 : longue-vue, le sol se voit à travers le verre ; le prix d'exploration baisse de 1 or tous les 6 jours
 - D337 : plus de « Aucun danger. » dans les notifications, la colonne reste vide
 - D346 : une récolte de remèdes fait monter un picto « +1 », comme les autres productions (plus de jauge)
