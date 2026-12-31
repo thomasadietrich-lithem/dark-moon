@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.469
 - D328 : la carte change sans recharger la page (plein écran gardé) ; plus d'écran de chargement, le menu s'efface en fondu, un croissant si l'attente dépasse 1,5 s
 - D351, D359, D360, D356 : nouvelle production de remèdes, objectifs raccourcis, bois du « Jour des rechutes », notification « Morts de faim » (NARRATION)
 - D345 : l'Herboristerie dessinée sur sa lande, fioles et plantations, les racines reculent autour (BÂTIMENTS)
