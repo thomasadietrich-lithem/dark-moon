@@ -116,8 +116,9 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "taille" && n === 1) return { or: 20 };
   if (l.id === "herboristerie") return { or: 10 };
   if (l.id === "artisans" && n === 2) return { ...MAITRES_ARTISANS.prix };
-  // Pisteurs (fil PICTOS, 2026-12-22) : 40 or seulement
-  if (l.id === "pisteurs") return { or: 40 };
+  // D378 (Thomas, 2026-12-31) : Deuxième artisan à 30 or + 10 briques, Deuxième pisteur à 20 or (avant : 40 or chacun)
+  if (l.id === "artisans" && n === 1) return { or: 30, argile: 10 };
+  if (l.id === "pisteurs") return { or: 20 };
   const p: Prix = { or: 10 + 15 * (age - 1) };
   // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
   // C568 (Thomas, 2026-12-22 11 h 24) : la Tour de guet (Défenses II, âge III) se paie en briques, pas en bois
