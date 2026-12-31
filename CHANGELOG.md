@@ -1,5 +1,24 @@
 # Journal des versions
 
+## Prochain export
+- D411 : coups critiques (dégâts doublés) et ratés, 6 % de chaque, des deux côtés, avec « Critique ! » et « Raté ! » au-dessus du combat (TROUPES)
+- D417 : squelettes de 4 et 5 crânes plus dangereux (+15 % et +40 % de dégâts) (TROUPES)
+- D366 : barques de pêche qui partent du ponton, sans collision avec les autres barques ni les bâtiments, sillage plus vivant (BÂTIMENTS)
+- D382 : petits feux sur les toits de la citadelle quand la Peur dépasse 75 (BÂTIMENTS)
+- D415 : brasero à 10 bois et 5 or partout ; le chapitre 5 commence sans brique ; Urbanisme II à 40 or et 20 briques (EQUILIBRAGE)
+- D419 : les factions montent plus fort et ne redescendent seules qu'au-dessus de 65 ; nouveaux événements de factions aux chapitres 4 et 5, dans la Campagne 2 et en partie libre (EQUILIBRAGE, ÉVÉNEMENTS, NARRATION, STORY TELLING)
+- D392 : « Les portes ouvertes » : environ 16 habitants par an au lieu de 21, dont un en hiver (EQUILIBRAGE)
+- D403 : pictogramme des malades dans l'onglet Population et sur la pastille verte (NARRATION)
+- D376 : la jauge de Peur s'allume quand elle monte et pâlit en vert quand elle baisse, sans chiffre (menus)
+- D381 : recrutement plus clair dans la citadelle (points sous « Escouades », « 2e escouade », « Complet ») (menus)
+- D384, D385 : blason d'âge bleu nuit et or sur la citadelle, puis le chiffre romain s'envole vers la grande lune (menus)
+- D386 : « Voir la carte » en fin de partie : widgets en transparence, « Revenir au bilan » au-dessus de la barre d'objectif (menus)
+- D418 : sablier de l'objectif plus juste (même couleur pour la même quantité, vide seulement à la fin, doré pendant la Lune Noire) ; « avant décembre » finit le 1er décembre (menus)
+- D413 : page de fin de partie presque plein écran (ÉVÉNEMENTS)
+- D372 : flocon 3D sur les widgets nourriture et bois, rentré dans sa tuile ; il compte mars en Hiver long (PICTOS)
+- D373 : charrette des habitants qui fuient pour le variateur « Exode » (PICTOS)
+- Les bandes de la lune de sang restent sur la carte (STORY TELLING)
+
 ## 0.0.470
 - D408 : flocons, feuilles et pétales ne tombent plus sur la brume ni sur les nuages autour de l'île ; ils s'effacent en 0,4 s en y entrant
 - D368 : un lieu se dessine loin de la côte et jamais sur la rivière (STORY TELLING)
