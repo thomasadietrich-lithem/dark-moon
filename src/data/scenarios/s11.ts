@@ -24,7 +24,7 @@ export const S11: Scenario = {
   // D425 (Thomas, 31/12 : « assez sans intérêt », puis « Ok » au camp et aux affamés) : ce chapitre n'a que des brigands,
   // venus d'un camp visible dès le départ ; chaque vol réussi le fait grossir, et les choix aussi (D426)
   paix_jours: 90, bandes_max: [[0, 0]], surprises_max: 0, replis_brigands: 1,
-  camps: [{ id: "affames", region: CAMP, force: 3, force_max: 4, raid_moins: 1, premier_raid: 25, raids_jours: 35 }],
+  camps: [{ id: "affames", region: CAMP, force: 3, force_max: 4, raid_moins: 1, raid_perdu: true, premier_raid: 25, raids_jours: 35 }],
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   objectifs: [

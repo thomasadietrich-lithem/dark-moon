@@ -35,4 +35,4 @@ export const CAMPS = {
   soinGarde: 0.02,
 };
 /** Camp posé par un chapitre (champ `camps` du scénario). */
-export interface CampEcrit { id: string; region: number; force: number; force_max?: number; premier_raid?: number; raids_jours?: number; /** D425 : crânes de moins que le camp pour une bande de raid (1 au moins reste). */ raid_moins?: number }
+export interface CampEcrit { id: string; region: number; force: number; force_max?: number; premier_raid?: number; raids_jours?: number; /** D425 : crânes de moins que le camp pour une bande de raid (1 au moins reste). */ /** D432 : un raid chassé fait perdre un crâne au camp, sans descendre sous sa force de départ. */ raid_perdu?: boolean; raid_moins?: number }

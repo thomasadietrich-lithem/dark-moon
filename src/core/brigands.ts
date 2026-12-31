@@ -20,6 +20,8 @@ export interface Camp {
   prochain: number;
   /** D425 : crânes de moins pour une bande de raid. */
   raidMoins?: number;
+  /** D432 : force de départ d'un camp qui perd un crâne quand un de ses raids est chassé (jamais en dessous). */
+  forceMin?: number;
   /** Bande qui garde le camp. */
   garde: number;
   etat: "debout" | "detruit" | "rendu";
@@ -101,7 +103,7 @@ export function poserCamp(etat: EtatBrigands, B: Bataille, jour: number, c: Camp
   const g = bande ?? B.ajouterBande("brigands", c.force, c.region, jour);
   garder(g, c.region);
   etat.camps = etat.camps.filter((x) => x.id !== c.id && (x.region !== c.region || x.etat === "debout")); // l'ancien camp de cette région est oublié
-  const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, ...(c.raid_moins ? { raidMoins: c.raid_moins } : {}), etat: "debout" };
+  const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, ...(c.raid_perdu ? { forceMin: g.cranes } : {}), ...(c.raid_moins ? { raidMoins: c.raid_moins } : {}), etat: "debout" };
   etat.camps.push(camp);
   return camp;
 }
@@ -113,7 +115,8 @@ export function changerCamp(etat: EtatBrigands, B: Bataille, id: string, delta: 
   if (!c) return;
   c.force = Math.max(1, Math.min(c.forceMax, c.force + delta));
   const g = B.bandes.find((b) => b.id === c.garde);
-  if (g && g.cranes !== c.force) reglerForce(g, c.force, annee);
+  // D432 : la garde d'un tel camp ne durcit pas avec les années : un joueur lent doit toujours pouvoir le prendre
+  if (g && g.cranes !== c.force) reglerForce(g, c.force, c.forceMin === undefined ? annee : 1);
 }
 
 /** Fait sortir une bande du camp vers `cible` ; null si le chemin est pris (le camp réessaie le lendemain). */
@@ -145,7 +148,12 @@ export function jourDesCamps(etat: EtatBrigands, B: Bataille, jour: number, nouv
   const r = { detruits: [] as Camp[], partis: [] as Camp[], rentres: [] as Camp[] };
   for (const n of nouvelles) {
     if (n.camp === undefined) continue;
-    if (n.quoi !== "rentree") { etat.raidsChasses++; continue; }
+    if (n.quoi !== "rentree") {
+      etat.raidsChasses++;
+      const p = etat.camps.find((x) => x.id === n.camp && x.etat === "debout");
+      if (p?.forceMin !== undefined && p.force > p.forceMin) changerCamp(etat, B, p.id, -1, annee);
+      continue;
+    }
     etat.raidsRentres++;
     const c = etat.camps.find((x) => x.id === n.camp && x.etat === "debout");
     // un raid revenu les mains vides ne fait pas grossir le camp
