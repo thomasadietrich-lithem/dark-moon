@@ -6,6 +6,14 @@ export function nombreFleches(v: number): number {
   return Math.min(FLECHES_MAX, Math.ceil(Math.abs(v)));
 }
 
+/**
+ * D416 (Thomas, 2026-12-31 : « Une faction qui augmente, ça devrait être une flèche rouge. Une faction qui baisse, ça
+ * devrait être une flèche verte. ») : la même règle pour les factions et pour la Peur, partout où une flèche les montre.
+ */
+export function bonneNouvelle(v: number): boolean {
+  return v < 0;
+}
+
 /** Points d'Influence d'une faction pour une valeur d'événement, au jour donné. */
 export function pointsFaction(v: number, jour: number): number {
   const base = v < 0 ? -BAISSE_FACTION[Math.min(BAISSE_FACTION.length - 1, Math.ceil(-v))] : v * POINTS_CRAN;

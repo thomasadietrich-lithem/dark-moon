@@ -1171,7 +1171,7 @@ function choixPurifier(id: number): Choix | null {
     return {
       picto: "purifier", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
       bloque: bande ? tr("Ennemis sur la région") : undefined, gris: bande,
-      detailHtml: `<span style="color:${COUL.clerge};display:inline-flex;align-items:center;gap:4px"><span style="width:18px;height:18px;display:inline-block">${EMBLEME.clerge}</span>↗</span>`,
+      detailHtml: `<span style="color:${COUL.clerge};display:inline-flex;align-items:center;gap:4px"><span style="width:18px;height:18px;display:inline-block">${EMBLEME.clerge}</span><b style="color:#ff7a66">↗</b></span>`,
       valider: () => purifierSol(id),
     };
   }
@@ -1181,7 +1181,7 @@ function choixPurifier(id: number): Choix | null {
     picto: "purifier", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
     bloque: enCours ? tr("Gardiens à vaincre") : undefined, gris: enCours,
     // C558 : flèche d'influence du Clergé, sans chiffre
-    detailHtml: `<span style="color:${COUL.clerge};display:inline-flex;align-items:center;gap:4px"><span style="width:18px;height:18px;display:inline-block">${EMBLEME.clerge}</span>↗</span>`,
+    detailHtml: `<span style="color:${COUL.clerge};display:inline-flex;align-items:center;gap:4px"><span style="width:18px;height:18px;display:inline-block">${EMBLEME.clerge}</span><b style="color:#ff7a66">↗</b></span>`,
     valider: () => purifier(id),
   };
 }
