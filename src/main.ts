@@ -101,7 +101,7 @@ import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { appliquerFactions, pointsPeur } from "./core/fleches";
 import { campSur, etatVide, jourDesCamps, poserCamp } from "./core/brigands";
 import { BRIGANDS, type CampEcrit } from "./data/brigands";
-import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
+import { statsBande, ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, chiffreSpecial, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
@@ -4031,7 +4031,7 @@ function sourcesFoyers(): number[] {
     .sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y)).slice(0, 2).map((f) => f.id);
   return [...new Set([...ecrits, ...perdues, ...corrompues, ...landes])];
 }
-/** Reculs des brigands avant la fuite, dans cette partie (champ `replis_brigands` du scénario). */
+/** Reculs des brigands avant la fuite, dans cette partie si le scénario les fixe (`replis_brigands`) ; sinon selon le niveau de la bande (D431). */
 const replisBrigands = (): number | undefined => (SC as { replis_brigands?: number }).replis_brigands;
 /** D426, D427 : caisses lâchées, camps battus, raids chassés ou rentrés, nouveaux raids. */
 function brigandsDuJour(): void {
@@ -4995,7 +4995,7 @@ function combats(): void {
   if (pvMax > pvMaxAvant) jeu.citadellePv += pvMax - pvMaxAvant;
   pvMaxAvant = pvMax;
   if (ass.length) {
-    const coups = ass.reduce((s, b) => s + STATS_FAMILLE[b.famille].degats * MEMBRES_CRANES[b.cranes] * 0.3, 0);
+    const coups = ass.reduce((s, b) => s + statsBande(b).degats * MEMBRES_CRANES[b.cranes] * 0.3, 0);
     jeu.citadellePv = Math.max(0, jeu.citadellePv - coups * dj);
     B.siege(horloge.jour, map.citadelle, 6 + 2 * (jeu.base.maisons ?? 0) + 1.5 * ((jeu.base.citadelle ?? 1) - 1));
   } else {
@@ -6884,7 +6884,7 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
     g.globalAlpha = (0.5 + 0.08 * Math.sin(t * 1.3 + d.b.id)) * (d.a ?? 1);
     g.drawImage(tampOmbre, 0, 0, w, h, x0, y0, L, H);
     g.globalAlpha = d.a ?? 1;
-    etendardHorsBrume(g, d.b.famille, d.x, d.y, t, d.b.id, d.y - 18);
+    etendardHorsBrume(g, typeBande(d.b.famille, d.b.cranes), d.x, d.y, t, d.b.id, d.y - 18);
     g.restore();
   }
 }
@@ -7532,8 +7532,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       entree: Math.min(1, Math.max(0, (jour - c.debut) / dureeEntree)),
       tuile: c.tuile, x, y, typeA: typeAllie(rang), typeE: typeBande(E[0].famille, Math.max(...E.map((b) => b.cranes))),
       hommesA: A.reduce((s, e) => s + hommesDebout(e.pv ?? 0, sR.pvHomme), 0),
-      hommesE: E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult), 0),
-      totalA: A.length * sR.hommes, totalE: E.reduce((s, b) => s + Math.round(b.pvMax / (STATS_FAMILLE[b.famille].pvMembre * mult)), 0),
+      hommesE: E.reduce((s, b) => s + hommesDebout(b.pv, statsBande(b).pvMembre * mult), 0),
+      totalA: A.length * sR.hommes, totalE: E.reduce((s, b) => s + Math.round(b.pvMax / (statsBande(b).pvMembre * mult)), 0),
       pvA: pvA / maxA, pvE: pvE / maxE, groupes: c.groupes, grade: gradeDe(xp), xp,
     }, t, px, fantomes, (mx, my) => map.regionAt(mx, my) === c.tuile && !map.surEau(mx, my));
     // chiffres : au-dessus de la jauge du camp touché ; un 6 s'affiche plus gros

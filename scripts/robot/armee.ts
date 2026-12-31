@@ -1,7 +1,7 @@
 /** Les escouades : défendre les terres, reprendre les cases perdues, aller chercher les bandes d'un objectif, se soigner. */
 import type { Prises, Profil } from "./prises";
 import type { Escouade } from "../../src/core/jeu";
-import { GRADES, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, multAnnee, type Bande } from "../../src/core/combat";
+import { GRADES, statsBande, STATS_RANG, gradeDe, hommesDebout, multAnnee, type Bande } from "../../src/core/combat";
 
 interface Cible { tuile: number; bandes: Bande[]; poids: number; quoi: string }
 
@@ -67,7 +67,7 @@ export class Armee {
     const total = bandes.reduce((t, b) => t + b.pvMax, 0) || 1;
     const garde = this.possede(tuile) ? 0.8 : 1;
     for (let j = 0; j < 80; j++) {
-      const degE = bandes.reduce((t, b, i) => t + hommesDebout(pv[i], STATS_FAMILLE[b.famille].pvMembre * mult) * STATS_FAMILLE[b.famille].degats * mult, 0) * garde;
+      const degE = bandes.reduce((t, b, i) => t + hommesDebout(pv[i], statsBande(b).pvMembre * mult) * statsBande(b).degats * mult, 0) * garde;
       let degA = hommesDebout(a, s.pvHomme) * s.degats * g * (1 + 0.25 * Math.min(2, soutiens));
       for (let i = 0; i < pv.length && degA > 0; i++) {
         const pris = Math.min(pv[i], degA);

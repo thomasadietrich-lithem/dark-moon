@@ -11,6 +11,7 @@
 import type { Ctx } from "./pictos";
 import { dessinerFeuBrasero } from "./brasero_fx";
 import { tr } from "../i18n/i18n";
+import { niveauBrigands } from "../data/brigands";
 
 declare const __TROUPES__: {
   meta: { u: number; images: Record<string, { w: number; h: number; ax: number; ay: number; torches?: [number, number][] }> };
@@ -50,10 +51,22 @@ const ORIENT = __TROUPES__.orient?.meta;
  */
 export function typeBande(famille: string, cranes: number): string {
   const n = Math.min(5, Math.max(1, Math.round(cranes)));
+  if (famille === "brigands") return TYPES_BRIGANDS[niveauBrigands(n) - 1];
   return famille === "morts" && META.images[`morts_n${n}_homme0`] ? `morts_n${n}` : famille;
 }
-/** Famille de l'étendard d'un type (les squelettes par niveau gardent l'étendard des morts). */
-const familleEtendard = (type: string): string => type.replace(/_n\d$/, "");
+/** D431 (Thomas, 31/12 : « Il faut plusieurs niveau de brigands, visuellement aussi ») : affamés, brigands, pillards. */
+const TYPES_BRIGANDS = ["brigands_n1", "brigands", "brigands_n3"];
+/** D431 : figures différentes dans une même bande (fourche, gourdin, torche…), selon la place de l'homme. */
+const VARIANTES: Record<string, string[]> = {
+  brigands_n1: ["brigands_n1", "brigands_n1b", "brigands_n1c"],
+  brigands: ["brigands", "brigandsb"],
+  brigands_n3: ["brigands_n3", "brigands_n3b", "brigands_n3c"],
+};
+const variante = (type: string, i: number): string => { const v = VARIANTES[type]; return v ? v[i % v.length] : type; };
+/** Famille d'un type, sans son niveau. */
+const familleDe = (type: string): string => type.replace(/_n\d$/, "");
+/** Type de l'étendard : celui du niveau s'il existe (brigands), sinon celui de la famille (squelettes). */
+const familleEtendard = (type: string): string => (META.images[`${type}_plante0`] ? type : familleDe(type));
 
 /**
  * Une figure, pieds en (x, y) : la case de sa planche (pose, cran) s'il y en a une, sinon l'ancienne image en miroir.
@@ -355,10 +368,10 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
   // debout ; le sommeil se voit aux « z » et à la brume bleue au sol
   const cleP = `${famille}:${graine},p`;
   const cranP = cranLisse(cleP, dir && marche ? cranDe(dir[0], dir[1]) : cranActuel(cleP) === undefined ? 0 : undefined, t);
-  porteur(g, famille, x, y, dort ? 0 : t + graine, 1, 0, cranP);
+  porteur(g, type, x, y, dort ? 0 : t + graine, 1, 0, cranP);
   for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) {
     // D400 : en marche hors colonne (entrée, glissement), elle fait aussi ses pas
-    if (planche) figure(g, type, marche && dir ? poseMarche(t, hash(graine * 37 + m.i) * 1.28, posesDe(type)) : 0, m.cran, m.x, m.y, dort ? 0.85 : 1);
+    if (planche) figure(g, variante(type, m.i), marche && dir ? poseMarche(t, hash(graine * 37 + m.i) * 1.28, posesDe(type)) : 0, m.cran, m.x, m.y, dort ? 0.85 : 1);
     else sprite(g, `${type}_homme0`, m.x, m.y, m.flip, dort ? 0.85 : 1, m.rot);
   }
   // C498 : les « z z z » se dessinent à part, au-dessus des nuages (dessinerZzz)
@@ -413,7 +426,7 @@ export function dessinerColonne(
   g: Ctx, type: string, n: number, pos: (recul: number) => [number, number, number, number], t: number, graine: number,
   terre: (x: number, y: number) => boolean, avecPorteur = true, visible?: (x: number, y: number) => boolean,
 ): void {
-  const items: { x: number; y: number; flip: boolean; rot: number; nom: string; cran: number; pose: number }[] = [];
+  const items: { x: number; y: number; flip: boolean; rot: number; nom: string; cran: number; pose: number; i: number }[] = [];
   const planche = oriente(type);
   // D242 (fil TROUPES, 28/12 : « elles se tapent un peu les uns contre les autres ») : places fixes en quinconce sur deux
   // files, espacées d'après la largeur réelle de la figure ; peu de désordre et plus de balancement d'avant en arrière
@@ -432,10 +445,10 @@ export function dessinerColonne(
     if (visible && !visible(hx, hy)) continue;
     const rot = type === "betes" ? Math.atan2(dy, dx) - ANGLE_LOUP : 0;
     // D272 : même cap que la figure au repos (clé commune), qui tourne vers la route à vitesse fixe
-    const cran = cranLisse(`${familleEtendard(type)}:${graine},${i}`, cranDe(dx, dy), t);
+    const cran = cranLisse(`${familleDe(type)}:${graine},${i}`, cranDe(dx, dy), t);
     // D270 : un pas toutes les 0,32 s, chacun à son rythme
     const pose = poseMarche(t, hash(graine * 37 + i) * 1.28, nPoses);
-    items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i * 1.9)) * -0.3, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0`, cran, pose });
+    items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i * 1.9)) * -0.3, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0`, cran, pose, i });
   }
   // D199 v3 (fil TROUPES, 28/12) : les figurines v3 n'ont plus d'ombre peinte aux pieds ; une ombre ovale douce sous
   // chaque homme garde le contraste au sol d'avant (jamais rectangulaire)
@@ -451,11 +464,11 @@ export function dessinerColonne(
   }
   if (porteurVu) {
     const [, , pdx, pdy] = pos(0);
-    porteur(g, type, px0, py0, t + graine, 1, 0, cranLisse(`${familleEtendard(type)}:${graine},p`, cranDe(pdx, pdy), t));
+    porteur(g, type, px0, py0, t + graine, 1, 0, cranLisse(`${familleDe(type)}:${graine},p`, cranDe(pdx, pdy), t));
   }
   // ordre par paliers de 4 px (tri stable) : deux hommes proches ne se doublent plus en clignotant (Thomas, 2026-12-17 20 h 35)
   for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) {
-    if (planche) figure(g, type, m.pose, m.cran, m.x, m.y);
+    if (planche) figure(g, variante(type, m.i), m.pose, m.cran, m.x, m.y);
     else sprite(g, m.nom, m.x, m.y, m.flip, 1, m.rot);
   }
 }
@@ -674,7 +687,7 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
       const [ex, ey, ue] = venue(m.origE, 2, gx, gy);
       const flipE = ue < 1 && m.origE ? m.origE[0] > cx : true;
       const crE = cranLisse(`m${m.tuile},${i},e`, ue < 1 && Math.hypot(gx - ex, gy - ey) > 0.5 ? cranDe(gx - ex, gy - ey) : 4, t);
-      items.push({ x: ex, y: ey, nom: `${m.typeE}_homme${frappeE ? 1 : 0}`, flip: loup ? false : flipE, a: 1, rot: loup ? Math.PI + Math.sin(t * 2 + i) * 0.25 - ANGLE_LOUP : 0, type: plE ? m.typeE : undefined, pose: ue >= 1 ? poseMelee(t, hash(i * 43 + m.tuile + 7) * 1.1) : 0, cran: crE });
+      items.push({ x: ex, y: ey, nom: `${m.typeE}_homme${frappeE ? 1 : 0}`, flip: loup ? false : flipE, a: 1, rot: loup ? Math.PI + Math.sin(t * 2 + i) * 0.25 - ANGLE_LOUP : 0, type: plE ? variante(m.typeE, i) : undefined, pose: ue >= 1 ? poseMelee(t, hash(i * 43 + m.tuile + 7) * 1.1) : 0, cran: crE });
     }
     // un homme seul (l'autre camp a moins d'hommes) rejoint un duel voisin
   }
@@ -682,7 +695,7 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   const mortsA = Math.max(0, m.totalA - m.hommesA), mortsE = Math.max(0, m.totalE - m.hommesE);
   for (let k = 0; k < mortsA + mortsE; k++) {
     const [x, y] = point(100 + k, 0);
-    const nom = k < mortsA ? `${m.typeA}_mort` : `${m.typeE}_mort`;
+    const nom = k < mortsA ? `${m.typeA}_mort` : `${variante(m.typeE, k - mortsA)}_mort`;
     sprite(g, nom, x, y, hash(k) < 0.5, 0.85);
   }
   // étendards derrière leurs hommes

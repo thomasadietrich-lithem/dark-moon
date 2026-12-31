@@ -10,7 +10,7 @@
  * Tout le hasard passe par Rng (graine de partie).
  */
 import { Rng } from "./rng";
-import { BRIGANDS } from "../data/brigands";
+import { reglageBrigands } from "../data/brigands";
 import { decrocher, doitRentrer, type NouvelleBrigands } from "./brigands";
 import { CRITIQUES } from "../data/critiques";
 import { FORCE_CRANES } from "../data/force_bandes";
@@ -38,6 +38,12 @@ export const STATS_FAMILLE: Record<Famille, { pvMembre: number; degats: number; 
   brigands: { pvMembre: 11, degats: 1.1, marche: 15, nom: "Brigands" },
   engeance: { pvMembre: 20, degats: 2.2, marche: 18, nom: "Engeance de la brume" },
 };
+/** Vie et dégâts d'un membre de cette bande : par famille, et par niveau pour les brigands (D431). */
+export function statsBande(b: { famille: Famille; cranes: number }): { pvMembre: number; degats: number } {
+  if (b.famille !== "brigands") return STATS_FAMILLE[b.famille];
+  const n = reglageBrigands(b.cranes);
+  return { pvMembre: n.pv, degats: n.degats };
+}
 export const GRADES = [
   { xp: 0, degats: 1, pv: 1, nom: "Recrue" },
   { xp: 30, degats: 1.05, pv: 1, nom: "Bronze" },
@@ -97,7 +103,7 @@ export interface Bande {
   retourA?: number;
   retour?: number;
   fuite?: boolean;
-  /** D426 : reculs permis avant la fuite (absent = réglage de src/data/brigands.ts). */
+  /** D426 : reculs permis avant la fuite (absent = selon son niveau, src/data/brigands.ts). */
   replisMax?: number;
   /** D427 : camp d'où sort ce raid, jour où il a commencé à piller, nourriture volée, chemin du retour. */
   camp?: string;
@@ -278,7 +284,7 @@ export class Bataille {
 
   ajouterBande(famille: Famille, cranes: number, tuile: number, jour: number): Bande {
     const c = Math.min(5, Math.max(1, cranes));
-    const pvMax = Math.round(MEMBRES_CRANES[c] * STATS_FAMILLE[famille].pvMembre * multAnnee(jour));
+    const pvMax = Math.round(MEMBRES_CRANES[c] * statsBande({ famille, cranes: c }).pvMembre * multAnnee(jour));
     const h = this.hasard();
     const but = h < 0.35 ? "citadelle" : h < 0.7 ? "territoire" : "errance";
     const b: Bande = { id: this.prochaineBande++, famille, cranes: c, tuile, pv: pvMax, pvMax, but, repos: jour + 2 + this.hasard() * 4, ne: jour };
@@ -304,7 +310,7 @@ export class Bataille {
   renforcer(b: Bande, cranes: number, jour: number): void {
     const c = Math.min(5, b.cranes + Math.max(0, cranes));
     if (c === b.cranes) return;
-    const pvMax = Math.round(MEMBRES_CRANES[c] * STATS_FAMILLE[b.famille].pvMembre * multAnnee(jour));
+    const pvMax = Math.round(MEMBRES_CRANES[c] * statsBande({ famille: b.famille, cranes: c }).pvMembre * multAnnee(jour));
     b.pv += pvMax - b.pvMax;
     b.pvMax = pvMax;
     b.cranes = c;
@@ -678,7 +684,7 @@ export class Bataille {
       if (carte.possede(b.tuile) && carte.defenseMax) {
         const d = this.defenses[b.tuile] ?? carte.defenseMax(b.tuile);
         if (d > 0) {
-          this.defenses[b.tuile] = Math.max(0, d - STATS_FAMILLE[b.famille].degats * MEMBRES_CRANES[b.cranes] * 0.3 * dj);
+          this.defenses[b.tuile] = Math.max(0, d - statsBande(b).degats * MEMBRES_CRANES[b.cranes] * 0.3 * dj);
           continue;
         }
       }
@@ -830,7 +836,7 @@ export class Bataille {
       while (jour >= c.prochainE && garde++ < 20) {
         const de = rng.int(1, 6);
         const mult = multAnnee(jour);
-        const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult) * STATS_FAMILLE[b.famille].degats * forceCranes(b) * mult, 0);
+        const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, statsBande(b).pvMembre * mult) * statsBande(b).degats * forceCranes(b) * mult, 0);
         const pas = 0.6 + rng.next() * 0.4;
         let deg = dpj * pas * (de / 3.5) * c.sortE * defense * ((c.surprise ?? -1) > jour ? SURPRISE.ennemi : 1) * bonus(c.tuile, "ennemi");
         const uE = rng.next(), critE = uE < this.critique.chance, rateE = !critE && uE < this.critique.chance + this.critique.echec;
@@ -1179,7 +1185,7 @@ export class Bataille {
     for (const b of this.bandes) {
       if (b.vers !== undefined || !possede(b.tuile) || this.combatSur(b.tuile) || b.tuile === citadelle) continue;
       if (b.famille === "brigands") {
-        const vol = BRIGANDS.vol * b.cranes;
+        const vol = reglageBrigands(b.cranes).vol * b.cranes;
         r.nourriture += vol;
         if (b.camp !== undefined) b.butin = (b.butin ?? 0) + vol * this.pasJours;
       }

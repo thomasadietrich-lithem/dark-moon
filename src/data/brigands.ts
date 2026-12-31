@@ -8,18 +8,26 @@ export const BRIGANDS = {
   seuil: 0.5,
   /** Au dernier combat, elle tient plus longtemps avant de fuir pour de bon. */
   seuilFuite: 0.25,
-  /** Reculs avant la fuite (le champ `replis_brigands` d'un chapitre l'emporte). */
-  replis: 2,
   /** Jours de repos avant de revenir, et part de vie retrouvée. */
   repos: 10,
   soin: 0.25,
   /** Durée de la course, en part de la marche ordinaire. */
   course: 0.3,
-  /** Nourriture volée par crâne et par jour. */
-  vol: 0.8,
   /** Caisse lâchée : nourriture de base, plus tant par crâne. */
   caisse: { base: 5, parCrane: 3 },
 };
+
+/**
+ * D431 (« Ok » de Thomas, 31/12 à 23 h 45) : trois niveaux, selon les crânes : affamés (1 ou 2), brigands (3), pillards (4 ou 5).
+ * Vie et dégâts par homme, nourriture volée par crâne et par jour, reculs avant la fuite.
+ */
+export const NIVEAUX_BRIGANDS = [
+  { pv: 9, degats: 0.9, vol: 0.5, replis: 1 }, // affamés
+  { pv: 11, degats: 1.1, vol: 0.8, replis: 2 }, // brigands
+  { pv: 13, degats: 1.3, vol: 1.2, replis: 2 }, // pillards
+];
+export const niveauBrigands = (cranes: number): 1 | 2 | 3 => (cranes <= 2 ? 1 : cranes === 3 ? 2 : 3);
+export const reglageBrigands = (cranes: number) => NIVEAUX_BRIGANDS[niveauBrigands(cranes) - 1];
 
 /** D427 : camps de brigands. Un raid vole quelques jours, puis rentre ; il ne prend pas la région. */
 export const CAMPS = {
