@@ -545,7 +545,7 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
   for (let g = 1; g <= 300; g++) {
     const p = genererPartie(g * 7919);
     const t = TERRAINS.find((x) => x.cle === p.terrain)!;
-    assert.ok(regleTenue(controler(t, p.citadelle, p.exigences), p.citadelle), `graine ${p.graine} : règle non tenue`);
+    assert.ok(regleTenue(controler(t, p.citadelle, p.exigences), p.citadelle, t), `graine ${p.graine} : règle non tenue`);
     const an = anneauxDepuis(t, p.citadelle);
     // une case de rôle d'une trame peut être plus loin (deux_moities : Hautecombe à 3 ou 4 pas)
     const roles = new Set(Object.values(p.roles ?? {}));
@@ -569,7 +569,7 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
 test("mode libre : src/data/terrains.json suit les cartes peintes (sinon : python3 scripts/terrains.py)", async () => {
   const fs = await import("node:fs");
   for (const t of TERRAINS) {
-    const f = t.cle === "avalune_0" ? "art/export/regions.json" : `art/export/cartes/${t.cle}/regions.json`;
+    const f = t.cle === "avalune_0" ? "art/export/regions.json" : `art/export/${t.ile ? "iles" : "cartes"}/${t.cle}/regions.json`;
     const r = JSON.parse(fs.readFileSync(f, "utf8")) as { biome: string; ressource: string | null }[];
     assert.deepEqual(t.cases.map((c) => [c.b, c.r]), r.map((c) => [c.biome, c.ressource]), `${t.cle} : relancer scripts/terrains.py`);
   }

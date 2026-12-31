@@ -71,11 +71,19 @@ async function jouer(quoi, graine) {
     await page.waitForFunction(() => window.darkmoon?.map()?.ready && window.darkmoon.menu(), null, { polling: 200, timeout: 60000 });
     if (quoi === "intrigues") return await page.evaluate(([d, n]) => window.robot.intrigues(d, n), [graine0, graines]);
     const libre = quoi.startsWith("libre:") ? Number(quoi.slice(6)) : null;
-    await page.evaluate(([l, m, g, i]) => {
+    // D379 : partie libre sur une île de la campagne 2 : la page se rouvre sur cette île, comme pour un chapitre
+    const ileLibre = libre === null ? "" : await page.evaluate((g) => window.robot.ileDe(g), libre);
+    if (ileLibre) {
+      await page.addInitScript((i) => localStorage.setItem("dm_ile", i), ileLibre);
+      await page.goto(adresse);
+      await page.waitForFunction(() => window.darkmoon?.map()?.ready && window.darkmoon.menu(), null, { polling: 200, timeout: 60000 });
+    }
+    const avant = ileLibre ? Number(Object.keys(ILES).find((k) => ILES[k] === ileLibre)) : ile ? Number(quoi) : libre === null && Number(quoi) === 1 ? 2 : 1;
+    await page.evaluate(([m, g]) => {
       window.horlogeRobot.semer(g);
       // une autre mission d'abord, comme un joueur qui sort de la campagne : rien d'elle ne doit rester (cadenas fantôme)
-      window.darkmoon.mission("campagne", i ? m : l === null && m === 1 ? 2 : 1);
-    }, [libre, Number(quoi), graine, ile]);
+      window.darkmoon.mission("campagne", m);
+    }, [avant, graine]);
     await page.waitForTimeout(1500);
     await page.waitForFunction(() => window.darkmoon.map().ready, null, { polling: 200, timeout: 60000 });
     await page.evaluate(([l, m, g, pr, ct, rg]) => {

@@ -55,6 +55,8 @@ export const BOIS_PAR_BRASERO = 1;
 export const PORTES_OUVERTES = { mult: 2, hiver: 1 };
 /** « Partir en hiver » : 16 décembre (jour compté avant le 1er janvier de l'an 1), et part des réserves gardée. */
 export const DEPART_HIVER = { jour: -15, stocks: 0.75 };
+/** Îles où les deux règles d'hiver (« Partir en hiver », « Hiver long ») ne se tirent pas. */
+export const SANS_HIVER = ["plaine_3"];
 /** « Exode » : part des habitants présents au départ. */
 export const EXODE_PART = 2 / 3;
 /**

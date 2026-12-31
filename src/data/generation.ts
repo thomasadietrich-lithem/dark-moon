@@ -9,7 +9,12 @@ import TERRAINS_JSON from "./terrains.json";
 /** Une case d'une carte peinte : biome, ressource, centre (carte 1280 × 720). */
 export interface CaseTerrain { b: string; r: string | null; x: number; y: number }
 /** Une carte peinte (carte de base ou variation) et les voisines de chaque case : par la terre ou un pont, et la rive d'un lac (C471, plus de barques). */
-export interface Terrain { cle: string; cases: CaseTerrain[]; voisins: number[][] }
+export interface Terrain {
+  cle: string;
+  /** Île de la campagne 2 (art/export/iles) ; absente pour Avalune. */
+  ile?: string;
+  cases: CaseTerrain[]; voisins: number[][];
+}
 
 /** Cartes peintes où l'on peut tirer une partie (scripts/terrains.py). */
 export const TERRAINS = (TERRAINS_JSON as unknown as { terrains: Terrain[] }).terrains;
@@ -35,7 +40,11 @@ export const EXIGENCES: Record<number, Exigence[]> = {
  * sept places, presque toutes à l'ouest. Ces régions-ci restent bonnes avec UN seul écart, d'une région seulement : le robot
  * moyen y gagne autant qu'ailleurs (40 sur 42, contre 41 sur 42 règle entière). Écartées, trop dures : 3 (6 sur 11), 13 (9 sur 13).
  */
-export const DEPARTS_TOLERES = [25, 28, 38, 42];
+export const DEPARTS_TOLERES: Record<string, number[]> = {
+  "": [25, 28, 38, 42],
+  // D379 (Thomas, 2026-12-31 : « on peut augmenter à 10 les départs de la carte 2 »)
+  plaine_3: [19, 25, 29, 41, 42],
+};
 export const ECART_REGLE = { exigence: 1, landes: 1 };
 
 /** Plafonds de l'anneau 1, pour que l'exploration garde son intérêt. */
@@ -145,6 +154,12 @@ export const CONTACT_LIBRE: Record<number, { contact_des: number; contact_jours:
   2: { contact_des: 0, contact_jours: 95 },
   3: { contact_des: 0, contact_jours: 80 },
 };
+
+/**
+ * D379 : bandes menaçantes en vie au plus ([objectif, nombre]…) dans une partie libre jouée sur cette île. La plaine a des
+ * rivières et peu de ponts : une escouade y marche un cinquième de plus qu'à Avalune, et trois bandes à la fois la débordaient.
+ */
+export const BANDES_ILE: Record<string, [number, number][]> = { plaine_3: [[0, 2]] };
 
 /** Plus grande graine (on l'affiche en entier : six chiffres au plus). */
 export const GRAINE_MAX = 999999;

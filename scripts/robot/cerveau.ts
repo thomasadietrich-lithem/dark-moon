@@ -512,6 +512,7 @@ export function installerRobot(p: Prises): void {
     journal: () => c?.journal ?? [],
     defauts: () => [...(c?.controle.defauts.values() ?? [])],
     trameDe: (g: number) => p.trameDe(g),
+    ileDe: (g: number) => p.ileDe(g),
     /** `n` graines de chaque intrigue libre, à partir de `debut` : une intrigue ajoutée au jeu est contrôlée d'office. */
     intrigues: (debut: number, n: number) => {
       const par = new Map<string, number[]>();
