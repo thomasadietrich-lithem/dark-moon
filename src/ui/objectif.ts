@@ -282,6 +282,7 @@ export class WidgetObjectif {
     const a = this.root.cloneNode(true) as HTMLElement;
     const src = this.root.querySelectorAll("canvas"), dst = a.querySelectorAll("canvas");
     src.forEach((c, k) => dst[k]?.getContext("2d")?.drawImage(c, 0, 0));
+    this.feteT0 = performance.now();
     this.fete = feter(a, gains, () => { this.fete = null; });
   }
 
@@ -430,6 +431,11 @@ export class WidgetObjectif {
   enFete(): boolean {
     return !!this.fete || !!this.enCours;
   }
+  /** D300 (AUDIT, 30/12) : temps écoulé depuis le début de la fête de l'objectif atteint (ms), null s'il n'y en a pas. */
+  feteDepuis(): number | null {
+    return this.fete && this.feteT0 !== null ? performance.now() - this.feteT0 : null;
+  }
+  private feteT0: number | null = null;
   /** Une annonce est à l'écran ou sur le point d'y venir (les astuces attendent). */
   annonce(): boolean {
     return !!this.enCours || (!!this.attente && !this.bloque());

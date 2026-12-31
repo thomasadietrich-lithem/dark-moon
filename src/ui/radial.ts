@@ -3,6 +3,7 @@
  * (vers le centre de l'écran : au-dessus, en dessous, à droite ou à gauche de la case). Toucher un choix montre
  * la fiche : illustration du bâtiment, durée, prix (en gris si on n'a pas les moyens), puis Valider.
  */
+import { etatSeul } from "./etat_roue";
 import { marquerBouton, marquerPrix } from "./prixvivants";
 import { modeTelephone } from "./ecran";
 import { tr } from "../i18n/i18n";
@@ -57,7 +58,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Prix en remèdes : demandés, possédés (campagne 2). */ remedes?: { n: number; a: number }; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean; /** Annexion refusée : case non reliée à la citadelle (chaîne brisée et texte sous le bouton). */ isole?: boolean; /** D254 : œil rouge et ce texte sous le bouton (revendiquer réveille une bande voisine). */ reveil?: string }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Prix en remèdes : demandés, possédés (campagne 2). */ remedes?: { n: number; a: number }; /** D334 : ce geste ne se paie pas en ressources, on n'écrit pas « Gratuit » (« Brûler »). */ sansPrix?: boolean; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean; /** Annexion refusée : case non reliée à la citadelle (chaîne brisée et texte sous le bouton). */ isole?: boolean; /** D254 : œil rouge et ce texte sous le bouton (revendiquer réveille une bande voisine). */ reveil?: string }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -657,7 +658,8 @@ export class MenuCirculaire {
       s.append(ic, nb);
       px.appendChild(s);
     }
-    if (!px.childElementCount) px.textContent = tr("Gratuit");
+    // D334 (Thomas, 30/12 : « j'ai barrière fermée, construire gratuit ») : un état qui ne se construit pas n'a ni prix ni bouton
+    if (!px.childElementCount && !c.sansPrix && !etatSeul(c)) px.textContent = tr("Gratuit");
     return { el: px, ok };
   }
 
@@ -776,6 +778,7 @@ export class MenuCirculaire {
     txt.append(l1, l2);
     const bt = document.createElement("button");
     bt.className = "pil";
+    if (etatSeul(c)) bt.style.display = "none";
     bt.textContent = c.action ?? tr("Construire");
     bt.disabled = !ok || !!c.bloque || !!c.age;
     marquerBouton(bt, c.prix, !!c.bloque || !!c.age);

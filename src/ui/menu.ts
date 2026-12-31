@@ -20,7 +20,7 @@ import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
-import { brancherStats, CSS_FIN_STATS, chiffresHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { brancherStats, CSS_FIN_STATS, chiffresHtml, choixFinHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
 import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } from "./menusucces";
 import type { ProfilSucces } from "../core/succes";
@@ -164,6 +164,10 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fond{position:absolute;inset:0;background:rgba(12,11,18,.86)}
 /* menu principal : nuit bleue, halo derrière la lune, étoiles fines (icône D1, 2026-12-18) */
 .m5:not(.jeu) .fond{background:radial-gradient(circle at 24% 38%,rgba(120,150,215,.30),rgba(60,85,150,.10) 22%,transparent 40%),linear-gradient(170deg,#0c1430,#1e2a4a)}
+/* D327 : ciel vert maladif des écrans de la Campagne 2, en fondu sur la nuit bleue */
+.m5 .fond{isolation:isolate}
+.m5 .fond .ciel{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 24% 38%,rgba(205,215,110,.22),rgba(130,145,60,.10) 22%,transparent 40%),linear-gradient(170deg,#191f0e,#454f26)}
+.m5.vert:not(.jeu) .fond .ciel{opacity:1}
 .m5:not(.jeu) .fond:before{content:"";position:absolute;inset:0;opacity:.7;background-image:radial-gradient(1px 1px at 8% 12%,#fff,transparent),radial-gradient(1px 1px at 33% 6%,#fff,transparent),radial-gradient(1px 1px at 4% 45%,#dfe6ff,transparent),radial-gradient(1px 1px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 90% 9%,#fff,transparent),radial-gradient(1px 1px at 12% 74%,#dfe6ff,transparent),radial-gradient(1px 1px at 47% 82%,#fff,transparent),radial-gradient(1px 1px at 72% 88%,#dfe6ff,transparent),radial-gradient(1px 1px at 60% 4%,#fff,transparent),radial-gradient(1px 1px at 97% 52%,#fff,transparent),radial-gradient(1px 1px at 26% 92%,#fff,transparent),radial-gradient(1px 1px at 82% 30%,#dfe6ff,transparent)}
 .m5 .lunec{width:134px;height:134px;margin-bottom:14px;filter:drop-shadow(0 0 22px rgba(170,195,255,.35))}
 .m5.jeu .fond{background:rgba(12,11,18,.62)}
@@ -549,6 +553,8 @@ export class Menu {
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } | null = null;
   private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } = {};
 
+  /** D328 : nouvelle carte quand l'île change sans recharger la page. */
+  changerCarte(m: AnimatedMap): void { this.map = m; }
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: ActionsMenu) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
@@ -560,6 +566,7 @@ export class Menu {
     fond.className = "fond";
     this.sc.className = "sc";
     this.root.append(fond, this.sc);
+    fond.appendChild(document.createElement("div")).className = "ciel";
     this.decor = new DecorMenu(fond);
     document.body.append(this.root);
     window.addEventListener("resize", () => this.echelle());
@@ -752,7 +759,18 @@ export class Menu {
     this.boutonBilan(false);
   }
 
+  /** D328 : le menu reste à l'écran pendant que la carte d'une autre île se prépare (plus d'écran de chargement). */
+  garder = false;
+  /** D328 : la nouvelle carte est prête : le menu s'efface en fondu. */
+  fermerEnFondu(): void {
+    this.garder = false;
+    if (!this.affiche) return;
+    this.root.style.transition = "opacity .45s ease";
+    this.root.style.opacity = "0";
+    setTimeout(() => { this.fermer(); this.root.style.opacity = ""; this.root.style.transition = ""; }, 460);
+  }
   fermer(): void {
+    if (this.garder) return;
     // D117 : de retour sur la carte d'une partie finie, le bouton du bilan revient ; sinon il n'existe pas
     this.boutonBilan(!!this.fin);
     this.ouvert = false;
@@ -816,6 +834,10 @@ export class Menu {
     this.ecran = e;
     const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause") || (e === "bug" && this.retourBug === "pause");
     this.root.classList.toggle("jeu", jeu);
+    // D327 : le fond vert ne sert qu'à la Campagne 2 (sa carte, et le choix du régent ouvert depuis elle)
+    const vert = e === "campagne2" || (e === "regent" && this.depart?.retour === "campagne2");
+    this.root.classList.toggle("vert", vert);
+    this.decor.teindre(vert ? "vert" : "nuit");
     // D24/D31 : le décor arrive plan par plan à l'ouverture, puis glisse d'un écran à l'autre (fondu, 18 px, 0,9 s)
     if (!jeu) {
       this.root.classList.add("on");
@@ -1073,11 +1095,12 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       et += "</div>";
       // C283 : des villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
-    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml(!!s.partie.morale)}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
 ${chiffresHtml(s.partie)}
 ${placesHtml(s.succes, s.place)}
 <div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
+${choixFinHtml(s.partie.morale)}
 ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Chapitre suivant")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
@@ -1163,7 +1186,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
       accordoui: () => (this.actions.statistiques?.choisir("yes", true), this.montrer("menu")),
       accordnon: () => (this.actions.statistiques?.choisir("no", true), this.montrer("menu")),
       effacerok: () => {
-        for (const k of ["dm_campagne", "dm_campagne2", "dm_campagne2_branches", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
+        for (const k of ["dm_campagne", "dm_campagne2", "dm_c2_gagnees", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
         this.actions.toast(tr("Progression effacée."));
         this.montrer("prm");
       },

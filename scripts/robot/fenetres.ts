@@ -128,7 +128,9 @@ export class Fenetres {
     // la fiche montre les options payantes d'abord, les gratuites ensuite
     const gratuite = (i: number) => Number(Object.keys(courant.o[i][1]).length === 0);
     const ordre = courant.o.map((_, i) => i).sort((a, b) => gratuite(a) - gratuite(b));
-    const i = this.sortieNeutre(courant) ?? this.meilleure(courant, true);
+    // D350 : --option N prend toujours ce choix quand il est payable, pour vérifier qu'aucun ne ferme la fin du chapitre
+    const force = (window as unknown as { __option?: number }).__option;
+    const i = force !== undefined && courant.o[force] && this.payable(courant.o[force]) ? force : this.sortieNeutre(courant) ?? this.meilleure(courant, true);
     const b = bs[ordre.indexOf(i)];
     if (!b || b.disabled) {
       bs.find((x) => !x.disabled)?.click();

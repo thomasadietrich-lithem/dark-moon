@@ -2,9 +2,10 @@
  * Le mal des ardents sur la carte (campagne 2) : taches vert-jaune des régions infectées (D127), pastille « Infectée » à la
  * main tachée (D142), landes à mandragore aux fruits jaunes et leur racine (D128), sablier du remède (chapitre 3).
  */
+import { HERBORISTERIE_VISUEL } from "../data/herboristerie_visuel";
 import { tr } from "../i18n/i18n";
 import { ajouterPictos, picto } from "./pictos";
-import { CUEILLETTE } from "../data/maladie";
+import { MALADIE_VISUEL as V } from "../data/maladie_visuel";
 import { JAMAIS, type EtatMaladie } from "../core/maladie";
 
 type Ctx = CanvasRenderingContext2D;
@@ -88,7 +89,7 @@ function volets(g: Ctx): void {
 ajouterPictos({ main_tachee: main, mandragore, remede, herboristerie, fermer, maison_soins: maisonSoins, volets });
 
 /** Ce que le dessin demande à la carte. */
-export interface CarteMaladie { fiches: { x: number; y: number }[]; hidden: Set<number>; foyersOs?: Map<number, unknown>; contourCase(id: number): [number, number][]; regionAt(x: number, y: number): number | null }
+export interface CarteMaladie { fiches: { x: number; y: number }[]; hidden: Set<number>; poids?: Record<string, number>; nuit?: number; clairieres?: Map<number, { x: number; y: number; rx: number; ry: number }>; foyersOs?: Map<number, unknown>; contourCase(id: number): [number, number][]; regionAt(x: number, y: number): number | null }
 
 /** Bruit doux entre 0 et 1, le même à chaque partie (dessin seulement). */
 function bruit(x: number, y: number): number {
@@ -98,39 +99,92 @@ function bruit(x: number, y: number): number {
 }
 const FIN = 2; // points par unité de carte
 
+declare const __HERBORISTERIE__: { meta: { taille_px: [number, number]; ancre_px: [number, number] }; images: Record<string, string> };
+const HERBO = typeof __HERBORISTERIE__ === "undefined" ? null : __HERBORISTERIE__;
+const imgsHerbo = new Map<string, HTMLImageElement>();
+function imgHerbo(k: string): HTMLImageElement | undefined {
+  if (!HERBO?.images[k]) return undefined;
+  let im = imgsHerbo.get(k);
+  if (!im) { im = new Image(); im.src = HERBO.images[k]; imgsHerbo.set(k, im); }
+  return im;
+}
+
 export class RenduMaladie {
   private taches = new Map<number, { c: HTMLCanvasElement; x: number; y: number }>();
   private plants = new Map<number, [number, number][]>();
   private plant: HTMLCanvasElement | null = null;
-  constructor(private carte: CarteMaladie) {}
+  /** D328 : la carte peut changer avec l'île (sans recharger la page) ; on la relit à chaque usage. */
+  constructor(private source: () => CarteMaladie) {}
+  private carteVue: CarteMaladie | null = null;
+  private get carte(): CarteMaladie {
+    const c = this.source();
+    if (c !== this.carteVue) { this.carteVue = c; this.taches.clear(); this.plants.clear(); this.vue.clear(); this.champs.clear(); this.soins.clear(); }
+    return c;
+  }
 
-  private tache(id: number): { c: HTMLCanvasElement; x: number; y: number } | null {
-    const deja = this.taches.get(id);
-    if (deja) return deja;
+  private champs = new Map<number, { n: Float32Array; w: number; h: number; x0: number; y0: number; pts: [number, number][] } | null>();
+  /** D362 : gravité vue la dernière fois (le recul après le soin part de là) et soins en cours de dispersion (D348). */
+  private vue = new Map<number, number>();
+  private soins = new Map<number, { s: number; t0: number }>();
+
+  /** Bruit de la tache, calculé une fois par région. */
+  private champ(id: number): { n: Float32Array; w: number; h: number; x0: number; y0: number; pts: [number, number][] } | null {
+    if (this.champs.has(id)) return this.champs.get(id)!;
     const pts = this.carte.contourCase(id);
-    if (pts.length < 4) return null;
+    if (pts.length < 4) { this.champs.set(id, null); return null; }
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    const x0 = Math.floor(Math.min(...xs)), y0 = Math.floor(Math.min(...ys)), w = Math.ceil(Math.max(...xs)) - x0, h = Math.ceil(Math.max(...ys)) - y0;
-    const c = document.createElement("canvas");
-    c.width = w * FIN; c.height = h * FIN;
-    const g = c.getContext("2d")!, im = g.createImageData(c.width, c.height);
-    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    const x0 = Math.floor(Math.min(...xs)), y0 = Math.floor(Math.min(...ys)), w = (Math.ceil(Math.max(...xs)) - x0) * FIN, h = (Math.ceil(Math.max(...ys)) - y0) * FIN;
+    const n = new Float32Array(w * h), f = this.carte.fiches[id];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const X = x / FIN + x0, Y = y / FIN + y0;
-      const n = 0.42 * bruit(X / 17, Y / 17) + 0.34 * bruit(X / 8 + 9, Y / 8) + 0.24 * bruit(X / 3.2, Y / 3.2 + 5);
-      const t = Math.max(0, Math.min(1, (n - 0.49) / 0.05)), bord = Math.max(0, Math.min(1, (n - 0.46) / 0.03)) * (1 - t);
-      const o = (y * c.width + x) * 4, a = 0.74 * t + 0.5 * bord + 0.2 * (1 - t) * (1 - bord);
-      const k = (v: number, b: number, f: number): number => (0.74 * t * v + 0.5 * bord * b + 0.2 * (1 - t) * (1 - bord) * f) / Math.max(a, 1e-3);
+      // le mal part du cœur de la région : un peu plus fort au centre, pour qu'il gagne vers les bords
+      const c = f ? Math.max(0, 1 - Math.hypot(X - f.x, Y - f.y) / 60) * 0.06 : 0;
+      n[y * w + x] = 0.42 * bruit(X / 17, Y / 17) + 0.34 * bruit(X / 8 + 9, Y / 8) + 0.24 * bruit(X / 3.2, Y / 3.2 + 5) + c;
+    }
+    const r = { n, w, h, x0, y0, pts };
+    this.champs.set(id, r);
+    return r;
+  }
+
+  /** La tache d'une région à une gravité donnée (0 à 1), gardée par paliers. */
+  private tache(id: number, gravite: number): { c: HTMLCanvasElement; x: number; y: number } | null {
+    const pal = Math.max(1, Math.min(V.paliers, Math.round(gravite * V.paliers)));
+    const cle = id * 100 + pal;
+    const deja = this.taches.get(cle);
+    if (deja) return deja;
+    const ch = this.champ(id);
+    if (!ch) return null;
+    const s = pal / V.paliers, seuil = V.seuilLeger + (V.seuilGrave - V.seuilLeger) * s;
+    const c = document.createElement("canvas");
+    c.width = ch.w; c.height = ch.h;
+    const g = c.getContext("2d")!, im = g.createImageData(c.width, c.height);
+    // voile léger autour des taches : il n'apparaît qu'avec la gravité
+    const voile = 0.2 * Math.min(1, s / 0.6);
+    for (let i = 0; i < ch.n.length; i++) {
+      const n = ch.n[i];
+      const t = Math.max(0, Math.min(1, (n - seuil) / 0.05)), bord = Math.max(0, Math.min(1, (n - seuil + 0.03) / 0.03)) * (1 - t);
+      const o = i * 4, a = 0.74 * t + 0.5 * bord + voile * (1 - t) * (1 - bord);
+      const k = (v: number, b: number, f: number): number => (0.74 * t * v + 0.5 * bord * b + voile * (1 - t) * (1 - bord) * f) / Math.max(a, 1e-3);
       im.data[o] = k(190, 84, 150); im.data[o + 1] = k(200, 92, 148); im.data[o + 2] = k(46, 20, 104); im.data[o + 3] = 255 * a;
     }
     g.putImageData(im, 0, 0);
     g.globalCompositeOperation = "destination-in";
     g.filter = "blur(2px)";
     g.beginPath();
-    pts.forEach(([x, y], i) => (i ? g.lineTo((x - x0) * FIN, (y - y0) * FIN) : g.moveTo((x - x0) * FIN, (y - y0) * FIN)));
+    ch.pts.forEach(([x, y], i) => (i ? g.lineTo((x - ch.x0) * FIN, (y - ch.y0) * FIN) : g.moveTo((x - ch.x0) * FIN, (y - ch.y0) * FIN)));
     g.closePath(); g.fill();
-    const r = { c, x: x0, y: y0 };
-    this.taches.set(id, r);
+    const r = { c, x: ch.x0, y: ch.y0 };
+    this.taches.set(cle, r);
     return r;
+  }
+
+  /** D362 : gravité d'une infection d'après son âge, ses morts et ses contagions (aucune règle nouvelle). */
+  gravite(inf: { depuis: number; tues?: number; contagions: number }, jour: number): number {
+    const age = Math.max(0, jour - inf.depuis);
+    const lisse = (u: number): number => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+    let s = V.palier * lisse(age / V.installation) + (1 - V.palier) * lisse((age - V.installation) / V.aggravation);
+    s += (inf.tues ?? 0) * V.parMort + inf.contagions * V.parContagion;
+    return Math.max(0.04, Math.min(1, s));
   }
 
   /** Places des plants dans la lande, espacés, loin du centre où se pose le médaillon. */
@@ -163,30 +217,114 @@ export class RenduMaladie {
     return (this.plant = c);
   }
 
+  /** D348 : le soin chasse le mal : une onde claire part du cœur de la région et des spores vert-jaune s'élèvent et s'éteignent. */
+  private disperser(g: Ctx, id: number, dt: number): void {
+    if (dt < 0 || dt > V.dispersion) return;
+    const f = this.carte.fiches[id];
+    if (!f) return;
+    const u = dt / V.dispersion;
+    g.save();
+    // onde : un anneau pâle qui s'élargit jusqu'aux bords de la région
+    const R = 8 + u * 70;
+    g.strokeStyle = `rgba(250,244,214,${0.55 * (1 - u)})`;
+    g.lineWidth = 3 * (1 - u) + 0.6;
+    g.beginPath(); g.ellipse(f.x, f.y, R, R * 0.72, 0, 0, Math.PI * 2); g.stroke();
+    // spores : poussées vers l'extérieur, elles montent, pâlissent et disparaissent
+    for (let i = 0; i < 46; i++) {
+      const a = i * 2.39996 + id, r0 = 6 + bruit(i * 1.7, id) * 46, lent = 0.6 + bruit(i, id * 3) * 0.8;
+      const p = Math.min(1, u * lent * 1.4);
+      if (p >= 1) continue;
+      const x = f.x + Math.cos(a) * (r0 + p * 22), y = f.y + Math.sin(a) * (r0 + p * 22) * 0.75 - p * 18;
+      if (this.carte.regionAt(f.x + Math.cos(a) * r0, f.y + Math.sin(a) * r0 * 0.75) !== id) continue;
+      const al = Math.sin(p * Math.PI) * 0.85;
+      g.fillStyle = `rgba(206,214,72,${al})`;
+      g.beginPath(); g.arc(x, y, 1.6 * (1 - p) + 0.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = `rgba(255,252,220,${al * 0.7})`;
+      g.beginPath(); g.arc(x - 0.4, y - 0.4, 0.6 * (1 - p) + 0.2, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+
   /** Au sol, sous les troupes : taches et plants. */
-  sol(g: Ctx, m: EtatMaladie): void {
+  sol(g: Ctx, m: EtatMaladie, jour = 0): void {
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k);
       if (this.carte.hidden.has(id) || inf.cachee) continue;
-      const t = this.tache(id);
+      const s = this.gravite(inf, jour);
+      this.vue.set(id, s);
+      const t = this.tache(id, s);
       if (!t) continue;
       g.drawImage(t.c, t.x, t.y, t.c.width / FIN, t.c.height / FIN);
     }
+    // D362 : après le soin, la tache recule petit à petit ; D348 : au moment du soin, le mal se disperse
+    const now = performance.now() / 1000;
+    for (const [k, quand] of Object.entries(m.soignees ?? {})) {
+      const id = Number(k);
+      if (id in m.infectees || this.carte.hidden.has(id)) continue;
+      const u = (jour - quand) / V.recul;
+      if (u < 0 || u >= 1) { this.vue.delete(id); continue; }
+      const s0 = this.vue.get(id);
+      if (s0 === undefined) continue;          // soignée avant d'avoir été vue : rien à faire reculer
+      if (!this.soins.has(id)) this.soins.set(id, { s: s0, t0: now });
+      const e = this.soins.get(id)!, s = e.s * (1 - u) * (1 - u);
+      if (s > 0.03) {
+        const t = this.tache(id, s);
+        if (t) g.drawImage(t.c, t.x, t.y, t.c.width / FIN, t.c.height / FIN);
+      }
+      this.disperser(g, id, now - e.t0);
+    }
+    for (const [id, e] of this.soins) if (now - e.t0 > V.dispersion * 3 && !(id in (m.soignees ?? {}))) this.soins.delete(id);
     for (const [k, reste] of Object.entries(m.landes)) {
       const id = Number(k);
       if (this.carte.hidden.has(id)) continue;
-      const l = this.places(id), n = Math.ceil((l.length * reste) / CUEILLETTE.fruits);
+      const l = this.places(id), n = Math.ceil((l.length * reste) / 1);
       for (let i = 0; i < n; i++) g.drawImage(this.imagePlant(), l[i][0] - 7, l[i][1] - 7, 14, 14);
+    }
+    this.herboristeries(g, m);
+  }
+
+  /** D345 : l'Herboristerie bâtie, dessinée sur sa lande (cabane, fioles, plantations), coupée au bord de la région. */
+  private herboristeries(g: Ctx, m: EtatMaladie): void {
+    if (!HERBO) return;
+    const poids = this.carte.poids ?? { ete: 1 };
+    const sais = Object.entries(poids).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "ete";
+    const im = imgHerbo(sais) ?? imgHerbo("ete"), lueur = imgHerbo("lueur");
+    if (!im?.complete) return;
+    const k = HERBORISTERIE_VISUEL.echelle, [w, h] = HERBO.meta.taille_px, [ax, ay] = HERBO.meta.ancre_px;
+    const nuit = this.carte.nuit ?? 0;
+    this.carte.clairieres?.clear();
+    for (const k2 of Object.keys(m.cueillettes)) {
+      const id = Number(k2), f = this.carte.fiches[id];
+      if (!f || this.carte.hidden.has(id)) continue;
+      const pts = this.carte.contourCase(id);
+      if (pts.length < 4) continue;
+      const x = f.x, y = f.y + (this.carte.foyersOs?.has(id) ? HERBORISTERIE_VISUEL.decalageFoyer : 0);
+      const c = HERBORISTERIE_VISUEL.clairiere;
+      this.carte.clairieres?.set(id, { x, y: y + c.dy, rx: c.rx, ry: c.ry });
+      g.save();
+      g.beginPath();
+      pts.forEach(([u, v], i) => (i ? g.lineTo(u, v) : g.moveTo(u, v)));
+      g.closePath(); g.clip();
+      g.drawImage(im, x - ax * k, y - ay * k, w * k, h * k);
+      if (lueur?.complete) {
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = HERBORISTERIE_VISUEL.lueurJour + HERBORISTERIE_VISUEL.lueurNuit * nuit;
+        g.drawImage(lueur, x - ax * k, y - ay * k, w * k, h * k);
+      }
+      g.restore();
     }
   }
 
   /** Par-dessus la carte : pastilles et médaillons. */
-  dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number): void {
+  dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number, arret?: (id: number) => string | undefined): void {
     this.posees = [];
+    // D358, D359 (Thomas, 30/12) : ennemis, hiver ou réserve pleine arrêtent la production, et cela se lit
+    for (const id of Object.keys(m.cueillettes).map(Number)) { const raison = arret?.(id), f = this.carte.fiches[id]; if (raison && !this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, raison, "herboristerie"); }
     if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 34 * px, px, tr("Abîmée"), "maison_soins"); }
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k), f = this.carte.fiches[id];
-      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, inf.cachee ? tr("Volets fermés") : inf.tues ? `${tr("Infectée")} · ${tr(inf.tues > 1 ? "{n} morts" : "{n} mort").replace("{n}", String(inf.tues))}` : tr("Infectée"), inf.cachee ? "volets" : "main_tachee");
+      // D362 (Thomas, 30/12 : « retire le nombre de morts ») : l'étiquette dit seulement « Infectée » ; la tombe « −1 » reste (D309)
+      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, inf.cachee ? tr("Volets fermés") : tr("Infectée"), inf.cachee ? "volets" : "main_tachee");
     }
     for (const [k, fin] of Object.entries(m.protegees)) {
       const id = Number(k), f = this.carte.fiches[id];
@@ -200,14 +338,10 @@ export class RenduMaladie {
       const f = this.carte.foyersOs?.has(id) ? { x: f0.x, y: f0.y - 30 - R } : f0;
       rond(g, f.x, f.y, R + 1.5 * px, "rgba(10,8,16,0.55)"); rond(g, f.x, f.y, R, "rgba(26,22,36,0.95)");
       g.lineWidth = 2.4 * px;
-      g.strokeStyle = q ? "rgba(250,196,44,0.35)" : FRUIT;
+      g.strokeStyle = FRUIT;
       g.beginPath(); g.arc(f.x, f.y, R, 0, Math.PI * 2); g.stroke();
-      if (q) {
-        // Herboristerie bâtie : l'anneau se remplit jusqu'à la prochaine récolte
-        const r = q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide, p = Math.max(0, Math.min(1, 1 - (q.prochaine - jour) / r.jours));
-        g.strokeStyle = FRUIT;
-        g.beginPath(); g.arc(f.x, f.y, R, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke();
-      }
+      // D346 (Thomas, 30/12 : « plutôt qu'une jauge qui se remplit… un pictogramme avec un plus au-dessus ») : plus d'anneau qui
+      // se remplit ; chaque récolte fait monter un picto de remède « +1 » (Maison.o.gagner)
       picto(g, q ? "herboristerie" : "mandragore", f.x, f.y, 11.5 * px, 1);
     }
   }

@@ -38,7 +38,7 @@ function lue(): string {
   return v in ILES ? v : "";
 }
 /** Île de cette page : "" pour Avalune. */
-export const ILE_ACTIVE = lue();
+export let ILE_ACTIVE = lue();
 /** Île demandée pour le prochain chargement de la page. */
 export function choisirIle(ile: string): void {
   if (ile) localStorage.setItem(CLE, ile); else localStorage.removeItem(CLE);
@@ -50,20 +50,41 @@ export function ileDe(ile: string | undefined): string {
   return ile && ile in ILES ? ile : "";
 }
 
-const I: DonneesIle | undefined = ILES[ILE_ACTIVE];
-export const FICHES: Fiche[] = I?.fiches ?? __FICHES__;
-export const REGIONS: string = I?.regions ?? __REGIONS__;
-export const EAU: string = I?.eau ?? __EAU__;
-export const GLACE: string = I?.glace ?? __GLACE__;
-export const SOLS: Record<string, string> = I?.sols ?? __SOLS__;
-export const CANOPEE: string = I?.canopee ?? __CANOPEE__;
-export const PONTS: [number, number][] = I?.ponts ?? __PONTS__;
-export const ROUTES: [number, number][][] = I?.routes ?? __ROUTES__;
-export const ROUTES_GROUPES: Chemins = I ? I.routesGroupes : __ROUTES_GROUPES__;
-/** D318 : les sols portent-ils déjà les routes peintes ? Sinon le jeu dessine toute la piste, d'un seul trait. */
-export const ROUTES_PEINTES: boolean = I ? I.routesPeintes !== false : true;
-export const EMPLACEMENTS: Record<string, [number, number]> = I ? {} : (EMPLACEMENTS_AVALUNE as unknown as Record<string, [number, number]>);
-export const BATIMENTS: Batiments = I ? batimentsDe(I) : __BATIMENTS__;
+export let FICHES: Fiche[];
+export let REGIONS: string;
+export let EAU: string;
+export let GLACE: string;
+export let SOLS: Record<string, string>;
+export let CANOPEE: string;
+export let PONTS: [number, number][];
+export let ROUTES: [number, number][][];
+export let ROUTES_GROUPES: Chemins;
+export let ROUTES_PEINTES: boolean;
+export let EMPLACEMENTS: Record<string, [number, number]>;
+export let BATIMENTS: Batiments;
+/** D328 (30/12) : données de l'île active ; changées sans recharger la page (ES : liaisons vivantes). */
+function appliquer(): void {
+  const I: DonneesIle | undefined = ILES[ILE_ACTIVE];
+  FICHES = I?.fiches ?? __FICHES__;
+  REGIONS = I?.regions ?? __REGIONS__;
+  EAU = I?.eau ?? __EAU__;
+  GLACE = I?.glace ?? __GLACE__;
+  SOLS = I?.sols ?? __SOLS__;
+  CANOPEE = I?.canopee ?? __CANOPEE__;
+  PONTS = I?.ponts ?? __PONTS__;
+  ROUTES = I?.routes ?? __ROUTES__;
+  ROUTES_GROUPES = I ? I.routesGroupes : __ROUTES_GROUPES__;
+  ROUTES_PEINTES = I ? I.routesPeintes !== false : true;
+  EMPLACEMENTS = I ? {} : (EMPLACEMENTS_AVALUNE as unknown as Record<string, [number, number]>);
+  BATIMENTS = I ? batimentsDe(I) : __BATIMENTS__;
+}
+appliquer();
+/** D328 : passe sur une autre île sans recharger la page (le plein écran reste). */
+export function activerIle(ile: string): void {
+  choisirIle(ile);
+  ILE_ACTIVE = ile in ILES ? ile : "";
+  appliquer();
+}
 
 /**
  * Bâtiments d'une île : ceux peints pour elle, sinon ceux d'une région d'Avalune de même ressource, posés à la même place

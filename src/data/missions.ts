@@ -12,25 +12,29 @@ import { S07 } from "./scenarios/s07";
 import { S08 } from "./scenarios/s08";
 import { S09 } from "./scenarios/s09";
 import { S10 } from "./scenarios/s10";
+import { S11 } from "./scenarios/s11";
+import { S12 } from "./scenarios/s12";
 import { RESERVE } from "./scenarios/reserve";
 import { genererPartie, type PartieGeneree } from "../world/generation";
+import { ORDRE_C2, TRONC } from "./campagne2";
 import { ACQUIS_DEPART } from "./technologies";
 
 export const MISSIONS: Scenario[] = [S01, S02, S03, S04, S05];
-/** Campagne 2, « Le mal des ardents » (D233) : missions 6 et suivantes. Les menus ne la montrent que si ses îles sont embarquées. */
-export const CAMPAGNE_2: Scenario[] = [S06, S07, S08, S09, S10];
-const CAMPAGNES = [MISSIONS, CAMPAGNE_2];
+/** Campagne 2, « Le mal des ardents » (D233) : chapitres écrits. Leur ordre est dans campagne2.ts. Les menus ne la montrent que si ses îles sont embarquées. */
+export const CAMPAGNE_2: Scenario[] = [S06, S07, S08, S09, S10, S11, S12];
+const ecrite = (mission: number): boolean => CAMPAGNE_2.some((s) => s.mission === mission);
 
-/** Campagne et chapitre d'une mission : la mission 6 est le chapitre 1 de la campagne 2. */
+/** Campagne et chapitre d'une mission : la mission 6 est le chapitre 3 de la campagne 2 (D326). */
 export function chapitreDe(mission: number): { campagne: number; chapitre: number } {
-  let c = 0, n = Math.max(1, mission);
-  while (c < CAMPAGNES.length - 1 && n > CAMPAGNES[c].length) n -= CAMPAGNES[c++].length;
-  return { campagne: c + 1, chapitre: n };
+  const i = ORDRE_C2.indexOf(mission);
+  return i >= 0 ? { campagne: 2, chapitre: i + 1 } : { campagne: 1, chapitre: Math.max(1, mission) };
 }
-/** Chapitre suivant dans la même campagne ; 0 s'il n'y en a pas. */
+/** Mission du chapitre suivant ; 0 s'il n'y en a pas, s'il n'est pas écrit, ou si le joueur doit choisir sur la carte. */
 export function missionSuivante(mission: number): number {
   const { campagne, chapitre } = chapitreDe(mission);
-  return chapitre < CAMPAGNES[campagne - 1].length ? mission + 1 : 0;
+  if (campagne === 1) return chapitre < MISSIONS.length ? mission + 1 : 0;
+  const m = chapitre < TRONC ? ORDRE_C2[chapitre] : 0;
+  return ecrite(m) ? m : 0;
 }
 
 /** Cause de défaite du jeu → nom écrit dans le champ « defaites » des scénarios (le test vérifie chaque nom). */
@@ -49,8 +53,7 @@ export const LIBRE: Scenario = {
 /** Scénario d'une partie : la mission n de la campagne (1 à …), ou la partie libre (tirée par sa graine, s'il y en a une). */
 export function scenarioDe(mode: "campagne" | "libre", mission: number, graine?: number): Scenario {
   if (mode === "libre") return graine ? partieDe(graine).scenario : LIBRE;
-  const { campagne, chapitre } = chapitreDe(mission), l = CAMPAGNES[campagne - 1];
-  return l[Math.min(l.length, chapitre) - 1];
+  return CAMPAGNE_2.find((s) => s.mission === mission) ?? MISSIONS[Math.min(MISSIONS.length, Math.max(1, mission)) - 1];
 }
 
 /** Partie libre tirée par sa graine (fil MODE LIBRE, 2026-12-20) ; gardée en mémoire, le tirage ne change jamais. */

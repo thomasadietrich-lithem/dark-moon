@@ -1,4 +1,4 @@
-import { TRONC } from "./data/campagne2";
+import { noterGagneeC2 } from "./ui/menu_c2";
 import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
@@ -16,6 +16,7 @@ import { TELEPHONE } from "./data/interface";
 import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
+import { dessinerBarquesPeche } from "./render/barques_peche";
 import { dessinerBrulages, incendierRegion } from "./render/brulage";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
@@ -32,6 +33,9 @@ function evInfluence(id: string) {
 import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { EV_GENERIQUES } from "./data/scenarios/generiques";
 import { EV_PRODUCTION } from "./data/scenarios/production";
+import { moralite, valeurMorale, type ChoixMoral } from "./core/moralite";
+import { EV_RESERVES } from "./data/scenarios/reserves_hautes";
+import { DUREE_HAUTE, choisirHaute, suivreHautes, perteHaute, ECART_ACCIDENT, REMEDES_GARDES } from "./core/reserves_hautes";
 import { ACCIDENT_DEBUT, reparation, choisirAccident, type EffetProduction } from "./core/production_abimee";
 import { ficheDesMorts } from "./sim/morts";
 import { newGame, type Game } from "./core/game";
@@ -42,6 +46,7 @@ import { Atelier } from "./ui/atelier";
 import { adminActif } from "./ui/admin";
 import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, CYCLE_LUNE, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, JOURS_MOIS, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
+import { BordPeur } from "./ui/bord_peur";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
 import { Son } from "./audio/son";
@@ -71,7 +76,7 @@ import { scenarioDe, MISSIONS, DEF, ageDepart, chapitreDe, missionSuivante, rech
 import { Maladie } from "./ui/maladie";
 import type { EffetMaladie } from "./core/maladie";
 import type { ReglageMaladie } from "./core/maladie";
-import { ILE_ACTIVE, ROUTES, ROUTES_PEINTES, choisirIle, ileDe } from "./render/ile";
+import { ILE_ACTIVE, ROUTES, ROUTES_PEINTES, activerIle, ileDe } from "./render/ile";
 import { niveauDe } from "./world/generation";
 import { PLUIES_MULT, VARIATEURS } from "./data/variateurs";
 import { variateursHtml } from "./ui/variateurs";
@@ -81,7 +86,7 @@ import { TOUCHER_SECRET, dessinerSecret, posSecret } from "./ui/pastille_secret"
 import { regionEvenement, type RegionTenue } from "./core/lieu_evenement";
 import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "./core/lieux";
 import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
-import { guider, mesureDe, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
+import { guider, mesureDe, viserBande, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
@@ -98,9 +103,10 @@ import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_CO
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
-import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
+import { centrePeint, centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine, viderCachesBatiments } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
+import { REGARD } from "./data/regard";
 import { PICTO_SOURCE, IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
@@ -110,6 +116,7 @@ import { MW, MH } from "./ui/camera";
 import { fermeturesActives, type FermetureJusqua } from "./sim/fermetures";
 import { choisirFront, foyersActifs, majFoyers, secteur, tirerFoyer, type CaseFront, type Foyer } from "./sim/foyers";
 import { batirCalendrier, prochaine as prochaineMetteur, graineTexte, etiquette as etiquettePartie, reglagesDe, type Saison as SaisonMetteur } from "./sim/metteur";
+import { CUEILLETTE } from "./data/maladie";
 
 declare const __STUDIO__: string;
 declare const __PUBLIC__: boolean;
@@ -175,22 +182,55 @@ studio.src = __STUDIO__;
 let game: Game = newGame(Date.now());
 let phase: "studio" | "carte" = "studio";
 // D328 (30/12) : changer d'ile recharge la page ; un voile couvre le rechargement pour que le menu n'apparaisse pas entre les deux
-function voileChargement(): HTMLElement {
+/**
+ * D328 : passage d'une carte à l'autre. Thomas (30/12) trouvait l'écran de chargement peu élégant : fondu vers la nuit,
+ * croissant de lune qui respire, puis fondu vers la nouvelle carte.
+ */
+function voileChargement(fondu = false): HTMLElement {
   let v = document.getElementById("dm-voile");
   if (v) return v;
+  if (!document.getElementById("dm-voile-css")) {
+    const st = document.createElement("style");
+    st.id = "dm-voile-css";
+    st.textContent = `.dm-voile{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 45%,#1a1622 0%,#0c0b10 55%,#060509 100%);color:#d8c8a0;transition:opacity .35s ease}
+.dm-voile.entre{opacity:0}.dm-voile.sort{opacity:0;transition-duration:.5s;pointer-events:none}
+.dm-voile svg{width:46px;height:46px;animation:dmVoileLune 2.4s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(216,200,160,.35))}
+.dm-voile p{margin:0;font:15px 'IM Fell English SC',Georgia,serif;letter-spacing:.22em;padding-left:.22em;opacity:.75}
+@keyframes dmVoileLune{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}`;
+    document.head.appendChild(st);
+  }
   v = document.createElement("div");
   v.id = "dm-voile";
-  v.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#0c0b10;display:flex;align-items:center;justify-content:center;color:#d8c8a0;font:italic 20px Georgia,serif;letter-spacing:.04em";
-  v.textContent = tr("Chargement de la carte…");
+  v.className = "dm-voile";
+  const NS = "http://www.w3.org/2000/svg", lune = document.createElementNS(NS, "svg"), trace = document.createElementNS(NS, "path");
+  lune.setAttribute("viewBox", "0 0 48 48");
+  trace.setAttribute("d", "M30 6a18 18 0 1 0 12 30A15 15 0 0 1 30 6z");
+  trace.setAttribute("fill", "#d8c8a0");
+  lune.appendChild(trace);
+  v.appendChild(lune);
+  const t = document.createElement("p");
+  t.textContent = tr("Chargement de la carte");
+  v.appendChild(t);
+  if (fondu) { v.classList.add("entre"); requestAnimationFrame(() => requestAnimationFrame(() => v!.classList.remove("entre"))); }
   document.body.appendChild(v);
   return v;
 }
-function retirerVoile(): void { document.getElementById("dm-voile")?.remove(); }
+function retirerVoile(): void {
+  const v = document.getElementById("dm-voile");
+  if (!v || v.classList.contains("sort")) return;
+  // D328 : on attend que la nouvelle carte ait ses sols (8 s au plus), sinon elle apparaît en noir
+  const depuis = Number(v.dataset.attente ?? (v.dataset.attente = String(performance.now())));
+  if (!map.solsCharges && performance.now() - depuis < 8000) { requestAnimationFrame(retirerVoile); return; }
+  v.id = ""; // un nouveau voile peut déjà se poser
+  v.classList.add("sort");
+  setTimeout(() => v.remove(), 550);
+}
 if (localStorage.getItem("dm_lancer")) { voileChargement(); setTimeout(retirerVoile, 30000); }
 const startedAt = performance.now();
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 
-const map = new AnimatedMap();
+/* D328 : la carte se refait en place quand l ile change (plus de rechargement de page) */
+let map = new AnimatedMap();
 // C464 : « ?gl=0 » dans l'adresse = ancien dessin de la carte (comparaison, appareil récalcitrant)
 if (typeof location !== "undefined" && /[?&]gl=0\b/.test(location.search)) map.options.webgl = false;
 if (typeof location !== "undefined" && /[?&](gl=1|mesure=1)\b/.test(location.search)) map.forcerWebGL = true;
@@ -209,6 +249,8 @@ const vignetteSang = document.createElement("div");
   vignetteSang.className = "vsang";
   document.body.appendChild(vignetteSang);
 }
+/** D336 : ombre qui bat au bord de l'écran quand la Peur est haute. */
+const bordPeur = new BordPeur();
 let bandeau: Bandeau | null = null;
 let arbre: ArbreTechno | null = null;
 let menu: Menu | null = null;
@@ -224,6 +266,7 @@ window.addEventListener("contextmenu", (e) => {
 });
 /** Dernier son de mort pendant une attaque (au plus un tous les 5 jours). */
 let sonMortRavage = -99;
+let sonMaladie = -1e9;
 // fil d'actualité (Thomas, 2026-12-18) : alertes, objectifs, astuces et messages, à relire
 const journal = new Journal(() => horloge.jour, dateTexte, dateMois);
 const paysage = new Paysage(); // C123 : paysage obligatoire
@@ -403,17 +446,28 @@ function majFactions(): void {
 }
 /** D233 : le mal des ardents (campagne 2) ; sans champ « maladie » dans le scénario, rien ne se passe. */
 const maladie = new Maladie({
-  jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, carte: map, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
+  jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, get carte() { return map; }, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
   recherche: (id) => !!arbre?.acquis.has(id),
+  chercher: () => choixRecherche("herboristerie", 1, tr("Herboristerie")),
+  hiver: () => moisHiver(Math.floor(horloge.jour / 30)),
   bande: (id) => jeu.bataille.bandes.some((b) => b.tuile === id || b.vers === id) || jeu.bataille.combats.some((c) => c.tuile === id),
   regarder: (id) => cam.focus(map.fiches[id].x, map.fiches[id].y, Math.max(cam.zoom, 2)),
   notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte),
-  sonner: (nom) => son.jouer(nom),
+  sonner: (nom) => {
+    // D355 : la toux de la maladie se tait 30 s après avoir sonné, gain 0,8
+    if (nom === "maladie_gagne") { const t = performance.now(); if (t - sonMaladie < 30000) return; sonMaladie = t; son.jouer(nom, 0.8); return; }
+    son.jouer(nom);
+  },
   reveiller: (lande) => {
     if (plafondAtteint()) return;
     const b = jeu.bataille.ajouterBande("morts", plafonner(1), lande, horloge.jour);
     b.dort = false;
     b.but = "territoire";
+  },
+  // D346 (Thomas, 30/12) : une récolte de remèdes se voit comme les autres productions, un picto avec un « + »
+  gagner: (picto, n, region) => {
+    const f = map.fiches[region];
+    if (f && !map.hidden.has(region)) map.gains.push({ picto, quantite: n, t0: performance.now() / 1000, x: f.x, y: f.y });
   },
   mourir: (n, region) => {
     const m = Math.min(n, Math.max(0, Math.floor(jeu.stocks.population) - 1));
@@ -931,8 +985,34 @@ function prixDecouverteBase(id: number): number {
 }
 function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
   // D11 : remise des patrouilles (−20 % par remise, 3 au plus) ; D76 : patrouille retirée, plus de remise
-  return { ...PRIX_DECOUVERTE, or: PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id) };
+  const base = PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id);
+  // D329 : 1 or de moins tous les 3 jours de regard, jamais sous le plancher (ni au-dessus de la base)
+  const vu = Math.floor((jeu.regards?.[id] ?? 0) / REGARD.joursParOr);
+  return { ...PRIX_DECOUVERTE, or: Math.max(Math.min(base, REGARD.plancherOr), base - vu) };
 }
+/**
+ * D329 : la région cachée que regarde une escouade au repos : voisine à pied, explorable, la plus proche de l'escouade ;
+ * celle dont le prix baisse encore d'abord. Aucune pendant une marche, un combat, un soutien ou sur la citadelle.
+ */
+function cibleRegard(e: { tuile: number; vers?: number }): number | null {
+  if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) return null;
+  const f = map.fiches[e.tuile];
+  if (!f) return null;
+  // D340 (Thomas, 30/12 : « Quand une exploration est en cours, ça doit interrompre la lentille d'exploration automatique
+  // […] des soldats ») : jamais une région dont l'exploration est lancée (ou en attente) : son prix est déjà payé
+  const enCours = new Set(jeu.chantiers.filter((x) => x.type === "decouverte").map((x) => x.tuile));
+  const c = map.voisinsAPied(e.tuile, false).filter((v) => map.explorable(v) && !map.caseDEau(v) && !enCours.has(v));
+  if (!c.length) return null;
+  const d = (v: number) => Math.hypot(map.fiches[v].x - f.x, map.fiches[v].y - f.y);
+  const baisse = (v: number) => (prixDecouverte(v).or ?? 0) > Math.min(prixDecouverteBase(v), REGARD.plancherOr);
+  // la même région tant que son prix baisse encore (la lentille ne saute pas d'une région à l'autre)
+  const avant = regardPrec.get(e.tuile);
+  if (avant !== undefined && c.includes(avant) && baisse(avant)) return avant;
+  const v = c.sort((a, b) => Number(baisse(b)) - Number(baisse(a)) || d(a) - d(b))[0];
+  regardPrec.set(e.tuile, v);
+  return v;
+}
+const regardPrec = new Map<number, number>();
 /**
  * D76 (Thomas, 2026-12-24 16 h 41 : « On va retirer la loupe et les soldats pour l'instant […] Faut vraiment arracher tout
  * ça ») : la patrouille D11 est coupée, loupe, soldats, étiquette et remise compris. Le code reste pour plus tard.
@@ -1025,6 +1105,17 @@ function majAnnoncesPrix(): void {
     pres[e.tuile] = p;
     if (apres >= or) continue;
     map.prixAnnonce.set(e.tuile, { or, dans: jps > 0 ? (3 - (p % 3)) / jps : Infinity });
+  }
+  // D329 : même annonce pour l'exploration de la région regardée, et la lentille qui s'y promène
+  map.regardes.clear();
+  for (const e of jeu.escouades) {
+    const v = cibleRegard(e);
+    if (v === null || map.regardes.has(v)) continue;
+    map.regardes.set(v, e.tuile);
+    const or = prixDecouverte(v).or ?? 0;
+    if (or <= Math.min(prixDecouverteBase(v), REGARD.plancherOr) || map.prixAnnonce.has(v)) continue;
+    const p = jeu.regards?.[v] ?? 0, k = REGARD.joursParOr;
+    map.prixAnnonce.set(v, { or, dans: jps > 0 ? (k - (p % k)) / jps : Infinity });
   }
 }
 
@@ -1240,7 +1331,7 @@ function ageManquant(id: number): number {
 }
 function tropTot(id: number): string | undefined {
   // C2 ch. 1 : Corvaux rejoint le royaume par son événement, on ne le revendique pas avant
-  if (maladie.ferme(id)) return tr("Barrière fermée");
+  if (maladie.ferme(id)) return tr("Le village n'ouvre pas encore");
   const a = ageManquant(id);
   return a ? tr("Exploitable à l'âge {n}").replace("{n}", ROMAIN_AGE[a]) : undefined;
 }
@@ -1657,6 +1748,7 @@ function reparerSeules(): void {
 /** D200 : l'accident peut-il venir maintenant ? Un seul par partie, dès le chapitre 3, jamais pendant le dernier objectif (Lune Noire comprise). */
 function accidentPossible(): { id: string; region: number } | null {
   if (jeu.accident || jeu.sansProduction || noireEnCours() || horloge.jour < jeu.debutPartie + ACCIDENT_DEBUT) return null;
+  if (jeu.hautes?.fait && horloge.jour < jeu.hautes.fait.jour + ECART_ACCIDENT) return null;
   if (jeu.mode === "campagne" && (jeu.mission < 3 || jeu.mission > 5)) return null;
   if (jeu.objectif >= OBJECTIFS.length - 1) return null;
   const mesure = (SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif]?.id)?.mesure ?? {}) as { region?: number; regions?: number[] };
@@ -1664,6 +1756,27 @@ function accidentPossible(): { id: string; region: number } | null {
   const l = map.fiches.filter((f) => tenue(f.id) && f.id !== visee && f.id !== mesure.region && !mesure.regions?.includes(f.id)
     && !jeu.enPause(f.id) && !jeu.chantierSur(f.id) && (jeu.batiments.get(f.id)?.niveau ?? 0) > 0).map((f) => ({ id: f.id, batiment: jeu.batiments.get(f.id)?.id }));
   return choisirAccident(EV_PRODUCTION, l, saisonDu(horloge.jour), jeu.graineMetteur ?? jeu.graine ?? Math.round(jeu.debutPartie * 7919) + jeu.mission);
+}
+/** D357 : chaque jour, depuis quand une réserve est trop haute. */
+function majHautes(): void {
+  suivreHautes((jeu.hautes ??= { depuis: {} }), { or: jeu.stocks.or, argile: jeu.stocks.argile, pierre: jeu.stocks.pierre, remedes: jeu.maladie?.remedes ?? 0 },
+    { argile: jeu.capacite("argile"), pierre: jeu.capacite("pierre"), ...(jeu.maladie ? { remedes: CUEILLETTE.reserve } : {}) }, horloge.jour);
+}
+/** D357 : l'ennui d'une réserve trop haute peut-il venir maintenant ? Un seul par partie, dès le chapitre 3, jamais pendant le dernier objectif ni la Lune Noire. */
+function hautePossible(): string | null {
+  if (!jeu.hautes || jeu.hautes.fait || jeu.sansProduction || noireEnCours() || jeu.objectif >= OBJECTIFS.length - 1) return null;
+  if (jeu.mode === "campagne" && jeu.mission < 3) return null;
+  if (jeu.accident && horloge.jour < (jeu.accident.jour ?? -1e9) + ECART_ACCIDENT) return null;
+  const m = (SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif]?.id)?.mesure ?? {}) as { ressources?: Record<string, number> };
+  return choisirHaute(EV_RESERVES, jeu.hautes, horloge.jour, jeu.graineMetteur ?? jeu.graine ?? Math.round(jeu.debutPartie * 7919) + jeu.mission, Object.keys(m.ressources ?? {}));
+}
+/** Remèdes à garder : de quoi soigner tant qu'une région est malade (D350). */
+function perdreRemedes(pct: number): number {
+  const m = jeu.maladie;
+  if (!m) return 0;
+  const n = perteHaute(m.remedes, pct, Object.keys(m.infectees).length ? REMEDES_GARDES : 0);
+  if (n > 0) maladie.appliquer({ remedes: -n });
+  return n;
 }
 /** Événement ordinaire, celui dont l'accident prend la place : le nombre de fenêtres de la partie ne change pas. */
 function ordinaire(id: string): boolean {
@@ -1980,11 +2093,9 @@ function jeuTap(mx: number, my: number): void {
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   // D233 : lande à mandragore, et village infecté qui n'est pas encore à vous
   if (maladie.estLande(id) || (maladie.infectee(id) && map.statuts.get(id) !== "possede")) {
-    const l = maladie.infectee(id) && !map.toucheTerritoire(id) ? [] : choixPour(id).map(fin);
-    if (!l.length) {
-      if (maladie.infectee(id)) toast(tr("Revendiquez une région voisine pour agir ici."), id);
-      return map.select(null);
-    }
+    // D335 (Thomas, 30/12) : la roue s'ouvre dès le début, même loin de nos terres ; ses boutons gris disent pourquoi
+    const l = choixPour(id).map(fin);
+    if (!l.length) return map.select(null);
     radial.source = () => (map.selected === id ? choixPour(id).map(fin) : []);
     return ouvrirRoue(id, sx, sy, l);
   }
@@ -2055,6 +2166,7 @@ function finirChantiers(): void {
   // D185 : la jauge de purification s'arrête pendant le combat
   if (purifJour >= 0 && horloge.jour > purifJour) suivrePurifications(horloge.jour - purifJour);
   if (jeu.abimees) majAbimees();
+  majHautes();
   purifJour = horloge.jour;
   // recherches : elles prennent du temps (Thomas, 2026-12-17)
   const rFinie = arbre?.avancer(horloge.jour);
@@ -2388,6 +2500,31 @@ function draw(): void {
   const maintenant = performance.now() / 1000;
   if (econome && maintenant - derniereImage < 1 / 31) { requestAnimationFrame(draw); return; }
   derniereImage = maintenant;
+  // D328 : nouvelle île en cours de chargement sous le voile ; rien de la partie d'avant ne se dessine sur la nouvelle
+  // carte, puis la partie reprend comme au démarrage de la page
+  if (rechargement) {
+    if (!map.ready) { requestAnimationFrame(draw); return; }
+    centreAuDepart = true;
+    poserCitadelle();
+    charger();
+    menu?.rafraichirContinuer();
+    centrer();
+  }
+  // D328 : la nouvelle carte se montre quand ses sols sont là (8 s au plus) ; le menu s'efface alors en fondu
+  if (passage) {
+    const attente = performance.now() - passage.depuis;
+    if (map.solsCharges || attente > 8000) {
+      passage = null;
+      signePassage(false);
+      // la carte figée sous le menu est d'abord redessinée (sinon le fondu montre l'ancienne île)
+      menuDepuis = 0;
+      if (menu?.garder) { const m = menu; setTimeout(() => m.fermerEnFondu(), 80); }
+    } else {
+      signePassage(attente > 1500);
+      // sans menu devant (Recommencer depuis la fin…), la dernière image reste figée plutôt qu'une carte sans sols
+      if (!menu?.garder) { requestAnimationFrame(draw); return; }
+    }
+  }
   const r = canvas.getBoundingClientRect();
   const w = r.width;
   const h = r.height;
@@ -2404,6 +2541,7 @@ function draw(): void {
   if (imageMesuree) mesurePerf.image(dt);
   suivrePerf(dt);
   journal.visible(phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"));
+  bordPeur.maj(dev.actif("peur") ? jeu.peur : 0, phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"), horloge.enPause);
   // C177 (Thomas, 2026-12-18 22 h 33) : menu ouvert = aucune fenêtre de la partie par-dessus ou à côté
   document.body.classList.toggle("menuOn", !!menu?.affiche);
   document.body.classList.toggle("menuon", !!menu?.affiche);
@@ -2745,6 +2883,10 @@ function draw(): void {
     poserCaisses();
     map.caisses = jeu.caisses;
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
+    // D333 : le lien de la longue-vue part de l'escouade touchée, telle qu'elle est dessinée
+    const touchee = escouadeChoisie === null ? undefined : jeu.escouades.find((x) => x.id === escouadeChoisie && x.vers === undefined);
+    const pt = touchee && pos.get(touchee.id);
+    map.lienRegard = touchee && pt ? { tuile: touchee.tuile, x: pt.x + MILIEU_ESCOUADE[0], y: pt.y + MILIEU_ESCOUADE[1] } : null;
     for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
     map.braseros = jeu.braseros;
     map.braserosEteints = jeu.braserosEteints;
@@ -3045,13 +3187,9 @@ function draw(): void {
         // C242 (Thomas, 2026-12-19 13 h 44) : après une victoire, « Continuer » mène à la mission suivante, même après avoir quitté
         if (suivante) localStorage.setItem("dm_suite", String(suivante));
         if (jeu.mode === "campagne") {
-          // la campagne 2 garde sa propre avancée : « dm_campagne » ouvre les chapitres de la première et les parties libres
-          const { campagne, chapitre } = chapitreDe(jeu.mission), cle = campagne === 1 ? "dm_campagne" : `dm_campagne${campagne}`;
-          // D325 : passé le tronc commun, les deux branches de la campagne 2 se gagnent chapitre par chapitre, dans l'ordre choisi
-          if (campagne === 2 && chapitre > TRONC) {
-            const br = JSON.parse(localStorage.getItem("dm_campagne2_branches") ?? "[]") as number[];
-            if (!br.includes(chapitre - 1)) localStorage.setItem("dm_campagne2_branches", JSON.stringify([...br, chapitre - 1]));
-          } else localStorage.setItem(cle, String(Math.max(Number(localStorage.getItem(cle) ?? 0), chapitre)));
+          // la campagne 2 garde sa propre avancée, mission par mission (D326) : « dm_campagne » ouvre la première et les parties libres
+          if (chapitreDe(jeu.mission).campagne === 2) noterGagneeC2(jeu.mission);
+          else localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         }
         son.muette = true;
         son.jouer("victoire", 0.5);
@@ -3062,7 +3200,7 @@ function draw(): void {
         const dejaGagne = SC.id in meilleures;
         meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
         PREFS.ecrire("etoiles", meilleures);
-        compterSucces(true, null, dejaGagne);
+        compterSucces(true, null, dejaGagne, et);
         menu?.ouvrirVictoire(horloge.jour, et, {
           // fin en accroche, écrite par mission (champ fin_texte, Thomas, 2026-12-19 12 h 22)
           texte: SC.fin_texte ? tr(SC.fin_texte) : undefined,
@@ -3124,6 +3262,9 @@ function draw(): void {
         if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr(jeu.mode === "libre" || (jeu.mission ?? 1) > 1 ? "Les nouveaux venus dormiront dehors : bâtissez des Maisons." : "Bâtissez des Maisons pour accueillir du monde.")); }
         if (!b.plein) jeu.pleinSignale = false;
         if (b.departs) journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur fait fuir des habitants."));
+        // AUDIT (30/12) : les morts de faim s'écrivent aussi, comme celles du froid
+        const faim = b.morts - (b.froid ?? 0);
+        if (faim > 0) journal.ajouter("alerte", tr("Morts de faim"), tr(faim > 1 ? "{n} habitants morts de faim ce mois-ci." : "Un habitant est mort de faim ce mois-ci.").replace("{n}", String(faim)));
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} sans-abri morts de froid.").replace("{n}", String(b.froid)));
         // audit D42 (Thomas, 2026-12-24) : une alerte nette quand une faction atteint 75 % (à 100 %, elle prend le pouvoir)
         if (dev.actif("influence")) for (const f of ["aristocrates", "miliciens", "clerge"] as const) {
@@ -4283,7 +4424,8 @@ function combats(): void {
       if (a.quand === "objectif" && OBJECTIFS[jeu.objectif + 1]?.id === a.objectif && oc0 && jeu.objFin[oc0.id] !== undefined) jeu.attaquesEcrites[a.id] = horloge.jour;
       // s03 rév. 9 : la bande sort dès que l'événement nommé est réglé (le cairn de la lande), quelle que soit l'option
       const ev = (a as { evenement?: string }).evenement;
-      if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = horloge.jour;
+      // D326 : `si_choix`, l'attaque ne vient que si l'une de ces options a été prise (la charrette dans la neige)
+      if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = a.si_choix && !a.si_choix.options.includes((jeu.optionsChoisies ?? {})[a.si_choix.evenement] ?? -1) ? -1 : horloge.jour;
       // s03 rév. 10 (Thomas, 2026-12-19 14 h 46) : la nuit de la lune de sang n° rang, même pendant la paix de l'an 1
       const rang = (a as { rang?: number }).rang ?? 1;
       if (a.quand === "lune_sang" && (SANG_DATE.ajout ? jeu.lunesEcrites ?? 0 : jeu.lunesSang) >= rang && map.sang && map.nuit > 0.5) jeu.attaquesEcrites[a.id] = horloge.jour;
@@ -4760,6 +4902,15 @@ function combats(): void {
       // D215 : le prix baisse, une pièce saute par or perdu (dessin dans la carte)
       if (apres < avant) map.baisses.set(e.tuile, [performance.now() / 1000, avant - apres, apres]);
     }
+    // D329 : elle regarde aussi la région cachée voisine ; son exploration coûte de moins en moins
+    const vue = cibleRegard(e);
+    if (vue !== null) {
+      jeu.regards ??= {};
+      const avant = prixDecouverte(vue).or ?? 0;
+      jeu.regards[vue] = (jeu.regards[vue] ?? 0) + dj;
+      const apres = prixDecouverte(vue).or ?? 0;
+      if (apres < avant) map.baisses.set(vue, [performance.now() / 1000, avant - apres, apres]);
+    }
     const r = map.fiches[e.tuile]?.ressource;
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
     // C343 (Thomas, 2026-12-20 10 h 01) : l'escouade ne fait produire sa case que si un bâtiment de production y est construit
@@ -4910,22 +5061,27 @@ const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 /** D300 : événements qui attendent la fin de la fête d'un objectif. */
 const evtDiffere = new Set<string>();
+const evtTard = new Set<string>(); // D300 : attente de 4 s écoulée, la fenêtre s'ouvre même si l'annonce dure
 /**
  * Une fenêtre différée ne s'ouvre ni pendant la fête, ni par-dessus une autre fenêtre : celle du dessous disparaissait, son
  * choix ne revenait jamais et le temps restait arrêté (C2 ch. 1, graine 66, jour 158 : « La barrière » et « Le grain des réserves »).
  */
 const fenetrePrise = (): boolean => !!objectif?.enFete() || !!evenement?.ouvert;
+/** D300 : une fenêtre attend la fête de l'objectif, mais jamais plus de 4 s (une annonce retenue ne doit rien bloquer). */
+const ATTENTE_FETE_MS = 4000;
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   // D300 (AUDIT, 30/12 : une fenêtre cachait la fête de l'objectif dans 8 parties sur 10) : elle attend la fin de la fête
-  if (objectif?.enFete()) {
+  if (objectif?.enFete() && !evtTard.delete(id)) {
     if (!evtDiffere.has(id)) {
       evtDiffere.add(id);
-      const partie = numeroPartie;
+      const partie = numeroPartie, t0 = performance.now();
       const reessayer = () => {
         if (partie !== numeroPartie) { evtDiffere.delete(id); return; }
-        if (fenetrePrise()) { window.setTimeout(reessayer, 250); return; }
+        const tard = performance.now() - t0 > ATTENTE_FETE_MS;
+        if (fenetrePrise() && !(tard && !evenement?.ouvert)) { window.setTimeout(reessayer, 250); return; }
+        if (tard) evtTard.add(id);
         evtDiffere.delete(id);
         lancerEvenement(id, sur, alerte, force);
       };
@@ -4992,8 +5148,10 @@ function reagir(e: Evenement, i: number, sur: string): void {
   if (!r || !evenement) return;
   const cle = "reac:" + r.id;
   horloge.bloquer(cle, true);
+  const t0r = performance.now();
   const montrer = (): void => {
-    if (fenetrePrise()) { window.setTimeout(montrer, 250); return; } // D300 : après la fête de l'objectif
+    // D300 : après la fête de l'objectif (4 s au plus), et jamais par-dessus une autre fenêtre
+    if (evenement?.ouvert || (objectif?.enFete() && performance.now() - t0r < ATTENTE_FETE_MS)) { window.setTimeout(montrer, 250); return; }
     const ev: Evenement = { id: "r_" + r.id, t: r.t, th: r.th, ty: "R", tx: r.tx, o: [[r.bouton, {}, {}]], usure: r.usure, gravure: r.gravure };
     evenement!.ouvrir(ev, sur, () => {
       const eff = r.effets ?? {};
@@ -5017,25 +5175,39 @@ function appliquerOption(e: Evenement, i: number): void {
   }
   // C258 (Thomas, 2026-12-19 15 h 12) : ce qu'un choix rapporte (ou fait perdre) va aussi dans les notifications
   const recus: string[] = [];
+  // D339 : le choix est gardé pour la fin de la partie
+  const vMorale = valeurMorale(e, i);
+  const gardeMorale: ChoixMoral | null = vMorale ? { ev: e.id, o: i, jour: horloge.jour, v: vMorale, morts: (e.o[i][3] as { morts?: number } | undefined)?.morts, titre: e.t, option: e.o[i][0] } : null;
+  if (gardeMorale) (jeu.choixMoraux ??= []).push(gardeMorale);
   // C569 (Thomas, 2026-12-22 11 h 13, « Oui, les deux ») : choix « ? » = une petite fenêtre dit ce qui est arrivé, avec
   // les effets réels (stocks vraiment gagnés ou perdus, factions, Peur) ; temps arrêté jusqu'à « Continuer »
   const stocksAvant = { ...jeu.stocks };
   let issueTiree: { texte: string; effets: Effets } | null = null;
   {
     const [, cout, eff0, suite0] = e.o[i];
+    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
     let eff = eff0, suite = suite0;
     // C493 (Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ») : option « ? » = une des
     // issues tirée au hasard (chance égale), puis une notification dit ce qui s'est passé
     type Issue = { effets?: typeof eff0; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string; morts?: number; maladie?: EffetMaladie; retour?: RetourChoix };
-    const mys = (suite0 as { mystere?: { issues?: Issue[] } } | undefined)?.mystere;
+    const mys = (suite0 as { mystere?: { jours?: [number, number]; issues?: (Issue & { jours?: [number, number] })[] } } | undefined)?.mystere;
     if (mys?.issues?.length) {
       // tirée par l'aléa de la partie : une même graine redonne la même issue
       const iss = mys.issues[Math.floor(jeu.alea() * mys.issues.length)];
+      const delai = iss.jours ?? mys.jours;
+      if (delai && delai[1] > 0 && iss.texte) {
+        // D343 (Thomas, 2026-12-30 18 h 00) : « Attendre quelques jours » : tirée maintenant, l'issue arrive et compte
+        // seulement quand le récit le demande, dans la fenêtre « Conséquence »
+        const [a, b] = delai;
+        const gain = iss.gain && Object.fromEntries(Object.entries(iss.gain).map(([k, v]) => [STOCK[k] ?? k, v]));
+        (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte: iss.texte, ev: e.id, o: i, ecran: true, tiree: true, proche: b <= SUITE_PROCHE, effets: iss.effets, gain, perte_pct: iss.perte_pct, morts: iss.morts, maladie: iss.maladie });
+      } else {
       eff = { ...eff0, ...(iss.effets ?? {}) };
       suite = { ...(suite0 ?? {}), gain: iss.gain, perte_pct: iss.perte_pct, morts: iss.morts, ...(iss.maladie ? { maladie: iss.maladie } : {}), ...(iss.retour ? { retour: iss.retour } : {}) } as typeof suite0;
       issueTiree = { texte: iss.texte ? tr(iss.texte) : "", effets: eff };
+      if (gardeMorale) gardeMorale.texte = iss.texte;
+      }
     }
-    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
     for (const [k, v] of Object.entries(cout)) {
       const s = STOCK[k] ?? (k as Stock);
       const pris = Math.min(jeu.stocks[s], v);
@@ -5059,6 +5231,7 @@ function appliquerOption(e: Evenement, i: number): void {
     const pertes = Object.fromEntries(Object.entries((suite as { perte?: Record<string, number> } | undefined)?.perte ?? {}).map(([k, v]) => [k, -Math.abs(v)]));
     // C485 : perte_pct = un pourcentage du stock au moment du choix, arrondi au supérieur
     for (const [k, v] of Object.entries((suite as { perte_pct?: Record<string, number> } | undefined)?.perte_pct ?? {})) {
+      if (k === "remedes") { const n = perdreRemedes(v); if (n > 0) recus.push(`−${n} ${tr("remèdes")}`); continue; }
       const st = STOCK[k] ?? (k as Stock);
       const n = Math.ceil(((jeu.stocks[st] ?? 0) * Math.abs(v)) / 100);
       if (n > 0) pertes[k] = (pertes[k] ?? 0) - n;
@@ -5066,7 +5239,8 @@ function appliquerOption(e: Evenement, i: number): void {
     // choix durs (FORMAT_SCENARIO, 2026-12-22) : « morts » : n habitants meurent (jamais le dernier), comptés parmi les
     // morts de la mission ; « retour » : une ligne dans la cloche plus tard, sans effet
     const dur = suite as { morts?: number; retour?: RetourChoix } | undefined;
-    if (dur?.morts) {
+    const mortsPlusTard = !!dur?.retour?.avec_morts && !!dur.retour.jours?.[1];
+    if (dur?.morts && !mortsPlusTard) {
       const n = Math.max(0, Math.min(dur.morts, Math.floor(jeu.stocks.population) - 1));
       if (n > 0) {
         jeu.stocks.population -= n;
@@ -5086,11 +5260,11 @@ function appliquerOption(e: Evenement, i: number): void {
     if (dette?.paie) jeu.dettePayee = (jeu.dettePayee ?? 0) + dette.paie;
     if (dette?.cede_region) cederRegion();
     if (dur?.retour?.texte) {
-      const { jours, texte, ecran, effets, gain, morts, maladie: malR } = dur.retour;
+      const { jours, texte, ecran, effets, gain, perte_pct, morts, maladie: malR } = dur.retour;
       const [a, b] = jours ?? [30, 45];
       // D114 : [0, 0] avec « ecran » = la fenêtre « Conséquence » s'ouvre juste après le choix
-      if (ecran && b === 0) issueTiree = { texte: tr(texte), effets: eff };
-      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, effets, gain, morts, maladie: malR });
+      if (ecran && b === 0) { issueTiree = { texte: tr(texte), effets: eff }; if (gardeMorale) gardeMorale.texte = texte; }
+      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, proche: b <= SUITE_PROCHE, effets, gain, perte_pct, morts: mortsPlusTard ? dur.morts : morts, maladie: malR });
     }
     for (const [g, v] of Object.entries({ ...(suite?.gain ?? {}), ...pertes })) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
@@ -5162,7 +5336,8 @@ function appliquerOption(e: Evenement, i: number): void {
       }
       horloge.bloquer("suite_choix", true);
       // D300 : la suite attend la fin de la fête d'un objectif que ce choix vient de remplir
-      const suite = (): void => { if (fenetrePrise()) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
+      const t0s = performance.now();
+      const suite = (): void => { if (evenement?.ouvert || (objectif?.enFete() && performance.now() - t0s < ATTENTE_FETE_MS)) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
       setTimeout(suite, 450);
       return;
     }
@@ -5185,17 +5360,26 @@ const ALERTE_DUREE = 30;
  * les fiches « Nouveau » et l'annonce d'objectif passent devant.
  */
 /** D114 : suite d'un choix, dans la cloche ou dans la fenêtre « Conséquence » (« ecran »), avec ou sans effet réel. */
-interface RetourChoix { jours?: [number, number]; texte: string; ecran?: boolean; effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }
+interface RetourChoix { jours?: [number, number]; texte: string; perte_pct?: Record<string, number>; ecran?: boolean; /** D343 : les morts annoncées par le choix arrivent avec la suite, pas au moment du choix. */ avec_morts?: boolean; effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }
 /** Une fenêtre « Conséquence » qui ne trouve pas sa place en 30 jours finit dans la cloche ; son effet vaut quand même. */
 const CONSEQUENCE_ATTENTE_MAX = 30;
+/** D343 : une suite prévue dans ce délai (jours) arrive à l'heure, même si un autre losange attend. */
+const SUITE_PROCHE = 16;
 function majConsequences(): void {
   const dus = (jeu.echos ?? []).filter((x) => horloge.jour >= x.jour);
   for (const r of dus) {
+    const garde = jeu.choixMoraux?.filter((x) => x.ev === r.ev && x.o === r.o).pop();
+    if (garde) garde.texte = r.texte;
     const origine = r.ev !== undefined ? evenementParId(r.ev) : undefined;
     // D121 : en partie libre, la fenêtre est réservée aux trois choix critiques ; les autres suites vont dans la cloche
-    const e = r.ecran && (jeu.mode !== "libre" || (origine as { critique?: boolean } | undefined)?.critique) ? origine : undefined;
+    const e = r.ecran && (r.tiree || jeu.mode !== "libre" || (origine as { critique?: boolean } | undefined)?.critique) ? origine : undefined;
     if (e && r.o !== undefined && horloge.jour < r.jour + CONSEQUENCE_ATTENTE_MAX) {
-      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation() || objectif?.enFete()) continue;
+      // D343 : une suite attendue sous quinze jours n'attend ni le losange d'un autre événement, ni l'écart de quinze jours entre deux fenêtres
+      if (evenement?.ouvert || (!r.proche && (jeu.alerteEvt || fenetreAttend())) || agitation()) continue;
+      // D300 rouvert (AUDIT, 30/12 : 5 parties sur 63, la « Conséquence » couvrait la fête) : elle attend la fête des gains
+      // de l'objectif, 4 s au plus ; pas l'annonce de l'objectif suivant (attendre celle-ci faisait perdre « Insomnie »)
+      const fete = objectif?.feteDepuis() ?? null;
+      if (fete !== null && fete < ATTENTE_FETE_MS) continue;
       jeu.echos = jeu.echos!.filter((x) => x !== r);
       const stocks = appliquerRetour(r);
       jeu.derniereFenetre = horloge.jour;
@@ -5220,7 +5404,7 @@ function texteEffets(effets: Effets, stocks: Record<string, number>): string {
   return l.length ? `(${l.join(", ")})` : "";
 }
 /** Effets réels d'une suite ; rend les stocks vraiment changés (une perte ne dépasse jamais le stock). */
-function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }): Record<string, number> {
+function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; perte_pct?: Record<string, number>; morts?: number; maladie?: EffetMaladie }): Record<string, number> {
   const delta: Record<string, number> = {};
   if (r.maladie) maladie.appliquer(r.maladie);
   if (r.morts) {
@@ -5232,7 +5416,10 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; mo
   }
   appliquerFactions(jeu.influence, r.effets ?? {}, horloge.jour);
   if (r.effets?.p) jeu.effrayer(pointsPeur(r.effets.p, horloge.jour), "Événements");
-  for (const [g, v] of Object.entries(r.gain ?? {})) {
+  const rem = r.perte_pct?.remedes ? perdreRemedes(r.perte_pct.remedes) : 0;
+  if (rem) delta["remèdes"] = -rem;
+  const pertes = Object.entries(r.perte_pct ?? {}).filter(([g]) => g !== "remedes").map(([g, v]) => [g, -Math.ceil(((jeu.stocks[g as Stock] ?? 0) * Math.abs(v)) / 100)] as const);
+  for (const [g, v] of [...Object.entries(r.gain ?? {}), ...pertes]) {
     const s = g as Stock, avant = jeu.stocks[s];
     jeu.stocks[s] = Math.max(0, avant + v);
     const d = Math.round(jeu.stocks[s] - avant);
@@ -5242,7 +5429,7 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; mo
   return delta;
 }
 function evCommun(id: string): Evenement | undefined {
-  return EV_GENERIQUES.find((x) => x.id === id) ?? EV_PRODUCTION.find((x) => x.id === id);
+  return EV_GENERIQUES.find((x) => x.id === id) ?? EV_PRODUCTION.find((x) => x.id === id) ?? EV_RESERVES.find((x) => x.id === id);
 }
 function evenementParId(id: string): Evenement | undefined {
   return SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? (secretDe(id)?.evenement as Evenement | undefined);
@@ -5269,7 +5456,9 @@ function alerterEvenement(id: string, sur: string, duree = ALERTE_DUREE): void {
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt || fenetreAttend() || agitation()) return;
   // D200 : l'accident grave prend la place d'un événement ordinaire, qui viendra plus tard
   const acc = ordinaire(id) ? accidentPossible() : null;
-  if (acc) { jeu.accident = acc; id = acc.id; sur = `${tr("Événement")} · ${dateTexte(horloge.jour)}`; }
+  const haute = !acc && ordinaire(id) ? hautePossible() : null;
+  if (haute) { jeu.hautes!.fait = { id: haute, jour: horloge.jour }; id = haute; sur = `${tr("Événement")} · ${dateTexte(horloge.jour)}`; }
+  if (acc) { jeu.accident = { ...acc, jour: horloge.jour }; id = acc.id; sur = `${tr("Événement")} · ${dateTexte(horloge.jour)}`; }
   const region = acc ? acc.region : regionEvenement(id, regionsTenues(), jeu.graine ?? Math.round(jeu.debutPartie * 7919) + jeu.mission, jeu.derniereRegionEvt);
   if (region !== undefined) jeu.derniereRegionEvt = region;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree, region };
@@ -5691,6 +5880,12 @@ function scenario(): void {
   // événements d'influence : une fois par mois, chaque faction critique peut en déclencher un (fil événements)
   const moisJ = Math.floor(jour / 30);
   if (moisInfluence < 0) moisInfluence = moisJ;
+  // D357 : sans événement ordinaire à remplacer (campagne 2), l'ennui d'une réserve vient seul, un mois plus tard
+  const seule = hautePossible();
+  if (seule && !jeu.alerteEvt && !fenetreAttend() && !agitation()) {
+    const src = EV_RESERVES.find((x) => x.id === seule)!.source;
+    if (jour >= jeu.hautes!.depuis[src]! + 2 * DUREE_HAUTE) { jeu.hautes!.fait = { id: seule, jour }; return alerterEvenement(seule, `${tr("Événement")} · ${dateTexte(jour)}`); }
+  }
   if (moisJ !== moisInfluence && !jeu.alerteEvt && !fenetreAttend() && dev.actif("evenements_influence")) {
     moisInfluence = moisJ;
     const FAC: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
@@ -5983,6 +6178,12 @@ let cartesDbg: { cle: string; bloque: boolean; ids: number[]; guide: Guide } | n
 
 /** Mesure de l'objectif en cours, la fin comprise (la fin sans mesure : découvrir le lieu final). */
 function mesureEnCours(): MesureGuide | undefined {
+  return viserBande(mesureEcrite(), (a) => {
+    const id = jeu.bandesEcrites?.[a];
+    return id !== undefined && !jeu.bataille.bandes.some((b) => b.id === id);
+  });
+}
+function mesureEcrite(): MesureGuide | undefined {
   const o = OBJECTIFS[jeu.objectif];
   if (!o) return undefined;
   if (o.id === "final") {
@@ -6579,6 +6780,8 @@ function oublierBandesVues(): void {
   bandesVues.clear();
 }
 let tGlisse = 0, jGlisse = 0;
+/** Distance (px de carte) au-delà de laquelle une bande ne glisse plus jusqu'à sa place : elle y apparaît. */
+const GLISSE_MAX = 120;
 /** Passe « brume » des bandes : ombres qui rôdent, bandes visibles sous les nuages (C521) et leurs flèches, « z z z ». */
 function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonces: AnnonceBande[], t: number, px: number, jour: number): void {
   dessinerElementsScenario(g, px, t);
@@ -6665,6 +6868,16 @@ function milieuSoutien(so: { de: number; camp: "allie" | "ennemi" }, posE: Map<n
   const [x, y] = map.terreProche(map.fiches[so.de].x, map.fiches[so.de].y + 6, so.de);
   return [x, y - MILIEU_HOMMES];
 }
+/** D361 : point de départ du soutien de la citadelle : le donjon peint, un peu au-dessus de son pied. */
+function centreSoutienCitadelle(): [number, number] {
+  const nom = peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0, centreCase(map.citadelle));
+  const c = nom ? centrePeint(nom) : null;
+  if (c) return [c[0], c[1] - DONJON_MILIEU];
+  const [x, y] = map.terreProche(map.fiches[map.citadelle].x, map.fiches[map.citadelle].y + 6, map.citadelle);
+  return [x, y - 30];
+}
+/** D361 : hauteur du milieu du donjon au-dessus du centre de ses braseros (unités de carte). */
+const DONJON_MILIEU = 10;
 /** D289 : milieu d'une escouade au repos par rapport à son point d'ancrage (porte-étendard), en unités de carte. */
 const MILIEU_ESCOUADE: [number, number] = [5, 2];
 
@@ -6868,6 +7081,12 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     }
   }
   // D308 : régions brûlées par le joueur (maladie), qui flambent puis retombent en cendres
+  // D352 : les barques des Pêcheurs vont et viennent sur leur lac
+  if (couche === "sol") {
+    const lacs: { id: number; niveau: number; x: number; y: number }[] = [];
+    for (const [id, b] of jeu.batiments) if (b.id === "pecheurs" && b.niveau > 0 && !map.hidden.has(id)) { const f = map.fiches[id]; lacs.push({ id, niveau: b.niveau, x: f.x, y: f.y }); }
+    if (lacs.length) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id, map.largeurCase(), map.nuit);
+  }
   if (couche === "sol") dessinerBrulages(g, t, centre, (id, x, y) => map.regionAt(x, y) === id, map.largeurCase());
   const [cxC, cyC] = centre(map.citadelle);
   if (couche === "sol" && assieges.length) fumeeCombat(g, cxC, cyC - 4, 40, t, true, map.citadelle);
@@ -6919,7 +7138,11 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // sa case) glisse jusqu'à sa place au lieu d'y sauter
     if (b.vers === undefined) {
       const avant = glisseE.get(b.id);
-      if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
+      // contrôle de la 0.0.467 (« troupe_loin », chapitre 4, graine 1) : une bande de lune née au bord de la carte marchait
+      // cachée jusqu'à une région visible ; à l'arrivée, elle glissait depuis sa dernière place vue, à 800 px, pendant plus
+      // d'un mois. Le glissement ne sert qu'à changer de place dans la région : au-delà, elle apparaît sur place en fondu.
+      if (avant && Math.hypot(avant[0] - x, avant[1] - y) > GLISSE_MAX) glisseE.delete(b.id);
+      else if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
         // C535 : à allure de marche (25 px par jour de jeu), plus jamais un saut en 0,2 s
         const dist = Math.hypot(x - avant[0], y - avant[1]);
         const k = Math.min(1, (djGlisse * 25 + dtGlisse * 6) / dist);
@@ -7035,7 +7258,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const posE = B.soutiens.length ? positions() : null;
   for (const so of B.soutiens) {
     if (!vu(so.combat) || !vu(so.de)) continue;
-    const [x0, y0] = so.citadelle ? [cxC, cyC - 30] : milieuSoutien(so, posE!);
+    // D361 (Thomas, 30/12 : « Le trait de soutien de la citadelle n'est pas au centre de la citadelle ») : du donjon peint,
+    // à chaque niveau et sur chaque carte (D289 visait le centre de la région, décalé de 30 vers le haut, au jugé)
+    const [x0, y0] = so.citadelle ? centreSoutienCitadelle() : milieuSoutien(so, posE!);
     const [mx1, my1] = centre(so.combat);
     const [x1, y1] = [mx1, my1 - MILIEU_HOMMES];
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - Math.hypot(x1 - x0, y1 - y0) * 0.22;
@@ -7175,6 +7400,8 @@ function sauver(): void {
 
 /** Reprend la partie sauvegardée, s'il y en a une (après une mise à jour de la démo, Thomas 2026-12-16). */
 function charger(): void {
+  rechargement = false; // D328 : la carte de la nouvelle île est prête
+  retirerVoile();
   const s = lire<Sauvegarde>();
   // D233 : partie demandée juste avant de changer d'île (la page vient de se recharger)
   const demande = localStorage.getItem("dm_lancer");
@@ -7350,7 +7577,7 @@ if (typeof location !== "undefined" && /[?&]mesure=1\b/.test(location.search)) {
 }
 
 /** Fin de partie : l'ajoute aux comptes du joueur et retient les succès gagnés. La sauvegarde est effacée aussitôt : recharger la page ne la recompte pas. */
-function compterSucces(victoire: boolean, cause: string | null, dejaGagne = false): void {
+function compterSucces(victoire: boolean, cause: string | null, dejaGagne = false, etoilesPartie = 0): void {
   if (jeu.succesGagnes) return;
   const profil = PREFS.lire<ProfilSucces>("succes", { compteurs: {}, obtenus: {} });
   const etoiles = PREFS.lire<Record<string, number>>("etoiles", {}), { lunes } = jeu.releves;
@@ -7368,12 +7595,29 @@ function compterSucces(victoire: boolean, cause: string | null, dejaGagne = fals
     // D131 : seules les régions fermées ou grisées du chapitre sont hors de portée (les landes cachées au départ comptent)
     regions: map.fiches.filter((f) => !map.fermees.has(f.id) && !map.grises.has(f.id)).map((f) => ({ biome: f.biome, exploree: !map.hidden.has(f.id) })),
     etoiles: MISSIONS.map((m) => etoiles[m.id] ?? 0),
+    etoilesPartie, morale: moralite(jeu.choixMoraux),
   }));
   PREFS.ecrire("succes", profil);
   sauver();
 }
 
-/** Île d'une partie (campagne 2) : si ce n'est pas celle de la page, on la choisit et la page se recharge. */
+/** D328 : ce que le jeu branche sur la carte (au démarrage, puis à chaque nouvelle île). */
+function brancherCarte(): void {
+  map.dessinerTroupes = dessinerTroupes;
+  map.dessinerMaladie = (g, px, couche) => maladie.dessiner(g, px, couche);
+  map.sansNom = (id) => maladie.infectee(id);
+  map.ressourceConnue = (r) => {
+    const bat = BATIMENT_RESSOURCE[r];
+    const ligne = bat && LIGNE_BATIMENT[bat.id];
+    return !ligne || !arbre || niveauLigne(arbre.acquis, ligne) >= 1;
+  };
+}
+
+/**
+ * Île d'une partie (campagne 2) : si ce n'est pas celle de la page, on la choisit et la carte se refait en place.
+ * D328 (Thomas, 30/12 : le rechargement faisait sauter le plein écran) : plus de location.reload ; la nouvelle carte se
+ * charge sous le voile, puis la boucle d'image rappelle charger() dès qu'elle est prête, comme au démarrage.
+ */
 function changerIle(mode: "campagne" | "libre", mission: number, lancer = false, graine?: number, regent?: RegentId): boolean {
   const ile = ileDe(mode === "campagne" ? (scenarioDe(mode, mission) as { ile?: string }).ile : undefined);
   if (ile === ILE_ACTIVE) return false;
@@ -7381,13 +7625,41 @@ function changerIle(mode: "campagne" | "libre", mission: number, lancer = false,
     effacer();
     localStorage.setItem("dm_lancer", JSON.stringify({ mode, mission, graine, regent }));
   }
-  choisirIle(ile);
   rechargement = true;
-  if (lancer) voileChargement();
-  location.reload();
+  // D328 (Thomas, 30/12 : « C'est absolument nécessaire l'écran de chargement ? ») : plus d'écran ; le menu (ou la
+  // dernière image) reste là pendant que la carte se prépare, puis s'efface en fondu ; un petit croissant seulement
+  // si l'attente dépasse 1,5 s
+  passage = { depuis: performance.now() };
+  if (menu?.affiche) menu.garder = true;
+  activerIle(ile);
+  viderCachesBatiments();
+  const ancienne = map;
+  map = new AnimatedMap();
+  Object.assign(map.options, ancienne.options); // météo, profondeur, WebGL… choisis par le joueur
+  map.forcerWebGL = ancienne.forcerWebGL;
+  map.reprendreGL(ancienne);
+  ancienne.liberer();
+  brancherCarte();
+  menu?.changerCarte(map);
+  atelier?.changerCarte(map);
+  centreAuDepart = false;
+  jeu = new Jeu(); // comme après un rechargement : rien de l'ancienne partie ne touche la nouvelle carte
+  // rechargement reste vrai jusqu'à ce que charger() reprenne la partie sur la nouvelle île
   return true;
 }
 let rechargement = false;
+/** D328 : passage vers la carte d'une autre île en cours (depuis quand, en ms). */
+let passage: { depuis: number } | null = null;
+/** D328 : petit croissant dans un coin, seulement si la nouvelle carte tarde. */
+function signePassage(montrer: boolean): void {
+  let el = document.getElementById("dm-passage");
+  if (!montrer) { el?.remove(); return; }
+  if (el) return;
+  el = voileChargement();
+  el.id = "dm-passage";
+  el.style.cssText = "inset:auto 18px 16px auto;background:none;gap:0;pointer-events:none";
+  el.querySelector("p")?.remove();
+}
 
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number, regent?: RegentId): void {
   son.muette = false;
@@ -7538,6 +7810,7 @@ function startMap(): void {
         produit: jeu.releves.produit, jours: Math.round(horloge.jour - jeu.debutPartie), terres: jeu.casesPossedees,
         combats: jeu.bataille.combatsOuverts, bandes: jeu.bataille.bandesDetruites, morts: jeu.mortsMission,
         peurMax: Math.max(jeu.releves.peurMax, jeu.peur),
+        morale: moralite(jeu.choixMoraux),
         peurActive: dev.actif("peur"), influenceActive: dev.actif("influence"),
         peur: jeu.peur, factions: [jeu.influence.aristocrates, jeu.influence.miliciens, jeu.influence.clerge],
       },
@@ -7584,8 +7857,7 @@ function startMap(): void {
     !!evenement?.ouvert || !!menu?.ouvert || !!radial?.ouvert ||
     [".evt", ".mnu", ".prm", ".facg", ".arb", ".eco", ".grand", ".objg"].some((q) =>
       Array.from(document.querySelectorAll<HTMLElement>(q)).some((el) => getComputedStyle(el).display !== "none"));
-  map.dessinerTroupes = dessinerTroupes;
-  map.dessinerMaladie = (g, px, couche) => maladie.dessiner(g, px, couche);
+  brancherCarte();
   alerte = new AlerteFamine();
   evenement = new FenetreEvenement(() => jeu.stocks, () => horloge.jour, () => jeu.evenementsFaits.length + 1);
   bandeau = new Bandeau(horloge, {
@@ -7594,11 +7866,6 @@ function startMap(): void {
     parametres: () => menu?.ouvrirMenuPartie(),
     defense: () => bandeau?.ouvrirDefense(jeu.age, jeu.rangMilitaire, jeu.escouades.length),
   });
-  map.ressourceConnue = (r) => {
-    const bat = BATIMENT_RESSOURCE[r];
-    const ligne = bat && LIGNE_BATIMENT[bat.id];
-    return !ligne || !arbre || niveauLigne(arbre.acquis, ligne) >= 1;
-  };
   bandeau.causesPeur = () => {
     const menaces: string[] = [];
     const prod = jeu.production(), conso = jeu.consommation();
@@ -7638,6 +7905,9 @@ requestAnimationFrame(draw);
   animerTaxe: (gain: number) => animerTaxe(gain),
   /** D218 : dernière place dessinée d'une bande (essais du robot). */
   traceBande: (id: number) => traceBandes.get(id),
+  /** D329 : région regardée par une escouade et prix d'exploration (essais). */
+  regard: (tuile: number) => cibleRegard({ tuile }),
+  prixDecouverte: (id: number) => prixDecouverte(id),
   /** D211 : rejouer la fête d'un objectif avec un gain d'or (essais à l'écran). */
   feteOr: (n: number) => objectif?.celebrer([{ picto: "or", quantite: n, cible: ressources?.caseDe("or") ?? null }]),
   /**
