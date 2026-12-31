@@ -309,7 +309,9 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px;flex-wrap:wrap}
 .m5 .act .verrou{opacity:.55;cursor:default;display:inline-flex;align-items:center;gap:6px}
 .m5 .act .verrou svg{width:13px;height:13px}
-.bilanfin{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:31;font:600 15px Georgia,serif;color:#f0e2be;background:rgba(20,24,48,.94);border:1.5px solid rgba(222,184,92,.95);border-radius:20px;padding:9px 20px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+/* D386 (Thomas, 2026-12-31) : carte regardée après la fin : widgets un peu transparents, bouton posé au-dessus d'eux */
+body.regarde :is(.bdo,.bdc,.res,.fac,.obj,.jnb){opacity:.6;transition:opacity .3s}
+.bilanfin{position:fixed;left:50%;bottom:var(--bas,16px);transform:translateX(-50%);z-index:31;font:600 15px Georgia,serif;color:#f0e2be;background:rgba(20,24,48,.94);border:1.5px solid rgba(222,184,92,.95);border-radius:20px;padding:9px 20px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 /* C391 (Thomas, 2026-12-20 18 h 28) : écran de fin sur parchemin, avis du joueur (étoiles + plume), places des succès */
 .m5 .fin.parch{width:720px;padding:12px 30px 12px;gap:6px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;border:0;border-radius:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .175 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"),radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,#d3bb90);background-blend-mode:multiply;box-shadow:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
 .m5 .fin.parch h2{font-size:28px;line-height:1;color:#3a2a1a;text-shadow:none;font-family:'IM Fell English SC',Georgia,serif}
@@ -741,6 +743,7 @@ export class Menu {
   private bilanBtn: HTMLButtonElement | null = null;
   private boutonBilan(voir: boolean): void {
     document.querySelectorAll(".bilanfin").forEach((x) => { if (x !== this.bilanBtn) x.remove(); });
+    document.body.classList.toggle("regarde", voir && !!this.fin);
     if (!voir || !this.fin) { this.bilanBtn?.remove(); this.bilanBtn = null; return; }
     if (!this.bilanBtn) {
       const b = document.createElement("button");
@@ -750,6 +753,9 @@ export class Menu {
       this.bilanBtn = b;
     }
     if (!this.bilanBtn.isConnected) document.body.appendChild(this.bilanBtn);
+    // au-dessus de la barre d'objectif, qui occupe le bas de l'écran au téléphone
+    const h = document.querySelector(".obj")?.getBoundingClientRect();
+    this.bilanBtn.style.setProperty("--bas", `${h && h.height > 0 ? Math.round(innerHeight - h.top + 10) : 16}px`);
   }
 
   /** D118 : une nouvelle partie oublie tout de la fin de la précédente (bilan, bouton, options de victoire). */
