@@ -1909,7 +1909,6 @@ export const EN: Record<string, string> = {
   "En pause : reliez cette région à la citadelle par vos terres pour reprendre le chantier.": "Paused: link this region to the citadel through your lands to resume the work.",
   "Région isolée : reliez-la à la citadelle par vos terres.": "Region cut off: link it to the citadel through your lands.",
   "Après le Brasero, qui se lance d'abord.": "After the Brazier, which starts first.",
-  "Réveille la bande voisine": "Wakes the nearby band",
   "Région isolée : rouvrez la route.": "Isolated region: reopen the road.",
   "Plus de bois : la Peur monte.": "Out of wood: Fear rises.",
   "Exploration annulée, coût rendu.": "Exploration cancelled, cost refunded.",
