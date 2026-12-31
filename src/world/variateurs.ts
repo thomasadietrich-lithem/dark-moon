@@ -15,7 +15,7 @@ import {
   DEPART_HIVER, EXODE_PART, TERRES_MAX, VARIATEURS, VARIATEURS_ENNEMIS, VARIATEURS_PAR_NIVEAU, type IdVariateur,
 } from "../data/variateurs";
 
-type Mesure = { type?: string; region?: number; id?: string; but?: number };
+type Mesure = { type?: string; ressource?: string; region?: number; id?: string; but?: number };
 const mesures = (sc: Scenario): Mesure[] => [...sc.objectifs.map((o) => o.mesure), sc.objectif_final_mesure].filter(Boolean) as Mesure[];
 
 /**
@@ -56,7 +56,8 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
     // ni sur une longue route à relier (D131, audit : braseros le long de la route, Peur à 100)
     case "feu_faim": return age >= 2 && !ms.some((m) => m.type === "aucune_case_isolee" || (m.type === "construit" && m.id === "brasero" && (m.but ?? 1) >= BRASEROS_MIN));
     // le mois ajouté (mars) doit tomber pendant la partie, sur au moins 15 jours
-    case "hiver_long": return [0, 1].some((a) => Math.min(fin, a * JOURS_AN + FIN_HIVER + 30) - Math.max(debut, a * JOURS_AN + FIN_HIVER) >= 15);
+    // ni quand il faut garder son or : pas de champs payés à temps, tout le monde mourait de faim (31/12, robot, 3 parties sur 8)
+    case "hiver_long": return !ms.some((m) => m.type === "garder" && m.ressource === "or") && [0, 1].some((a) => Math.min(fin, a * JOURS_AN + FIN_HIVER + 30) - Math.max(debut, a * JOURS_AN + FIN_HIVER) >= 15);
     // il faut le temps qu'une saison de pluie passe
     case "pluies": return fin - debut >= 180;
     // la lune ajoutée doit tomber pendant la partie, pas trop tôt ; les lunes écrites par une intrigue la chasseraient
@@ -65,7 +66,8 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
     // D330 : une longue route à relier sans rien récolter avant mars : tout le monde mourait de faim dès le jour 45 (robot, 3 parties sur 8)
     case "partir_hiver": return !ms.some((m) => m.type === "aucune_case_isolee");
     case "pas_impot": return !ms.some((m) => m.type === "impots_leves");
-    case "exode": return !ms.some((m) => m.type === "population");
+    // ni sur une longue route à relier : l'escouade prend quatre des sept habitants, les autres meurent en un mois (31/12, robot)
+    case "exode": return !ms.some((m) => m.type === "population" || m.type === "aucune_case_isolee");
     // la deuxième escouade s'ouvre à l'âge IV : la règle ne se sent que dans une partie déjà avancée
     // ni quand l'histoire demande de meilleures troupes (D241, « Le fer des morts »)
     case "une_escouade": return age >= 3 && !ms.some((m) => m.type === "recherche" && !!m.id?.startsWith("troupes"));

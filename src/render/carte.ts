@@ -396,9 +396,11 @@ export class AnimatedMap {
     // D176 (fil BÂTIMENTS, 26/12) : places fixes là où la région est trop pleine (fosses de la briqueterie)
     const fixe = TOURS_FIXES[variationActive()]?.[id];
     if (fixe && Math.hypot(fixe[0] - br[0], (fixe[1] - br[1]) / 0.8) >= 26) { this.placesTours.set(id, fixe); return fixe; }
-    return this.placer(id, this.placesTours, br);
+    return this.placer(id, this.placesTours, br, this.placesTroupes?.(id));
   }
-  private placer(id: number, cache: Map<number, [number, number]>, eviter?: [number, number]): [number, number] {
+  /** D391 : où les escouades se tiennent sur une case (main.ts, placeSur) ; la tour de guet s'en écarte. */
+  placesTroupes?: (id: number) => [number, number][];
+  private placer(id: number, cache: Map<number, [number, number]>, eviter?: [number, number], troupes?: [number, number][]): [number, number] {
     const e = EMPLACEMENTS[String(id)];
     const f = this.fiches[id], ancien: [number, number] = e ? [e[0] * 0.5, e[1] * 0.5] : [f.x, f.y];
     // D132 (Thomas, 2026-12-26 : « toujours au milieu de la tuile, donc ils tombent dans les champs ») : seul le dessin
@@ -434,7 +436,10 @@ export class AnimatedMap {
       // sous le niveau 1, bien pire que sous les niveaux 2 et 3, qu'on ne bâtit pas toujours ; le feu et son halo
       let sous = 0;
       for (const [dx, dy] of [[0, 0], [7, 0], [-7, 0], [0, 6], [0, -6], [5, 4], [-5, 4], [5, -4], [-5, -4]]) sous += 10 * peint(x + dx, y + dy);
-      const s = -sous - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
+      // D391 (coordinateur, 31/12 : la tour se perdait derrière une escouade) : hors des places des escouades
+      // (soldats et étendard : 28 de part et d'autre, 50 au-dessus du pied ; la tour : 12 et 50)
+      const gene = troupes ? troupes.reduce((n, [tx, ty]) => n + (Math.abs(x - tx) < 40 && y - ty > -50 && y - ty < 64 ? 1 : 0), 0) : 0;
+      const s = -sous - gene * 40 - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
       if (s > note) { note = s; mieux = [x, y]; meilleurSous = sous; }
     }
     // D169 : aucune place sèche près du centre : la terre la plus proche de la case, plus loin s'il le faut
@@ -3333,7 +3338,13 @@ export class AnimatedMap {
       for (const { id, x, y } of toursSeules) {
         if (!ip?.complete || !BRASERO.meta.poste_ancrage_px) continue;
         const [px0, py0] = BRASERO.meta.poste_ancrage_px;
-        // D391 : le corps de la tour est déjà dessiné sous les troupes (dessinerCorpsTours) ; ici, ses lumières
+        // D391 : le corps de la tour est déjà dessiné sous les troupes (dessinerCorpsTours) ; ici, ses lumières.
+        // La nuit, le voile l'éteignait : on la redessine en partie par-dessus, comme avant D391
+        if (this.nuit > 0.02) {
+          g.globalAlpha = Math.min(1, this.nuit) * 0.7;
+          g.drawImage(ip, x - px0 * kt, y - py0 * kt, ip.naturalWidth * kt, ip.naturalHeight * kt);
+          g.globalAlpha = 1;
+        }
         if (this.nuit > 0.02) {
           g.save();
           g.globalCompositeOperation = "lighter";
