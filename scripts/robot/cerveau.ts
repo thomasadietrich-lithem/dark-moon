@@ -394,8 +394,8 @@ class Cerveau {
       const rare = d.financer(Object.fromEntries(RARES.map((k) => [k, pleines.prix[k] ?? 0])) as Prix);
       if (rare) out.push(this.balance.placement({ ...rare, prix: { or: d.valeur(pleines.prix) } }, 4.5, plan) && { ...rare, garder: true, poids: POIDS.preparer });
     }
-    // D415 : des Maisons pleines, l'Urbanisme les agrandit (Urbanisme II, en briques, à l'âge IV)
-    if (pleines && jeu.age >= 2) mettre(POIDS.fonds + 2, d.recherche(jeu.age >= 4 ? "urbanisme2" : "urbanisme1"));
+    // D415 : à l'âge IV, des Maisons pleines font chercher Urbanisme II (en briques) ; pas plus tôt, l'or manquerait au chapitre 3
+    if (pleines && jeu.age >= 4) mettre(POIDS.fonds + 2, d.recherche("urbanisme2"));
     // rouvrir la route d'une case coupée, puis l'objectif ; s'il attend, prendre de l'avance sur les suivants
     if (this.armee.passage !== null) mettre(POIDS.passage, this.pouvoirPurifier(this.armee.passage), d.versCase(this.armee.passage, true, true));
     for (let i = jeu.objectif, n = 0; n <= this.profil.avance && i < this.p.objectifs().length; i++, n++) {
