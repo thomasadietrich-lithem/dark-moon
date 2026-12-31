@@ -1,6 +1,6 @@
 /**
  * Passage d'âge (Thomas, 2026-12-31 13 h 56 ; « Passage âge Ok », 15 h 41).
- * D384 : bulle en forme de lune au-dessus de la citadelle, chiffre romain au milieu, sans couronne (emblème des Aristocrates).
+ * D384 (« Le blason pour l'âge », 16 h 40) : blason bleu nuit et or au-dessus de la citadelle, chiffre romain au milieu.
  * D385 : une fois l'âge passé, le chiffre part de la citadelle et rejoint la grande lune, en haut à gauche.
  */
 const borne = (x: number) => Math.max(0, Math.min(1, x));
@@ -17,56 +17,76 @@ function dore(g: CanvasRenderingContext2D, haut: number, bas: number): CanvasGra
   return d;
 }
 
-export const RAYON_BULLE = 26;
+/** Contour du blason, rentré de `e` pixels. */
+const R = 26;
+function ecu(g: CanvasRenderingContext2D, e: number): void {
+  const w = R - 1 - e, h = R - e;
+  g.beginPath();
+  g.moveTo(-w, -h + 3);
+  g.quadraticCurveTo(0, -h - 3, w, -h + 3);
+  g.lineTo(w, 4);
+  g.quadraticCurveTo(w - 1, h - 3, 0, h + 7);
+  g.quadraticCurveTo(-w + 1, h - 3, -w, 4);
+  g.closePath();
+}
 
-/** D384 : la bulle, centrée en x, y ; `k` = taille (elle grandit en arrivant). */
+/** D384 : le blason, centré en x, y ; `k` = taille (il grandit en arrivant). */
 export function bulleAge(g: CanvasRenderingContext2D, x: number, y: number, chiffre: string, t: number, k = 1): void {
-  const R = RAYON_BULLE;
   g.save();
   g.translate(x, y + 2.5 * Math.sin(t * 1.4));
   g.scale(k, k);
-  const h = g.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 2);
-  h.addColorStop(0, `rgba(255,240,200,${0.52 + 0.1 * Math.sin(t * 1.8)})`);
-  h.addColorStop(1, "rgba(255,240,200,0)");
-  g.fillStyle = h;
-  g.beginPath();
-  g.arc(0, 0, R * 2, 0, Math.PI * 2);
-  g.fill();
+  // rayons d'or qui tournent lentement derrière
+  g.save();
+  g.rotate(t * 0.12);
+  const rayon = g.createLinearGradient(0, -R, 0, -R - 20);
+  rayon.addColorStop(0, `rgba(255,220,140,${0.525 + 0.075 * Math.sin(t * 1.8)})`);
+  rayon.addColorStop(1, "rgba(255,220,140,0)");
+  g.fillStyle = rayon;
+  for (let i = 0; i < 12; i++) {
+    g.rotate(Math.PI / 6);
+    g.beginPath();
+    g.moveTo(-3, -R + 4);
+    g.lineTo(3, -R + 4);
+    g.lineTo(6, -R - 20);
+    g.lineTo(-6, -R - 20);
+    g.fill();
+  }
+  g.restore();
   g.shadowColor = "rgba(0,0,0,.6)";
   g.shadowBlur = 6;
-  g.beginPath();
-  g.moveTo(-7, R - 3);
-  g.lineTo(0, R + 9);
-  g.lineTo(7, R - 3);
-  g.closePath();
-  g.fillStyle = "#c99a3c";
-  g.fill();
-  g.beginPath();
-  g.arc(0, 0, R, 0, Math.PI * 2);
+  ecu(g, 0);
   g.fillStyle = dore(g, -R, R);
   g.fill();
   g.shadowBlur = 0;
-  const m = g.createRadialGradient(-7, -8, 3, 0, 0, R - 3);
-  m.addColorStop(0, "#fffbe9");
-  m.addColorStop(0.7, "#efe5c6");
-  m.addColorStop(1, "#cbbd97");
-  g.beginPath();
-  g.arc(0, 0, R - 3.5, 0, Math.PI * 2);
-  g.fillStyle = m;
+  ecu(g, 3);
+  const champ = g.createLinearGradient(0, -R, 0, R);
+  champ.addColorStop(0, "#34487e");
+  champ.addColorStop(1, "#131a38");
+  g.fillStyle = champ;
   g.fill();
-  g.fillStyle = "rgba(120,100,80,.17)";
-  for (const [a, b, r] of [[-12, -6, 5], [11, 9, 6], [9, -13, 3.5], [-7, 14, 4], [15, -3, 2.5]]) {
-    g.beginPath();
-    g.arc(a, b, r, 0, Math.PI * 2);
-    g.fill();
-  }
-  g.font = `bold ${chiffre.length > 2 ? 22 : 27}px Georgia, serif`;
+  g.font = `bold ${chiffre.length > 2 ? 23 : 28}px Georgia, serif`;
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillStyle = "rgba(255,255,255,.7)";
+  g.fillStyle = "#5a3c10";
   g.fillText(chiffre, 0, 2.3);
-  g.fillStyle = "#241b3a";
+  g.fillStyle = "#ffe6a0";
   g.fillText(chiffre, 0, 1);
+  // la couronne de la planche : elle le distingue aussi du bouclier gris des Miliciens
+  g.translate(0, -R - 1);
+  g.beginPath();
+  g.moveTo(-9.5, 0);
+  g.lineTo(-10.5, -8.4);
+  g.lineTo(-4.7, -4.2);
+  g.lineTo(0, -11);
+  g.lineTo(4.7, -4.2);
+  g.lineTo(10.5, -8.4);
+  g.lineTo(9.5, 0);
+  g.closePath();
+  g.fillStyle = dore(g, -10, 0);
+  g.fill();
+  g.strokeStyle = "#4a3210";
+  g.lineWidth = 1;
+  g.stroke();
   g.restore();
 }
 

@@ -5602,7 +5602,7 @@ function posCitadelle(): [number, number] {
 /**
  * D143 (Thomas, 2026-12-26 : « Quand toutes les conditions sont réunies / stocks or et tuiles, fait apparaître un picto
  * age sur la citadelle avec les chiffres romains ») : le passage à l'âge suivant peut se lancer (régions, recherches,
- * réserves et or réunis, aucune recherche en cours) : bulle en forme de lune (D384), à gauche des losanges.
+ * réserves et or réunis, aucune recherche en cours) : blason (D384), à gauche des losanges.
  */
 function agePret(): number {
   if (!dev.actif("arbre") || !arbre || map.citadelle < 0) return 0;
