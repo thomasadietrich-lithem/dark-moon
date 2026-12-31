@@ -4,4 +4,6 @@
 export const POINTS_CRAN = 3.5;
 /** Points perdus par une faction, par valeur écrite (0 à 6). */
 export const BAISSE_FACTION = [0, 5, 12, 20, 24, 28, 32];
+/** D419 (Thomas, « Ok tout », 31/12 16 h 22) : points gagnés par une faction, par valeur écrite (avant : 3,5 par cran). */
+export const HAUSSE_FACTION = [0, 5, 9, 14, 18, 22, 26];
 export const FLECHES_MAX = 3;

@@ -41,7 +41,8 @@ export const PALIERS_INFLUENCE = [
  * `seuil` redescend de `parMois` chaque mois (elle ne passe jamais sous le seuil par ce biais), et une alerte nette
  * prévient quand une faction atteint `alerte` (à 100, elle prend le pouvoir).
  */
-export const INFLUENCE_DECLIN = { seuil: 50, parMois: 1, alerte: 75 };
+/** D419 (Thomas, 31/12) : l'influence ne redescend seule qu'au-dessus de 65 (avant : 50). */
+export const INFLUENCE_DECLIN = { seuil: 65, parMois: 1, alerte: 75 };
 
 /**
  * C544 (Thomas, 2026-12-22, par le fil TROUPES) : crânes d'une bande qui sort, selon l'année de jeu (an 1, an 2…) :

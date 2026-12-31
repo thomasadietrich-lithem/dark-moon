@@ -13,8 +13,10 @@ test("D332 : le nombre de flèches suit la valeur écrite, trois au plus", () =>
   assert.deepEqual([-6, -3, -2, -1, 0, 1, 2, 3, 5].map(nombreFleches), [3, 3, 2, 1, 0, 1, 2, 3, 3]);
 });
 
-test("D332 : les hausses et la Peur gardent 3,5 points par cran, les jauges restent entre 0 et 100", () => {
-  assert.equal(pointsFaction(2, 0), 7);
+test("D332 / D419 : hausses de faction 5 / 9 / 14, Peur à 3,5 points par cran, jauges entre 0 et 100", () => {
+  assert.equal(pointsFaction(1, 0), 5);
+  assert.equal(pointsFaction(2, 0), 9);
+  assert.equal(pointsFaction(3, 0), 14);
   assert.equal(pointsPeur(-2, 0), -7);
   const inf = { aristocrates: 68, miliciens: 10, clerge: 98 };
   appliquerFactions(inf, { a: -3, m: -3, c: 2 }, 0);

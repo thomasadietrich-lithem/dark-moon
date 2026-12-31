@@ -19,7 +19,7 @@ export interface Variateur {
 export const VARIATEURS: Variateur[] = [
   { id: "morts_relevent", nom: "Les morts se relèvent", effet: "Chaque habitant perdu revient en squelette sur vos terres à la pleine lune.", poids: 2 },
   { id: "dix_terres", nom: "Dix terres, pas une de plus", effet: "Pour revendiquer une onzième terre, il faut d'abord en abandonner une.", poids: 2 },
-  { id: "portes_ouvertes", nom: "Les portes ouvertes", effet: "Deux fois plus d'habitants arrivent, et il en vient même en hiver.", poids: 2 },
+  { id: "portes_ouvertes", nom: "Les portes ouvertes", effet: "Plus d'habitants arrivent, et il en vient même en hiver.", poids: 2 },
   { id: "feu_faim", nom: "Le feu a faim", effet: "Chaque brasero brûle du bois tous les mois. Sans bois, il s'éteint.", poids: 2 },
   { id: "partir_hiver", nom: "Partir en hiver", effet: "La partie commence en décembre, avec des réserves maigres.", poids: 2 },
   { id: "hiver_long", nom: "Hiver long", effet: "L'hiver dure un mois de plus.", poids: 1 },
@@ -50,7 +50,8 @@ export const TERRES_MAX = 10;
 /** « Le feu a faim » : bois brûlé par brasero et par mois. */
 export const BOIS_PAR_BRASERO = 1;
 /** « Les portes ouvertes » : arrivées de D41 (ARRIVEES_SANS_PLACE) multipliées, et ce nombre par mois en hiver au lieu d'aucun. */
-export const PORTES_OUVERTES = { mult: 2, hiver: 1 };
+/** D392 (Thomas, « Ok tout », 31/12 16 h 22) : 2 puis 1 habitant un mois sur deux, 1 en hiver ; environ 16 par an au lieu de 21. */
+export const PORTES_OUVERTES = { pair: 2, impair: 1, hiver: 1 };
 /** « Partir en hiver » : 16 décembre (jour compté avant le 1er janvier de l'an 1), et part des réserves gardée. */
 export const DEPART_HIVER = { jour: -15, stocks: 0.75 };
 /** « Exode » : part des habitants présents au départ. */

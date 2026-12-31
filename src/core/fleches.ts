@@ -1,4 +1,4 @@
-import { BAISSE_FACTION, FLECHES_MAX, POINTS_CRAN } from "../data/fleches";
+import { BAISSE_FACTION, FLECHES_MAX, HAUSSE_FACTION, POINTS_CRAN } from "../data/fleches";
 import { multAnnee } from "./combat";
 
 /** Flèches montrées au joueur pour une valeur d'événement. */
@@ -8,7 +8,7 @@ export function nombreFleches(v: number): number {
 
 /** Points d'Influence d'une faction pour une valeur d'événement, au jour donné. */
 export function pointsFaction(v: number, jour: number): number {
-  const base = v < 0 ? -BAISSE_FACTION[Math.min(BAISSE_FACTION.length - 1, Math.ceil(-v))] : v * POINTS_CRAN;
+  const base = v < 0 ? -BAISSE_FACTION[Math.min(BAISSE_FACTION.length - 1, Math.ceil(-v))] : HAUSSE_FACTION[Math.min(HAUSSE_FACTION.length - 1, Math.ceil(v))];
   return base * multAnnee(jour);
 }
 

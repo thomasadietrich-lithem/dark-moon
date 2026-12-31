@@ -2319,7 +2319,7 @@ export const EN: Record<string, string> = {
   "Dix terres, pas une de plus": "Ten Lands, Not One More",
   "Pour revendiquer une onzième terre, il faut d'abord en abandonner une.": "To claim an eleventh land, you must first abandon one.",
   "Les portes ouvertes": "Open Gates",
-  "Deux fois plus d'habitants arrivent, et il en vient même en hiver.": "Twice as many villagers arrive, and some come even in winter.",
+  "Plus d'habitants arrivent, et il en vient même en hiver.": "More villagers arrive, and some come even in winter.",
   "Le feu a faim": "The Fire Is Hungry",
   "Chaque brasero brûle du bois tous les mois. Sans bois, il s'éteint.": "Each brazier burns wood every month. Without wood, it goes out.",
   "Partir en hiver": "Winter Start",
