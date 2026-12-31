@@ -10,7 +10,7 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   const r = 20;
   g.save();
   // en pause, la roue clignote doucement (Thomas, 2026-12-16)
-  if (pause) g.globalAlpha = 0.55 + 0.45 * (0.5 + 0.5 * Math.cos(t * 3));
+  if (pause) g.globalAlpha *= 0.55 + 0.45 * (0.5 + 0.5 * Math.cos(t * 3));
   // pastille dans la charte des widgets : fond sombre, fin liseré doré
   g.beginPath();
   g.arc(x, y, r + 6, 0, Math.PI * 2);
@@ -102,7 +102,6 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   // petite croix d'annulation : exploration, revendication, et aussi construction et escouade (Thomas, 2026-12-17)
   if (c.type === "decouverte" || c.type === "prise" || c.type === "construction" || c.type === "escouade") {
     const [cx, cy] = croixJauge(x, y);
-    g.globalAlpha = 1;
     g.beginPath();
     g.arc(cx, cy, 8, 0, Math.PI * 2);
     g.fillStyle = "rgba(14,12,24,0.9)";

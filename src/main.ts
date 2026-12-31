@@ -2415,6 +2415,14 @@ function rejoindreCombat(): void {
   jeu.envoyer(e.id, cible, horloge.jour, distanceMarche(f0.x, f0.y, fc.x, fc.y, e.tuile, cible));
 }
 
+/** D423 : une jauge de la carte presque effacée tant qu'elle passe sous la roue ouverte, pour laisser lire les noms. */
+function jauge(...a: Parameters<typeof dessinerJauge> extends [unknown, ...infer R] ? R : never): void {
+  ctx.save();
+  if (radial?.couvre(a[2], a[3], 26)) ctx.globalAlpha = 1 - 0.88 * voileRoue;
+  dessinerJauge(ctx, ...a);
+  ctx.restore();
+}
+
 /**
  * Centre écran de la jauge d'un chantier. La citadelle peut en mener deux (Deuxième artisan, âge III) : les jauges
  * s'écartent alors de part et d'autre de son centre.
@@ -3018,6 +3026,7 @@ function draw(): void {
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, nuitVue, map.sang, t, Math.min(dt, 0.1), horloge.enPause, lisse(fondNoire));
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
     voileRoue += ((radial?.ouvert ? 1 : 0) - voileRoue) * Math.min(1, dt * 8);
+    map.sousRoue = !!radial?.ouvert;
     if (voileRoue > 0.01) {
       ctx.fillStyle = `rgba(7,6,11,${(0.55 * voileRoue).toFixed(3)})`;
       ctx.fillRect(cam.rx, cam.ry, cam.rw, cam.rh);
@@ -3321,7 +3330,7 @@ function draw(): void {
       // D255 : un chantier d'une région isolée n'avance plus (C491) : signe de pause fixe et la raison
       const isole = (jeu.isolees ?? []).includes(c.tuile);
       const attaque = !isole && CHANTIER_ARRETABLE.has(c.type) && regionsAttaquees().has(c.tuile);
-      dessinerJauge(ctx, c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, !isole && !attaque && (horloge.enPause || jeu.enAttente(c, horloge.jour)), isole ? tr("En pause : région isolée") : attaque ? tr("En pause : région attaquée") : undefined);
+      jauge(c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, !isole && !attaque && (horloge.enPause || jeu.enAttente(c, horloge.jour)), isole ? tr("En pause : région isolée") : attaque ? tr("En pause : région attaquée") : undefined);
     }
     // cases attaquées : pause de production et compte à rebours avant la perte ; bâtiments en feu : jours avant destruction
     for (const id of jeu.contestees ?? []) {
@@ -3329,7 +3338,7 @@ function draw(): void {
       const [sx, sy] = map.centreEcran(id, cam);
       const niv = jeu.batiments.get(id)?.niveau ?? 0;
       const tot = SIEGE_PERTE + SIEGE_PAR_NIVEAU * niv, fait = jeu.siege?.[id] ?? 0;
-      dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, Math.min(1, fait / tot), horloge.jour, t, horloge.enPause || jeu.escouades.some((e) => e.tuile === id && e.vers === undefined));
+      jauge({ type: "ennemi" } as unknown as Chantier, "epees", sx, sy, Math.min(1, fait / tot), horloge.jour, t, horloge.enPause || jeu.escouades.some((e) => e.tuile === id && e.vers === undefined));
     }
     dessinerEcus(ctx);
     for (const [k, f] of Object.entries(jeu.feux ?? {})) {
@@ -3337,7 +3346,7 @@ function draw(): void {
       if (map.hidden.has(id)) continue;
       const [sx, sy] = map.centreEcran(id, cam);
       // C489 (Thomas, 2026-12-21 18 h 45 : « le feu… j'ai le picto maison ») : la jauge du feu montre une torche
-      dessinerJauge(ctx, { type: "feu" } as unknown as Chantier, "incendie", sx, sy, Math.min(1, (horloge.jour - f.debut) / f.duree), horloge.jour, t, horloge.enPause);
+      jauge({ type: "feu" } as unknown as Chantier, "incendie", sx, sy, Math.min(1, (horloge.jour - f.debut) / f.duree), horloge.jour, t, horloge.enPause);
     }
     // corruption en cours : petit cadran violet de 0 à 100 sous la case (jamais sous les nuages)
     for (const [k, v] of Object.entries(jeu.bataille.corruption)) {
@@ -3346,7 +3355,7 @@ function draw(): void {
       if (v <= 0 || v >= 100 || map.hidden.has(id) || !jeu.bataille.enAnnexion(id)) continue;
       const [sx, sy] = map.centreEcran(id, cam);
       if ((jeu.contestees ?? []).includes(id)) continue;
-      dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
+      jauge({ type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
     }
     dessinerAbimees(ctx, t);
     dessinerLieux(ctx);
