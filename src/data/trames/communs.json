@@ -732,6 +732,7 @@
     1,
     5
    ],
+   "gravure": "g_obj_bourse.png",
    "o": [
     [
      "Prendre l'or et le libérer",
@@ -790,8 +791,7 @@
       }
      }
     ]
-   ],
-   "gravure": "g_ari_chasse.png"
+   ]
   },
   {
    "id": "fd_guerisseuse",
@@ -803,6 +803,7 @@
     1,
     5
    ],
+   "gravure": "g_cle_preche.png",
    "o": [
     [
      "Laisser la foule la brûler",
@@ -859,8 +860,7 @@
       }
      }
     ]
-   ],
-   "gravure": "g_cle_exorcisme.png"
+   ]
   },
   {
    "id": "fd_forge",
@@ -946,6 +946,7 @@
     1,
     5
    ],
+   "gravure": "g_bat_champs.png",
    "o": [
     [
      "Les chasser contre la moitié du blé",
@@ -1004,8 +1005,7 @@
       }
      }
     ]
-   ],
-   "gravure": "g_bat_champs.png"
+   ]
   },
   {
    "id": "fd_corbeaux",
@@ -1092,6 +1092,7 @@
     1,
     5
    ],
+   "gravure": "g_obj_cles.png",
    "o": [
     [
      "Vendre la maison aux nobles",
@@ -1150,8 +1151,7 @@
       }
      }
     ]
-   ],
-   "gravure": "g_obj_cles.png"
+   ]
   },
   {
    "id": "fd_sablier",
