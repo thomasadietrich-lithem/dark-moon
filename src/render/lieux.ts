@@ -3,6 +3,7 @@ import { EMPLACEMENTS } from "./ile";
 import DONNEES from "../data/lieux_libres.json";
 import type { LieuPose } from "../core/lieux";
 import { boiteCase } from "./batiments";
+import { placeLieu, type CarteDessin } from "../core/place_lieu";
 
 declare const __LIEUX_LIBRES__: Record<string, string>;
 const CACHE = new Map<string, HTMLImageElement>();
@@ -14,38 +15,21 @@ function image(nom: string): HTMLImageElement | null {
   return im.complete && im.naturalWidth ? im : null;
 }
 
-/** Carte vue par le placement : centres des cases, et case sous un point. */
-export interface CarteDessin { fiches: { x: number; y: number }[]; regionAt: (x: number, y: number) => number | null }
-
-/**
- * Place du dessin autour du centre de sa case : celle du fil BÂTIMENTS (en bas à gauche du picto), ou une autre si le
- * dessin y déborderait de la case ou passerait sous le bâtiment peint ou le brasero de la case.
- */
-const PLACES: [number, number][] = [DONNEES.decalage as [number, number], [28, 20], [-28, -20], [28, -20], [-38, 0], [38, 0], [0, 34], [0, -34]];
-const RAYON = 27;
+/** Place du dessin autour du centre de sa région (règles : src/core/place_lieu.ts), calculée une fois par carte. */
 let placesDe: CarteDessin["fiches"] | null = null;
 const places = new Map<number, [number, number]>();
+/** L'eau de la carte vient de changer (variation, chargement) : les places sont à recalculer. */
+export function oublierPlaces(): void { places.clear(); }
 function place(c: CarteDessin, id: number): [number, number] {
   if (placesDe !== c.fiches) { places.clear(); placesDe = c.fiches; } // autre carte
   let p = places.get(id);
   if (!p) {
-    const f = c.fiches[id], b = boiteCase(id);
     // le brasero et la tour de guet de la case ont leur emplacement fixe (px sol 2560 → ×0,5)
     const e = EMPLACEMENTS[String(id)];
-    let mieux = -Infinity;
-    for (const [dx, dy] of PLACES) {
-      let note = 0;
-      for (const q of [0.5, 1]) for (let a = 0; a < 12; a++) {
-        const x = f.x + dx + Math.cos((a * Math.PI) / 6) * RAYON * q, y = f.y + dy + Math.sin((a * Math.PI) / 6) * RAYON * q;
-        if (c.regionAt(x, y) === id) note += 1;
-        if (b && x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) note -= 0.5;
-      }
-      if (e && Math.hypot(e[0] * 0.5 - f.x - dx, e[1] * 0.5 - f.y - dy) < RAYON) note -= 6;
-      if (note > mieux + 0.99) { mieux = note; p = [dx, dy]; } // à peu près égal : la première place gagne
-    }
-    places.set(id, p!);
+    p = placeLieu(c, id, boiteCase(id), e && [e[0] * 0.5, e[1] * 0.5]);
+    places.set(id, p);
   }
-  return p!;
+  return p;
 }
 
 /** D70 (Thomas, 2026-12-24 16 h 33 : « le relais de chasse, il est physiquement beaucoup trop grand ») : taille par dessin. */

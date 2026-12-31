@@ -37,7 +37,7 @@ import { rangRecherche } from "../core/rangs";
 import { PATROUILLE } from "../sim/patrouille";
 import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase } from "./batiments";
 import { dessinerFins, type FinChantier } from "./fin_chantier";
-import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
+import { dessinerLieux, oublierPlaces, dessinerLumieresLieux } from "./lieux";
 import type { LieuPose } from "../core/lieux";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
@@ -555,6 +555,7 @@ export class AnimatedMap {
     g.drawImage(eau, 0, 0);
     const wd = g.getImageData(0, 0, MW, MH).data;
     this.eau = new Uint8Array(MW * MH);
+    oublierPlaces();
     for (let i = 0; i < MW * MH; i++) this.eau[i] = wd[i * 4] >= 76 ? 1 : 0;
     // liaisons par la terre : on compte les points de frontière hors de l'eau, puis on ajoute les ponts
     const terre = new Map<number, number>(), bord = new Map<number, number>();
