@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.470
 - D408 : flocons, feuilles et pétales ne tombent plus sur la brume ni sur les nuages autour de l'île ; ils s'effacent en 0,4 s en y entrant
 - D368 : un lieu se dessine loin de la côte et jamais sur la rivière (STORY TELLING)
 - D365, D367 : plus de ruban « Réveille la bande voisine » ; deux bandes ne s'arrêtent plus sur la même région (TROUPES)
