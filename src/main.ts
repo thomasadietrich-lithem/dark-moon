@@ -49,6 +49,8 @@ import { adminActif } from "./ui/admin";
 import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, CYCLE_LUNE, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, JOURS_MOIS, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { BordPeur } from "./ui/bord_peur";
+import { EnvolAge } from "./ui/envol_age";
+import { bulleAge } from "./render/age_pret";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
 import { Son } from "./audio/son";
@@ -256,6 +258,7 @@ const vignetteSang = document.createElement("div");
 }
 /** D336 : ombre qui bat au bord de l'écran quand la Peur est haute. */
 const bordPeur = new BordPeur();
+const envolAge = new EnvolAge();
 let bandeau: Bandeau | null = null;
 let arbre: ArbreTechno | null = null;
 let menu: Menu | null = null;
@@ -3032,7 +3035,11 @@ function draw(): void {
     if (bandeau) {
       if (tel) bandeau.place(gT - 10, cam.ry + zs.t + mt - 10, dT - gT + 20, fs, TELEPHONE.texte);
       else bandeau.place(cam.rx, cam.ry, cam.rw, fs);
-      bandeau.draw(horloge.jour, map.nuit, jeu.age);
+      bandeau.draw(horloge.jour, map.nuit, envolAge.age(jeu, jeu.age));
+      if (map.citadelle >= 0) {
+        const [ex, ey] = map.centreEcran(map.citadelle, cam);
+        envolAge.maj(jeu, phase === "carte" && !menu?.affiche, [ex, ey - 40], () => bandeau!.centreLune());
+      }
       bandeau.majPeur(jeu.peur);
       bandeau.majDefense(jeu.escouades.length);
     }
@@ -5595,7 +5602,7 @@ function posCitadelle(): [number, number] {
 /**
  * D143 (Thomas, 2026-12-26 : « Quand toutes les conditions sont réunies / stocks or et tuiles, fait apparaître un picto
  * age sur la citadelle avec les chiffres romains ») : le passage à l'âge suivant peut se lancer (régions, recherches,
- * réserves et or réunis, aucune recherche en cours) : médaillon doré rond, à gauche des losanges.
+ * réserves et or réunis, aucune recherche en cours) : bulle en forme de lune (D384), à gauche des losanges.
  */
 function agePret(): number {
   if (!dev.actif("arbre") || !arbre || map.citadelle < 0) return 0;
@@ -5606,40 +5613,14 @@ function posAgePret(): [number, number] {
   const [x, y] = posCitadelle();
   return [x - ((jeu.alerteEvt && regionAlerte() === undefined) || jeu.famine() ? 62 : 0), y];
 }
+/** Depuis quand la bulle est là (elle grandit en arrivant). */
+let bulleAgeDepuis = -1;
 function dessinerAgePret(g: CanvasRenderingContext2D, t: number): void {
-  const a = agePret();
-  if (!a) return;
-  const [x0, y0] = posAgePret();
-  const y = y0 + 3 * Math.sin(t * 1.6);
-  const R = 26, k = 0.5 + 0.5 * Math.sin(t * 3.2);
-  g.save();
-  g.translate(x0, y);
-  g.shadowColor = `rgba(255,205,90,${0.45 + 0.4 * k})`;
-  g.shadowBlur = 10 + 10 * k;
-  g.beginPath();
-  g.arc(0, 0, R, 0, Math.PI * 2);
-  g.fillStyle = "#1c1826";
-  g.fill();
-  g.shadowBlur = 0;
-  g.lineWidth = 3;
-  g.strokeStyle = "#e8c164";
-  g.stroke();
-  g.beginPath();
-  g.arc(0, 0, R - 5, 0, Math.PI * 2);
-  g.lineWidth = 1;
-  g.strokeStyle = "rgba(232,193,100,.55)";
-  g.stroke();
-  // petite couronne au-dessus du chiffre
-  g.fillStyle = "#e8c164";
-  g.beginPath();
-  g.moveTo(-8, -9); g.lineTo(-8, -14); g.lineTo(-4, -11); g.lineTo(0, -16); g.lineTo(4, -11); g.lineTo(8, -14); g.lineTo(8, -9); g.closePath();
-  g.fill();
-  g.font = `bold ${a >= 4 ? 17 : 19}px Georgia, serif`;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillStyle = "#f6e7b8";
-  g.fillText(ROMAIN[a], 0, 4);
-  g.restore();
+  const a = envolAge.enCours ? 0 : agePret();
+  if (!a) { bulleAgeDepuis = -1; return; }
+  if (bulleAgeDepuis < 0) bulleAgeDepuis = t;
+  const [x, y] = posAgePret();
+  bulleAge(g, x, y, ROMAIN[a], t, Math.min(1, 0.2 + (t - bulleAgeDepuis) / 0.35));
 }
 
 /** C249 : losange des morts, à droite du losange de l'événement quand les deux sont là. */
@@ -7875,6 +7856,7 @@ function startMap(): void {
   arbre.quandAcquis = (id) => {
     const age = { age2: 2, age3: 3, age4: 4, age5: 5 }[id];
     if (age && age > jeu.age) stats.track("age", { mode: jeu.mode, mission: jeu.mission, age, jour: Math.round(horloge.jour - jeu.debutPartie) });
+    if (age && age > jeu.age) envolAge.lancer(jeu, jeu.age, ROMAIN[age]);
     if (age) jeu.age = Math.max(jeu.age, age);
     const rang = { troupes2: 1, troupes3: 2 }[id];
     if (rang) jeu.rangMilitaire = Math.max(jeu.rangMilitaire, rang);
