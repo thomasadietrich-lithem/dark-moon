@@ -54,3 +54,17 @@ test("D367 : deux bandes ne partagent jamais une région (revendication entre de
     pres(12.25, 40);
   }
 });
+
+test("D421 : une vieille bande faible au repos grossit jusqu'au niveau du moment ; jamais une bande exclue ou en marche", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const B = new Bataille();
+  const a = B.ajouterBande("morts", 1, 3, 0), b = B.ajouterBande("morts", 1, 5, 0), c = B.ajouterBande("morts", 1, 7, 80), d = B.ajouterBande("morts", 1, 1, 0);
+  d.vers = 2;
+  const n = B.rajeunir(100, 3, 90, new Set([b.id]));
+  assert.equal(n, 1);
+  assert.equal(a.cranes, 3, "vieille et faible : grossit");
+  assert.equal(b.cranes, 1, "bande écrite : jamais");
+  assert.equal(c.cranes, 1, "trop jeune");
+  assert.equal(d.cranes, 1, "en marche");
+  assert.equal(a.pv, a.pvMax);
+});

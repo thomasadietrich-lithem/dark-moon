@@ -55,3 +55,13 @@ export function cranesBande(an: number, force: number, lune: boolean, tirage: nu
   const base = a + Math.min(b - a, Math.floor(tirage * (b - a + 1)));
   return Math.min(CRESCENDO.max, base + (force >= 3 ? CRESCENDO.foyerFort : 0) + (lune ? CRESCENDO.lune : 0));
 }
+
+/**
+ * D421 (Thomas, 31/12 17 h 52 : « qu'on n'ait pas de cartes qui se remplissent complètement sans limite […] une rotation
+ * si le joueur devient puissant, qu'il n'y ait pas des squelettes de niveau 1 qui traînent ») :
+ * - au plus `max` bandes vivantes sur la carte : au-delà, une sortie (hasard, foyer, lune, morts relevés) renforce la
+ *   bande la plus faible au lieu d'en ajouter une ; les attaques écrites des scénarios sortent toujours ;
+ * - rotation : une bande au repos depuis `jours` jours, plus faible que le niveau du moment (crânes de l'année, ou rang
+ *   des escouades + 1), grossit jusqu'à ce niveau. Jamais les bandes écrites, gardiennes, attirées ou en combat.
+ */
+export const BANDES_CARTE = { max: 8, jours: 90 };
