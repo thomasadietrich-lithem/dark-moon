@@ -507,7 +507,11 @@ class Cerveau {
 export function installerRobot(p: Prises): void {
   let c: Cerveau | null = null;
   (window as unknown as { robot: object }).robot = {
-    preparer: (profil: string, graine: number) => { c = new Cerveau(p, PROFILS[profil] ?? PROFILS.habile, graine); },
+    /** D420 : `bruit` ajoute de petites hésitations au même joueur, pour rejouer une partie perdue sans la répéter à l'identique. */
+    preparer: (profil: string, graine: number, bruit = 0) => {
+      const pr = PROFILS[profil] ?? PROFILS.habile;
+      c = new Cerveau(p, { ...pr, bruit: Math.max(pr.bruit ?? 0, bruit) }, graine);
+    },
     image: () => c?.image(),
     fini: () => !!c?.fini,
     jour: () => p.horloge().jour - p.jeu().debutPartie,

@@ -4,7 +4,7 @@
 import { createRequire } from "node:module"; import { spawn } from "node:child_process"; import { mkdirSync } from "node:fs";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const [,, W, OUT, L, PORT = "8811", JMAX = "420", SANS = ""] = process.argv; mkdirSync(OUT, { recursive: true });
-const ILES = { 6: "ardents_1", 7: "ardents_2", 8: "plaine_3", 9: "ardents_4", 10: "ardents_4" };
+const ILES = { 6: "ardents_1", 7: "ardents_2", 8: "plaine_3", 9: "ardents_4", 10: "ardents_4", 11: "plaine_3", 12: "plaine_3" };
 const srv = spawn("python3", ["-m", "http.server", PORT], { cwd: W + "/dist/robot", stdio: "ignore" }); await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch();
 const debord = () => { const r = []; for (const e of document.querySelectorAll("body *")) { if (!e.offsetWidth || e.tagName === "CANVAS" || e.closest("svg")) continue; const s = getComputedStyle(e); if (s.visibility === "hidden" || +s.opacity < .1) continue; const b = e.getBoundingClientRect(); const t = (e.innerText || "").trim().slice(0, 50); if (!t) continue;
@@ -24,14 +24,15 @@ async function un(m) {
   for (let t = 0; t < 4000; t++) {
     const r = await page.evaluate(([vus, roue, jalon, morts]) => { const p = robot.prises; for (let i = 0; i < 400; i++) { horlogeRobot.avancer(100); const e = p.evenement(); if (e?.ouvert) { const c = window.evq; if (!vus.includes(c)) return { ev: c, j: robot.jour() }; } 
       const mal = p.jeu().maladie, inf = Object.keys(mal?.infectees ?? {}).map(Number).find(x => !p.map().hidden.has(x) && p.choixPour(x).some(c => /Soigner/.test(c.nom))); if (!roue && inf !== undefined && !e?.ouvert && robot.jour() > 2) return { inf, j: robot.jour() };
-      robot.image(); const mm = (p.jeu().causesMorts?.maladie ?? 0) + (p.jeu().causesMorts?.region_tombee ?? 0); if (mm > morts) { for (let q = 0; q < 6; q++) horlogeRobot.avancer(100); return { mort: mm, j: robot.jour() }; } if (robot.fini()) return { fin: 1, j: robot.jour() }; if (robot.jour() > jalon) return { jalon: 1, j: robot.jour() }; } return { j: robot.jour() }; }, [vus, roue, jalon, morts]);
+      robot.image(); { const J=p.jeu(); const jj=Math.floor(robot.jour()); if (window.__dj!==jj) { window.__dj=jj; (window.__tr??=[]).push([jj,Math.round(J.stocks.nourriture),Math.round(J.stocks.population),JSON.stringify(J.causesMorts)]); } const B=J.bataille.bandes.filter(b=>b.pv>0&&!b.gardien).map(b=>String(b.attaque??b.id)); window.__vb??=new Set(); const nv=B.filter(b=>!window.__vb.has(b)); if (nv.length) { nv.forEach(b=>window.__vb.add(b)); for (let q=0;q<8;q++) horlogeRobot.avancer(100); return { bande: nv.join(), j: robot.jour() }; } } const mm = (p.jeu().causesMorts?.maladie ?? 0) + (p.jeu().causesMorts?.region_tombee ?? 0); if (mm > morts) { for (let q = 0; q < 6; q++) horlogeRobot.avancer(100); return { mort: mm, j: robot.jour() }; } if (robot.fini()) return { fin: 1, j: robot.jour() }; if (robot.jour() > jalon) return { jalon: 1, j: robot.jour() }; } return { j: robot.jour() }; }, [vus, roue, jalon, morts]);
     if (r.ev) { vus.push(r.ev); if (!SANS) await photo(`j${Math.round(r.j)}_${r.ev}`); await page.evaluate(() => robot.image()); }
     else if (r.inf !== undefined) { roue = true; await photo(`j${Math.round(r.j)}_infection`); const ok = await page.evaluate(i => { const h = horlogeRobot, t = n => { for (let k = 0; k < n; k++) h.avancer(30); }; const c = darkmoon.cam(); for (let e = 0; e < 4; e++) { c.reset?.(); t(40); const q = robot.prises.centreEcran(i); darkmoon.tap(...c.toMap(q[0], q[1])); t(20); if (/Soigner|Brûler/.test(document.querySelector(".rad.on")?.innerText ?? "")) return e + 1; } return 0; }, r.inf); console.log("roue ouverte", ok); await photo("roue_infectee");
       const k = await page.evaluate(() => document.querySelectorAll(".rad .it").length); for (let i = 0; i < Math.min(k, 4); i++) { await page.evaluate(i => { document.querySelectorAll(".rad .it")[i]?.click(); for (let q = 0; q < 15; q++) horlogeRobot.avancer(30); }, i); await photo("roue_choix" + i); }
       await page.evaluate(() => { darkmoon.tap(5, 200); for (let i = 0; i < 10; i++) horlogeRobot.avancer(30); }); }
     else if (r.mort) { morts = r.mort; await photo(`j${Math.round(r.j)}_mort`); }
+    else if (r.bande) { await photo(`j${Math.round(r.j)}_bande_${r.bande.replace(/\W/g,"")}`); }
     else if (r.jalon) { jalon += 90; await photo(`j${Math.round(r.j)}_carte`); }
-    if (r.fin || r.j > +JMAX) { await page.evaluate(() => { for (let i = 0; i < 60; i++) horlogeRobot.avancer(100); }); await photo("fin"); break; }
+    if (r.fin || r.j > +JMAX) { await page.evaluate(() => { for (let i = 0; i < 60; i++) horlogeRobot.avancer(100); }); await photo("fin"); console.log("TR", JSON.stringify(await page.evaluate(() => window.__tr))); break; }
   }
   await page.close();
 }

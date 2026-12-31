@@ -55,7 +55,7 @@ const adresse = `http://127.0.0.1:${serveur.address().port}`;
 const { chromium } = createRequire(import.meta.url)("playwright");
 const nav = await chromium.launch();
 
-async function jouer(quoi, graine) {
+async function jouer(quoi, graine, bruit = 0) {
   const page = await nav.newPage({ viewport: { width: 1000, height: 500 }, locale: "fr-FR" });
   const erreurs = [];
   if (option !== undefined) await page.addInitScript((n) => { window.__option = n; }, Number(option));
@@ -78,15 +78,15 @@ async function jouer(quoi, graine) {
     }, [libre, Number(quoi), graine, ile]);
     await page.waitForTimeout(1500);
     await page.waitForFunction(() => window.darkmoon.map().ready, null, { polling: 200, timeout: 60000 });
-    await page.evaluate(([l, m, g, pr, ct, rg]) => {
+    await page.evaluate(([l, m, g, pr, ct, rg, br]) => {
       window.horlogeRobot.prendreLaMain();
       window.horlogeRobot.mettreALHeure();
       window.horlogeRobot.semer(g);
       window.darkmoon.mission(l === null ? "campagne" : "libre", l === null ? m : 1, l ?? undefined, rg);
       window.darkmoon.menu().fermer();
       window.horlogeRobot.sansDessin(ct);
-      window.robot.preparer(pr, g);
-    }, [libre, Number(quoi), graine, profil, controle, regent]);
+      window.robot.preparer(pr, g, br);
+    }, [libre, Number(quoi), graine, profil, controle, regent, bruit]);
     const defauts = [];
     const lignes = [];
     for (;;) {
@@ -158,6 +158,22 @@ await Promise.all(Array.from({ length: Math.min(EN_MEME_TEMPS, file.length) }, a
     try { bilans.push(await jouer(m, g)); } catch (e) { console.log(`ÉCHEC mission ${m}, graine ${g} : ${e.message}`); }
   }
 }));
+// D420 (accord de Thomas, 31/12 17 h 51) : une partie libre perdue est rejouée trois fois par le même joueur, avec de petites
+// hésitations ; elle ne bloque que si elle est encore perdue au moins deux fois. Un chapitre perdu bloque toujours.
+const REPRISES = 3, HESITATION = 0.06;
+if (controle && DEFAITES_TOLEREES === null && profil !== "immobile") {
+  for (const b of bilans.filter((x) => x.issue === "défaite" && x.mission.startsWith("libre:"))) {
+    b.reprises = await Promise.all(Array.from({ length: REPRISES }, async (_, i) => {
+      try { return await jouer(b.mission, 101 + i, HESITATION); } catch (e) { console.log(`ÉCHEC reprise ${b.mission}, essai ${i + 1} : ${e.message}`); return null; }
+    }));
+    // un essai qui n'aboutit pas ne prouve rien : il compte comme perdu
+    b.reperdues = b.reprises.filter((x) => x?.issue !== "victoire").length;
+    // un défaut bloquant vu pendant une reprise est un vrai défaut
+    for (const x of b.reprises) for (const d of x?.defauts ?? []) if (d.bloque && !b.defauts.some((y) => y.regle === d.regle)) b.defauts.push(d);
+    delete b.reprises;
+    console.log(`Partie ${b.mission} perdue, rejouée ${REPRISES} fois : encore perdue ${b.reperdues} fois`);
+  }
+}
 // C576 : contrôle des trajets (ponts, eau, brume), bloquant comme les autres défauts
 const trajets = controle ? await controlerTrajets(nav, adresse) : null;
 // Thomas, 23/12 18 h 06 : contrôle des rencontres (deux troupes qui se touchent se battent), bloquant aussi
@@ -212,7 +228,7 @@ if (controle) {
     // D178 : le joueur « immobile » doit perdre ; s'il gagne, le chapitre se gagne en attendant
     if (profil === "immobile") {
       if (b.issue === "victoire") b.defauts.push({ regle: "gagne_en_attendant", titre: "La partie se gagne sans rien faire", bloque: true, detail: "victoire sans déplacer une troupe pendant la Lune Noire", jour: b.jours, objectif: "final", case: null, fois: 1, capture: null });
-    } else if (b.issue === "défaite") b.defauts.push({ regle: "defaite", titre: "Le robot a perdu la partie", bloque: DEFAITES_TOLEREES === null, detail: `perdue par « ${b.cause ?? "?"} » à l'objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
+    } else if (b.issue === "défaite") b.defauts.push({ regle: "defaite", titre: "Le robot a perdu la partie", bloque: DEFAITES_TOLEREES === null && !(b.reperdues < 2), detail: `${b.reperdues === undefined ? "" : `encore perdue ${b.reperdues} fois sur ${REPRISES} en rejouant ; `}perdue par « ${b.cause ?? "?"} » à l'objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
     // D112 (Thomas, 2026-12-25 13 h 40 : « Le robot doit vérifier la durée et les étoiles ») : une partie gagnée sans
     // ses 5 étoiles est à relire, avec ce qui les a retirées
     if (b.issue === "victoire" && b.etoiles && b.etoiles.n < 5) {
