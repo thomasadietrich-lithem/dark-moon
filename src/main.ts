@@ -7705,6 +7705,7 @@ function compterSucces(victoire: boolean, cause: string | null, dejaGagne = fals
 /** D328 : ce que le jeu branche sur la carte (au démarrage, puis à chaque nouvelle île). */
 function brancherCarte(): void {
   map.dessinerTroupes = dessinerTroupes;
+  map.placesTroupes = (id) => [0, 1, 2].map((k) => placeSur(id, k));
   map.dessinerMaladie = (g, px, couche) => maladie.dessiner(g, px, couche);
   map.sansNom = (id) => maladie.infectee(id);
   map.ressourceConnue = (r) => {
