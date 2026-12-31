@@ -10,6 +10,11 @@
  * Tout le hasard passe par Rng (graine de partie).
  */
 import { Rng } from "./rng";
+import { FORCE_CRANES } from "../data/force_bandes";
+/** D417 : dégâts par membre selon les crânes (squelettes de 4 et 5 crânes plus dangereux). */
+export function forceCranes(b: { famille: string; cranes: number }): number {
+  return FORCE_CRANES.familles.includes(b.famille) ? FORCE_CRANES.degats[Math.max(0, Math.min(5, b.cranes))] ?? 1 : 1;
+}
 
 export type Famille = "morts" | "betes" | "brigands" | "engeance";
 
@@ -774,7 +779,7 @@ export class Bataille {
       while (jour >= c.prochainE && garde++ < 20) {
         const de = rng.int(1, 6);
         const mult = multAnnee(jour);
-        const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult) * STATS_FAMILLE[b.famille].degats * mult, 0);
+        const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult) * STATS_FAMILLE[b.famille].degats * forceCranes(b) * mult, 0);
         const pas = 0.6 + rng.next() * 0.4;
         const deg = dpj * pas * (de / 3.5) * c.sortE * defense * ((c.surprise ?? -1) > jour ? SURPRISE.ennemi : 1) * bonus(c.tuile, "ennemi");
         this.repartirA(A, deg);

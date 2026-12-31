@@ -54,3 +54,23 @@ test("D367 : deux bandes ne partagent jamais une région (revendication entre de
     pres(12.25, 40);
   }
 });
+
+test("D417 : une Milice à l'Armement I perd le plus souvent seule contre des squelettes de 5 crânes, gagne contre 4", async () => {
+  const { Bataille, ARMES_DEGATS } = await import("../src/core/combat");
+  const duel = (cranes: number, g: number) => {
+    const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id <= 6, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+    const B = new Bataille(); B.rngEtat = 1000 + g * 7919; B.armes = ARMES_DEGATS[1];
+    const b = B.ajouterBande("morts", cranes, 5, 5); b.ne = -5;
+    const e = { id: 1, tuile: 5 } as { id: number; tuile: number; pv?: number };
+    let vu = false;
+    for (let j = 5.25; j <= 150; j += 0.25) {
+      B.avance(j, (e.pv ?? 1) > 0 ? [e as never] : [], 0, carte);
+      if (B.combatSur(5)) vu = true; else if (vu) break;
+    }
+    return (e.pv ?? 0) > 0 ? 1 : 0;
+  };
+  let v5 = 0, v4 = 0;
+  for (let g = 0; g < 60; g++) { v5 += duel(5, g); v4 += duel(4, g); }
+  assert.ok(v5 / 60 < 0.3, `5 crânes : ${Math.round(100 * v5 / 60)} % de victoires`);
+  assert.ok(v4 / 60 > 0.85, `4 crânes : ${Math.round(100 * v4 / 60)} % de victoires`);
+});
