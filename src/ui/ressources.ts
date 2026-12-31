@@ -70,7 +70,7 @@ export interface EtatEco {
   /** C591 : nombre de Maisons. */
   maisons?: number;
   /** C591 : santé du mois dernier (malades et maladies : pas encore dans le jeu, 0). */
-  sante?: { malades: number; morts: BilanMorts };
+  sante?: { malades: number; morts: BilanMorts; /** D373 */ departs?: { mois: number; total: number } };
 }
 
 const AGES = ["", "I", "II", "III", "IV", "V"];
@@ -751,6 +751,7 @@ export class BarreRessources {
         { p: flocon, nom: tr("Morts de froid"), ...morts("froid") },
         { p: "tombe", nom: tr("Morts de maladie"), ...morts("maladie") },
         { p: "epees", nom: tr("Autres morts"), ...morts("autres") },
+        { p: "fuite", nom: tr("Habitants partis"), v: [String(sa.departs?.mois ?? 0), String(sa.departs?.total ?? 0)], cls: sa.departs?.mois ? "perte" : "" },
       ]),
     );
   }

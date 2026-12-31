@@ -1234,6 +1234,7 @@ export const EN: Record<string, string> = {
   "Gain": "Gain",
   "30 jours": "30 days",
   "Autres morts": "Other deaths",
+  "Habitants partis": "People who left",
   "Morts de froid": "Frozen to death",
   "Les Aristocrates à 75 %": "The Aristocrats at 75%",
   "Les Miliciens à 75 %": "The Militia at 75%",

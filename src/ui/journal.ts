@@ -5,13 +5,13 @@
  * rouge ne compte que les dangers, un point doré signale les autres nouvelles.
  */
 import { tr } from "../i18n/i18n";
-import { htmlPictos, hydrater } from "./pictostexte";
+import { htmlPictos, hydrater, imagePicto } from "./pictostexte";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { DANGER_RECENT } from "../data/recompenses";
 
 export type Genre = "alerte" | "objectif" | "astuce" | "info" | "hiver" | "evenement";
 
-interface Entree { genre: Genre; titre: string; texte: string; jour: number; /** Combien de fois. */ fois: number }
+interface Entree { genre: Genre; titre: string; texte: string; jour: number; /** Combien de fois. */ fois: number; /** Image à la place du signe du genre (D373). */ picto?: string }
 export const estDanger = (g: Genre): boolean => g === "alerte" || g === "hiver";
 
 const MAX = 60;
@@ -63,6 +63,7 @@ export class Journal {
 .jnp li{display:flex;gap:10px;padding:8px;border-radius:8px}
 .jnp li+li{border-top:1px solid rgba(225,210,175,.08)}
 .jnp li i{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font:bold 13px Georgia,serif;font-style:normal}
+.jnp li i[data-pi]:not([data-pi=""]){border:0;width:26px;height:26px;margin-left:-1px}
 .jnp li div{flex:1;font-size:13px;line-height:1.35}
 .jnp li b{display:block;font-weight:normal;font-size:14px}
 .jnp li small{display:block;font-size:11px;opacity:.55;margin-top:2px}
@@ -90,7 +91,7 @@ export class Journal {
   /** Ajoute une notification. Deux fois la même à la suite : on ne la note qu'une fois. */
   /** Appelé à chaque entrée ajoutée (son de notification, SONS 2026-12-18). */
   quandAjoute: ((genre: Genre) => void) | null = null;
-  ajouter(genre: Genre, titre: string, texte = ""): void {
+  ajouter(genre: Genre, titre: string, texte = "", picto?: string): void {
     this.quandAjoute?.(genre);
     const jour = this.jour();
     const d = this.liste[0];
@@ -98,7 +99,7 @@ export class Journal {
     // le même message : une seule ligne, remontée en tête, avec son nombre (dangers toujours, nouvelles du même mois)
     const i = this.liste.findIndex((e) => e.genre === genre && e.titre === titre && e.texte === texte && (estDanger(genre) || this.mois(e.jour) === this.mois(jour)));
     const fois = i < 0 ? 1 : this.liste.splice(i, 1)[0].fois + 1;
-    this.liste.unshift({ genre, titre, texte, jour, fois });
+    this.liste.unshift({ genre, titre, texte, jour, fois, picto });
     if (this.liste.length > MAX) this.liste.length = MAX;
     if (this.ouvert) this.dessiner();
     else {
@@ -170,7 +171,7 @@ export class Journal {
     const ici = this.jour();
     // C140 puis C165 (Thomas, 2026-12-18) : chaque ligne s'efface, objectifs compris
     const ligne = (e: Entree, i: number): string =>
-      `<li${estDanger(e.genre) && ici - e.jour > DANGER_RECENT ? ' class="passe"' : ""}><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}${e.fois > 1 ? `<em>×${e.fois}</em>` : ""}</b>${e.texte ? htmlPictos(esc(e.texte)) : ""}${estDanger(e.genre) ? `<small>${esc(this.date(e.jour))}</small>` : ""}</div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`;
+      `<li${estDanger(e.genre) && ici - e.jour > DANGER_RECENT ? ' class="passe"' : ""}><i style="color:${COULEUR[e.genre]}" data-pi="${e.picto ?? ""}">${e.picto ? "" : PICTO[e.genre]}</i><div><b>${esc(e.titre)}${e.fois > 1 ? `<em>×${e.fois}</em>` : ""}</b>${e.texte ? htmlPictos(esc(e.texte)) : ""}${estDanger(e.genre) ? `<small>${esc(this.date(e.jour))}</small>` : ""}</div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`;
     let mois = "";
     const danger: string[] = [], reste: string[] = [];
     this.liste.forEach((e, i) => {
@@ -183,6 +184,7 @@ export class Journal {
       `<section class="${cls}"><h4>${titre}</h4>${l.length ? `<ul>${l.join("")}</ul>` : (vide ? `<div class="vide">${vide}</div>` : "")}</section>`;
     this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">${CROIX}</button><div class="cols">${colonne("dg", tr("Dangers"), danger, "") /* D337 (Thomas, 30/12) : plus de « Aucun danger. », rien à la place */}${colonne("rs", tr("Nouvelles"), reste, tr("Rien pour l'instant."))}</div>`;
     hydrater(this.panneau);
+    for (const i of Array.from(this.panneau.querySelectorAll<HTMLElement>('i[data-pi]:not([data-pi=""])'))) i.appendChild(imagePicto(i.dataset.pi!, 26));
     for (const b of Array.from(this.panneau.querySelectorAll<HTMLButtonElement>(".ef"))) {
       b.onclick = (e: MouseEvent) => {
         e.stopPropagation();

@@ -131,6 +131,14 @@ export class Jeu {
   mortsImposes = 0;
   /** D99 : morts par cause (faim et froid, escouade, région tombée, ravages, événement), pour le robot. */
   causesMorts: Record<string, number> = {};
+  /** D373 : habitants partis, datés sur 30 jours, et total de la partie. Un départ n'est pas une mort. */
+  departsRecents: MortDatee[] = [];
+  departsTotal = 0;
+  compterDeparts(cause: string, n: number, jour: number): void {
+    if (n <= 0) return;
+    this.departsRecents = [...(this.departsRecents ?? []).filter((d) => jour - d.j < JOURS_RECENTS), { j: jour, c: cause, n }];
+    this.departsTotal = (this.departsTotal ?? 0) + n;
+  }
   /** D402 : les morts des 30 derniers jours, datés, pour l'onglet Population. */
   mortsRecentes: MortDatee[] = [];
   compterMorts(cause: string, n: number, jour = 0): void {

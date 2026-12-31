@@ -1,5 +1,5 @@
 import { noterGagneeC2 } from "./ui/menu_c2";
-import { bilanMorts } from "./core/morts";
+import { bilanDeparts, bilanMorts } from "./core/morts";
 import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN, BANDES_CARTE } from "./data/seuils";
@@ -3299,7 +3299,7 @@ function draw(): void {
         // C541 (Thomas, 2026-12-21 22 h 57 : « il y en a trop et des trop longues ») : plus de notification à chaque arrivée
         if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr(jeu.mode === "libre" || (jeu.mission ?? 1) > 1 ? "Les nouveaux venus dormiront dehors : bâtissez des Maisons." : "Bâtissez des Maisons pour accueillir du monde.")); }
         if (!b.plein) jeu.pleinSignale = false;
-        if (b.departs) journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur fait fuir des habitants."));
+        if (b.departs) { jeu.compterDeparts("terreur", b.departs, horloge.jour); journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur fait fuir des habitants."), "fuite"); }
         // AUDIT (30/12) : les morts de faim s'écrivent aussi, comme celles du froid
         const faim = b.morts - (b.froid ?? 0);
         if (faim > 0) journal.ajouter("alerte", tr("Morts de faim"), tr(faim > 1 ? "{n} habitants morts de faim ce mois-ci." : "Un habitant est mort de faim ce mois-ci.").replace("{n}", String(faim)));
@@ -3578,7 +3578,7 @@ function etatEco(): EtatEco {
   const pb = jeu.productionParBatiment();
   const parBatiment = Object.fromEntries(STOCKS.map((k) => [k, pb[k].map((x) => ({ ...x, nom: nomBat(x.id) }))])) as NonNullable<EtatEco["parBatiment"]>;
   // D402 (Thomas, 31/12) : jeu.bilans est vidé à chaque image, ces chiffres restaient donc à zéro ; on lit les morts datés
-  const sante = { malades: jeu.maladie ? maladie.malades() : 0, morts: bilanMorts(jeu.mortsRecentes ?? [], jeu.causesMorts ?? {}, horloge.jour) };
+  const sante = { malades: jeu.maladie ? maladie.malades() : 0, morts: bilanMorts(jeu.mortsRecentes ?? [], jeu.causesMorts ?? {}, horloge.jour), departs: bilanDeparts(jeu.departsRecents ?? [], jeu.departsTotal ?? 0, horloge.jour) };
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   // D315 : une ressource que l'âge ne permet pas encore d'exploiter reste masquée tant qu'on n'en a aucune
@@ -5397,7 +5397,7 @@ function appliquerOption(e: Evenement, i: number): void {
         jeu.stocks[st] = Math.max(0, avant + v);
         if (jeu.stocks[st] > avant) { recus.push(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`); }
         // s02 rév. 33 : un gain négatif est une perte (les rats du grenier)
-        else if (jeu.stocks[st] < avant) { recus.push(`−${Math.round(avant - jeu.stocks[st])} ${tr(NOM_STOCK[st])}`); jeu.noter("Événements", { [st]: avant - jeu.stocks[st] }); }
+        else if (jeu.stocks[st] < avant) { recus.push(`−${Math.round(avant - jeu.stocks[st])} ${tr(NOM_STOCK[st])}`); jeu.noter("Événements", { [st]: avant - jeu.stocks[st] }); if (st === "population") jeu.compterDeparts("evenement", avant - jeu.stocks[st], horloge.jour); }
       }
     }
     // s01 rév. 44 (Thomas, 2026-12-19 14 h 46) : gain de plus si une option précise a été prise plus tôt
@@ -5522,6 +5522,7 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; pe
     const d = Math.round(jeu.stocks[s] - avant);
     if (d) delta[s] = d;
     if (d < 0) jeu.noter("Événements", { [s]: -d });
+    if (s === "population" && d < 0) jeu.compterDeparts("evenement", -d, horloge.jour);
   }
   return delta;
 }

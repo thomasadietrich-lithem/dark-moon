@@ -14,3 +14,8 @@ export function bilanMorts(recentes: readonly MortDatee[], causes: Readonly<Reco
   for (const m of recentes) if (jour - m.j < JOURS_RECENTS) b[causeDe(m.c)].mois += m.n;
   return b;
 }
+
+/** D373 (Thomas, 2026-12-31) : habitants partis (Terreur, événements), sur les 30 derniers jours et sur la partie. */
+export function bilanDeparts(recents: readonly MortDatee[], total: number, jour: number): { mois: number; total: number } {
+  return { mois: recents.reduce((s, d) => s + (jour - d.j < JOURS_RECENTS ? d.n : 0), 0), total };
+}
