@@ -87,7 +87,9 @@ test("portes ouvertes : les familles arrivent même sans place", () => {
   const j = jeuAvec("portes_ouvertes");
   j.moisEnCours = 6;
   j.stocks.population = j.logement() + 5;
-  assert.equal(j.arrivees(), 2 * jeuEn(6).arrivees());
+  assert.equal(j.arrivees(), PORTES_OUVERTES.pair);
+  j.moisEnCours = 7;
+  assert.equal(j.arrivees(), PORTES_OUVERTES.impair, "D392 : un mois sur deux, un seul habitant");
   j.moisEnCours = 0;
   assert.equal(j.arrivees(), PORTES_OUVERTES.hiver);
   assert.equal(jeuEn(0).arrivees(), 0, "sans la règle, personne en hiver");

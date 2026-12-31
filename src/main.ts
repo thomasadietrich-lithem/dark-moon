@@ -1735,9 +1735,9 @@ const DUREE_BRASERO = 6;
 // … seulement si le joueur a une Briqueterie : sans elle (partie libre « Les bouches »), aucun brasero n'était possible
 // D225 (Thomas, carte du 2026-12-28 11 h 35 : « Braseros et Chevaliers ») : le foyer se bâtit en briques, 8 briques
 // et 5 bois, sans or (briques pleines 43 % → 1 % du temps au chapitre 5 sur le robot)
+// D415 (Thomas, 2026-12-31 15 h 37, « Ok ») : un seul prix partout, 10 bois + 5 or (remplace les briques dès l'âge III de D225)
 function prixBrasero(): { bois: number; or?: number; argile?: number } {
-  const briques = (jeu.age ?? 1) >= 3 && [...jeu.batiments.values()].some((b) => b.id === "briqueterie");
-  return briques ? { bois: 5, argile: 8 } : PRIX_BRASERO;
+  return PRIX_BRASERO;
 }
 
 /** C421 : prix et durée d'une tour de guet (âge III, ligne Défenses niveau 2). */

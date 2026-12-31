@@ -1596,14 +1596,16 @@ test("D84 : une bande provoquée vient vite combattre l'escouade, même endormie
   }
 });
 
-test("D86 : chapitre 5, le départ paie assez de braseros pour le premier objectif (Peur sous le seuil)", async () => {
+test("D86 / D415 : chapitre 5, le départ paie assez de braseros (10 bois + 5 or) pour le premier objectif (Peur sous le seuil)", async () => {
   const { S05: S5 } = await import("../src/data/scenarios/s05");
   const sc = S5 as unknown as { depart: Record<string, number>; peur_depart: number; objectifs: { mesure?: { type?: string; seuil?: number } }[] };
   const m = sc.objectifs[0].mesure!;
   assert.equal(m.type, "peur_sous");
   // objectif atteint à Peur <= seuil (src/data/objectifs.ts), -3 par brasero
   const braseros = Math.ceil((sc.peur_depart - m.seuil!) / 3);
-  assert.ok((sc.depart.argile ?? 0) >= braseros * 4, `${braseros} braseros à 4 briques : il en faut ${braseros * 4}, le départ en donne ${sc.depart.argile ?? 0}`);
+  // D415 : la réserve de bois (30) ne tient pas les 5 braseros d'un coup ; le départ en paie au moins 2, la Scierie le reste
+  // (robot, 31/12 : objectif atteint entre le jour 36 et le jour 131)
+  assert.ok(braseros > 0 && (sc.depart.bois ?? 0) >= 2 * 10 && (sc.depart.or ?? 0) >= braseros * 5, `le départ donne ${sc.depart.bois} bois et ${sc.depart.or} or`);
 });
 
 test("D85 / D90 : un gardien de foyer reste sur sa région, puis rôde et ne garde plus le foyer (qui peut s'éteindre)", async () => {

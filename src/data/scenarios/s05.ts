@@ -14,7 +14,7 @@ export const S05: Scenario = {
   "or": 60,
   "bois": 25,
   "nourriture": 30,
-  "argile": 20,
+  "argile": 0,
   "pierre": 0,
   "note": "Âge III, citadelle III (fin de la mission 4). Pierre 0 au départ (Thomas, 9 h 30). Prix des âges de Thomas (2026-12-20 10 h 32, démo 0.0.257) : II 15 or + 15 bois ; III 40 or + 10 briques ; IV 70 or + 10 pierre ; V 110 or + 5 fer. Cases par défaut 4/6/8/10.",
   "note_briques": "Thomas, 2026-12-24 16 h 55 (D86) : « Donne de la brique au début du scénario 5. Sinon on peut pas faire le premier objectif depuis le changement de coût. » 20 briques = 5 braseros à 4 briques. Remplace pour ce chapitre la règle du 2026-12-20 9 h 28 (briques à 0) ; pierre et fer partent toujours de 0.",

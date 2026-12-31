@@ -119,6 +119,8 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   // D378 (Thomas, 2026-12-31) : Deuxième artisan à 30 or + 10 briques, Deuxième pisteur à 20 or (avant : 40 or chacun)
   if (l.id === "artisans" && n === 1) return { or: 30, argile: 10 };
   if (l.id === "pisteurs") return { or: 20 };
+  // D415 (Thomas, 2026-12-31 15 h 37, « Ok ») : les maisons plus grandes de l'âge IV se paient en briques
+  if (l.id === "urbanisme" && n === 2) return { or: 40, argile: 20 };
   const p: Prix = { or: 10 + 15 * (age - 1) };
   // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
   // C568 (Thomas, 2026-12-22 11 h 24) : la Tour de guet (Défenses II, âge III) se paie en briques, pas en bois
