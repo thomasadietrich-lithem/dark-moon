@@ -1,6 +1,7 @@
 /**
  * Passage d'âge (Thomas, 2026-12-31 13 h 56 ; « Passage âge Ok », 15 h 41).
  * D384 (« Le blason pour l'âge », 16 h 40) : blason bleu nuit et or au-dessus de la citadelle, chiffre romain au milieu.
+ * Sans couronne (Thomas, 17 h 22) : c'est le signe des Aristocrates ; bleu et or le distinguent du bouclier gris des Miliciens.
  * D385 : une fois l'âge passé, le chiffre part de la citadelle et rejoint la grande lune, en haut à gauche.
  */
 const borne = (x: number) => Math.max(0, Math.min(1, x));
@@ -71,22 +72,6 @@ export function bulleAge(g: CanvasRenderingContext2D, x: number, y: number, chif
   g.fillText(chiffre, 0, 2.3);
   g.fillStyle = "#ffe6a0";
   g.fillText(chiffre, 0, 1);
-  // la couronne de la planche : elle le distingue aussi du bouclier gris des Miliciens
-  g.translate(0, -R - 1);
-  g.beginPath();
-  g.moveTo(-9.5, 0);
-  g.lineTo(-10.5, -8.4);
-  g.lineTo(-4.7, -4.2);
-  g.lineTo(0, -11);
-  g.lineTo(4.7, -4.2);
-  g.lineTo(10.5, -8.4);
-  g.lineTo(9.5, 0);
-  g.closePath();
-  g.fillStyle = dore(g, -10, 0);
-  g.fill();
-  g.strokeStyle = "#4a3210";
-  g.lineWidth = 1;
-  g.stroke();
   g.restore();
 }
 
