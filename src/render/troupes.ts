@@ -10,6 +10,7 @@
  */
 import type { Ctx } from "./pictos";
 import { dessinerFeuBrasero } from "./brasero_fx";
+import { tr } from "../i18n/i18n";
 
 declare const __TROUPES__: {
   meta: { u: number; images: Record<string, { w: number; h: number; ax: number; ay: number; torches?: [number, number][] }> };
@@ -714,6 +715,48 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   fantomes.set(`${m.tuile}e`, fe);
   jauge(g, bxA, m.y - top(m.typeA), 48 * px, m.pvA, fa, true, px, m.grade, m.xp);
   jauge(g, bxE, m.y - top(m.typeE), 48 * px, m.pvE, fe, false, px);
+}
+
+/** D411 : coup critique (gros chiffre, éclat d'étoile, « Critique ! ») ou échec critique (« Raté ! »).
+ *  nous = c'est notre escouade qui frappe. */
+export function chiffreSpecial(g: Ctx, x: number, y: number, n: number, genre: "crit" | "rate", nous: boolean, age: number, px: number): void {
+  g.save();
+  const a = Math.max(0, 1 - age);
+  g.textAlign = "center";
+  const yy = y - age * 16 * px;
+  if (genre === "crit") {
+    const pop = age < 0.12 ? 0.6 + 0.4 * (age / 0.12) * 1.25 : 1 + 0.25 * Math.max(0, 1 - (age - 0.12) / 0.2);
+    const coul = nous ? "255,214,90" : "236,70,60";
+    // éclat d'étoile derrière le chiffre, bref
+    if (age < 0.5) {
+      const e = 1 - age / 0.5;
+      g.globalCompositeOperation = "lighter";
+      g.strokeStyle = `rgba(${coul},${(0.85 * e).toFixed(3)})`;
+      g.lineWidth = 2.4 * px;
+      for (let k = 0; k < 10; k++) {
+        const an = (k / 10) * Math.PI * 2, r0 = 9 * px, r1 = (16 + 14 * (1 - e) + (k % 2) * 7) * px;
+        g.beginPath(); g.moveTo(x + Math.cos(an) * r0, yy - 7 * px + Math.sin(an) * r0); g.lineTo(x + Math.cos(an) * r1, yy - 7 * px + Math.sin(an) * r1); g.stroke();
+      }
+      g.globalCompositeOperation = "source-over";
+    }
+    g.globalAlpha = a;
+    g.lineWidth = 3.6 * px;
+    g.strokeStyle = "rgba(16,10,20,.92)";
+    g.font = `bold ${Math.round(26 * pop * px * 10) / 10}px Georgia, serif`;
+    g.fillStyle = `rgb(${coul})`;
+    g.strokeText(`-${n}`, x, yy); g.fillText(`-${n}`, x, yy);
+    g.font = `bold ${Math.round(11 * px * 10) / 10}px Georgia, serif`;
+    g.lineWidth = 3 * px;
+    g.strokeText(tr("Critique !"), x, yy - 22 * px); g.fillText(tr("Critique !"), x, yy - 22 * px);
+  } else {
+    g.globalAlpha = a;
+    g.font = `italic bold ${Math.round(14 * px * 10) / 10}px Georgia, serif`;
+    g.lineWidth = 3.2 * px;
+    g.strokeStyle = "rgba(16,10,20,.9)";
+    g.fillStyle = "#b9b4c4";
+    g.strokeText(tr("Raté !"), x, yy); g.fillText(tr("Raté !"), x, yy);
+  }
+  g.restore();
 }
 
 /** Chiffre de dégâts qui s'envole (âge 0 à 1). */

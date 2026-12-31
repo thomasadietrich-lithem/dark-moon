@@ -99,7 +99,7 @@ import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { appliquerFactions, pointsPeur } from "./core/fleches";
 import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
-import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
+import { chiffre, chiffreSpecial, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
@@ -7021,6 +7021,7 @@ function brumeApparition(g: CanvasRenderingContext2D, x: number, y: number, px: 
   g.restore();
 }
 
+const chiffresSpeciaux: [number, number, number, "crit" | "rate", boolean, number][] = [];
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   // C504 : pas de temps du glissement des bandes, compté une fois par image (passe « sol »)
   const dtGlisse = couche === "sol" ? Math.min(0.1, Math.max(0, t - tGlisse)) : 0;
@@ -7200,6 +7201,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   // perf (audit 2026-12-17) : la disposition se calcule une fois par image, la passe « brume » la réutilise
   if (couche === "brume" && dispoBandes.t === t) {
     bandesSurBrume(g, dispoBandes.liste, dispoBandes.annonces, t, px, jour);
+    for (const c of chiffresSpeciaux) chiffreSpecial(g, c[0], c[1], c[2], c[3], c[4], c[5], px);
     return;
   }
   const libres = B.bandes.filter((b) => !(B.combatSur(b.tuile) && b.vers === undefined));
@@ -7366,8 +7368,11 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   dispoBandes = { t, liste: aDessiner, annonces };
   if (couche === "brume") {
     bandesSurBrume(g, aDessiner, annonces, t, px, jour);
+    // D411 : coups critiques et ratés au-dessus des nuages, pour qu'on les lise
+    for (const c of chiffresSpeciaux) chiffreSpecial(g, c[0], c[1], c[2], c[3], c[4], c[5], px);
     return;
   }
+  chiffresSpeciaux.length = 0;
   // C416 (Thomas, 2026-12-20 21 h 25) : dès qu'une bande ennemie devient visible, le jeu repasse à ×1
   for (const d of aDessiner) {
     if (bandesVues.has(d.b.id)) continue;
@@ -7491,7 +7496,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     for (const k of B.coups) {
       if (k.tuile !== c.tuile || jour - k.jour > 1.6 || jour < k.jour) continue;
       const bx = k.camp === "allie" ? x - R - 10 : x + R + 10;
-      chiffre(g, bx, y - 70, k.degats, k.six, (jour - k.jour) / 1.6, px);
+      const kk = k as typeof k & { crit?: boolean; rate?: boolean };
+      if (kk.crit || kk.rate) chiffresSpeciaux.push([bx + (k.camp === "allie" ? -34 : 34), y - 30, k.degats, kk.crit ? "crit" : "rate", k.camp === "ennemi", (jour - k.jour) / 1.6]);
+      else chiffre(g, bx, y - 70, k.degats, k.six, (jour - k.jour) / 1.6, px);
     }
   }
   for (const f of B.fins) {

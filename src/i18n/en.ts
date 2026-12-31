@@ -3046,4 +3046,6 @@ export const EN: Record<string, string> = {
   "Vos choix": "Your choices",
   "Impitoyable": "Ruthless",
   "Juste": "Just",
+  "Critique !": "Critical!",
+  "Raté !": "Miss!",
 };
