@@ -9,7 +9,7 @@ import { Rng } from "../core/rng";
 import { BATIMENT_RESSOURCE } from "../data/batiments";
 import {
   BIOMES_CITADELLE, CAMPAGNE_LIBRE, DEPART_AGE, EXIGENCES, FINAUX, GRAINE_MAX, NIVEAUX, PLAFONDS, POIDS_AGE, RECHERCHE_RESSOURCE, HISTOIRES,
-  BANDES_ILE, DEPARTS_ILE, ILES_SANS_TRAME, DEPARTS_TOLERES, ECART_REGLE, RESSOURCE_AGE, TERRAINS, TEXTES_OBJECTIFS, type Terrain,
+  DEPARTS_TOLERES, ECART_REGLE, RESSOURCE_AGE, TERRAINS, TEXTES_OBJECTIFS, type Terrain,
   type CaseDepart,
   CONTACT_LIBRE,
 } from "../data/generation";
@@ -99,9 +99,9 @@ export function controler(t: Terrain, depart: number, age: number): Controle[] {
 }
 
 /** D389 : règle tenue, ou, pour les places essayées au robot, un seul point manqué d'une région (ressource un peu plus loin, landes un peu plus près). */
-export function regleTenue(l: Controle[], depart: number, t: Terrain): boolean {
+export function regleTenue(l: Controle[], depart: number): boolean {
   const ecarts = l.filter((c) => !c.ok);
-  return !ecarts.length || ((DEPARTS_TOLERES[t.ile ?? ""] ?? []).includes(depart) && ecarts.length === 1 && ecarts.every((c) => c.trouve !== null && (
+  return !ecarts.length || (DEPARTS_TOLERES.includes(depart) && ecarts.length === 1 && ecarts.every((c) => c.trouve !== null && (
     c.regle === "exigence" ? c.trouve <= c.anneau + ECART_REGLE.exigence : c.regle === "landes" && c.trouve >= c.anneau - ECART_REGLE.landes)));
 }
 
@@ -115,7 +115,7 @@ export function departsPossibles(t: Terrain, age: number): number[] {
   return l;
 }
 function calculerDeparts(t: Terrain, age: number): number[] {
-  return t.cases.map((c, i) => ({ c, i })).filter(({ c, i }) => BIOMES_CITADELLE.includes(c.b) && regleTenue(controler(t, i, age), i, t) && (DEPARTS_ILE[t.ile ?? ""]?.includes(i) ?? true)).map(({ i }) => i);
+  return t.cases.map((c, i) => ({ c, i })).filter(({ c, i }) => BIOMES_CITADELLE.includes(c.b) && regleTenue(controler(t, i, age), i)).map(({ i }) => i);
 }
 
 /** La nourriture est tout près de cette place, sans tolérance. */
@@ -175,7 +175,7 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
     // une histoire qui fait garder son or (« La régence ») ne laisse pas payer une nourriture éloignée : robot débutant,
     // place 25, 4 défaites sur 7 dont deux par la faim (31/12) ; les autres histoires y gagnent 8 fois sur 8
     const gardeOr = !!trame?.objectifs.some((o) => { const m = o.mesure as { type?: string; ressource?: string } | undefined; return m?.type === "garder" && m.ressource === "or"; });
-    const l = terrains.filter((t) => !trame || !ILES_SANS_TRAME[t.ile ?? ""]?.includes(trame.id)).flatMap((t) => departsPossibles(t, trame?.depart?.exigences ?? a).filter((d) => !gardeOr || nourritureProche(t, d, trame?.depart?.exigences ?? a)).map((d) => ({ t, d })));
+    const l = terrains.flatMap((t) => departsPossibles(t, trame?.depart?.exigences ?? a).filter((d) => !gardeOr || nourritureProche(t, d, trame?.depart?.exigences ?? a)).map((d) => ({ t, d })));
     if (l.length) possibles.set(a, l);
   }
   const ages = [...possibles.keys()];
@@ -192,8 +192,8 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
   if (trame) {
     for (let i = ordre.length - 1; i > 0; i--) { const k = rng.int(0, i); [ordre[i], ordre[k]] = [ordre[k], ordre[i]]; }
     // D389 : chaque place de citadelle a la même chance, même quand plusieurs cartes la permettent (la 27 sortait une fois sur trois)
-    const vus = new Map<string, number>();
-    const tour = new Map(ordre.map((i) => { const cle = `${lieux[i].t.ile ?? ""}/${lieux[i].d}`, n = vus.get(cle) ?? 0; vus.set(cle, n + 1); return [i, n]; }));
+    const vus = new Map<number, number>();
+    const tour = new Map(ordre.map((i) => { const n = vus.get(lieux[i].d) ?? 0; vus.set(lieux[i].d, n + 1); return [i, n]; }));
     ordre.sort((a, b) => tour.get(a)! - tour.get(b)!);
   }
   else ordre[0] = rng.int(0, lieux.length - 1);
@@ -288,7 +288,6 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
     recherches_depart: recherches,
     graine,
     terrain: t.cle,
-    ...(t.ile ? { ile: t.ile, ...(BANDES_ILE[t.ile] ? { bandes_max: BANDES_ILE[t.ile] } : {}) } : {}),
     objectifs,
     objectif_final: loin ? FINAUX.lointaine.texte : FINAUX.lune.texte,
     objectif_final_action: loin ? "revendication" : "combat",
@@ -428,7 +427,7 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
   const an = fermees.size ? anneauxDepuis({ ...t, voisins: t.voisins.map((v, i) => (fermees.has(i) ? [] : v.filter((j) => !fermees.has(j)))) }, p.citadelle) : anneauxDepuis(t, p.citadelle);
   const ok = (i: number) => an[i] >= 0;
   const regle = controler(t, p.citadelle, p.exigences);
-  const out: string[] = (regleTenue(regle, p.citadelle, t) ? [] : regle.filter((c) => !c.ok)).map((c) => `règle ${c.regle} ${c.ressources.join("/")}`);
+  const out: string[] = (regleTenue(regle, p.citadelle) ? [] : regle.filter((c) => !c.ok)).map((c) => `règle ${c.regle} ${c.ressources.join("/")}`);
   if (fermees.size && !p.trame) out.push(`cases fermées : ${[...fermees].join(", ")}`);
   for (const f of sc.fermees_jusqu_a ?? []) if (f.objectif !== "final" && !p.scenario.objectifs.some((o) => o.id === f.objectif)) out.push(`cases ${f.regions.join(", ")} fermées jusqu'à un objectif absent (${f.objectif})`);
   for (const c of p.cases) if (tropTot(t, p.age).has(c.region)) out.push(`case de départ ${c.region} pas encore exploitable`);

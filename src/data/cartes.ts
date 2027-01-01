@@ -22,14 +22,6 @@ export function variationDe(mode: "campagne" | "libre", mission: number, terrain
   return { carte: CARTE_CAMPAGNE, num, cle: `${CARTE_CAMPAGNE}_${num}`, v: c.variations[num] };
 }
 
-/** Partie libre : nom du lieu et île (« » pour Avalune) d'une carte tirée (D379 : la plaine de la campagne 2). */
-export const PLAINE = "Plaine aux greniers";
-export function carteLibre(terrain: string | undefined): { nom: string; ile: string; cle: string; num: string } {
-  if (terrain?.startsWith("plaine")) return { nom: PLAINE, ile: terrain, cle: terrain, num: "" };
-  const v = variationDe("libre", 0, terrain);
-  return { nom: CARTES[v.carte].nom, ile: "", cle: v.cle, num: v.num };
-}
-
 /** Pictos des particularités (fiche de mission de la Campagne) : nom de picto et libellé. */
 export const PARTICULARITE: Record<string, { picto: string; nom: string }> = {
   bois: { picto: "bois", nom: "Forêts" },

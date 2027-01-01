@@ -4,10 +4,9 @@
  * PAS une protection : le code du jeu est public. À remplacer par un vrai contrôle avant toute vente.
  */
 import { SAISON_NOM } from "../core/calendrier";
-import { carteLibre } from "../data/cartes";
+import { CARTES, variationDe } from "../data/cartes";
 import { JOURS_CALENDRIER } from "../data/libre";
 import { TRAMES } from "../data/trames";
-import { vignetteIle } from "../render/ile";
 import { vignetteVariation } from "../render/variation";
 import { variateursPictos } from "./variateurs";
 import { calendrier, exemplesTrame, graineAuHasard, niveauTrame, tirageDe, type Tirage } from "../world/tirages";
@@ -82,9 +81,9 @@ export function autreGraine(vue: string, maintenant: number, actuelle: number): 
 /** Écran du mode admin. `vue` : id d'une trame, ou « » pour le calendrier des prochains jours. */
 export function adminHtml(vue: string, maintenant: number, t: (s: string) => string, langue: string): string {
   const carte = (x: Tirage, titre = false, debut = "") => {
-    const v = carteLibre(x.terrain);
-    const lieu = `${t(v.nom)} ${v.num}`.trim();
-    return `<button class="adt" data-graine="${x.graine}">${titre ? `<b>${t(x.titre)}</b>` : `<img src="${v.ile ? vignetteIle(v.ile) : vignetteVariation(v.cle)}" alt="">`}`
+    const v = variationDe("libre", 0, x.terrain);
+    const lieu = `${t(CARTES[v.carte].nom)} ${v.num}`;
+    return `<button class="adt" data-graine="${x.graine}">${titre ? `<b>${t(x.titre)}</b>` : `<img src="${vignetteVariation(v.cle)}" alt="">`}`
       + `<span class="l"><span>${lieu}</span>${lunes(x.niveau)}</span><span class="l"><span>${t("âge")} ${ROMAIN[x.age] ?? x.age} · ${t(SAISON_NOM[x.saison])}</span><span>n° ${x.graine}</span></span><span class="va">${variateursPictos(x.variateurs, t)}</span>${debut ? `<span class="l"><span>${debut}</span></span>` : ""}</button>`;
   };
   const trame = TRAMES.find((x) => x.id === vue);

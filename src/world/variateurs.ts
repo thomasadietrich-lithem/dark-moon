@@ -12,7 +12,7 @@ import type { Scenario } from "../data/scenarios/s01";
 import { BRASEROS_MIN } from "../data/rythme_trames";
 import { JOURS_REFERENCE_DEFAUT, JOURS_REFERENCE_LIBRE } from "../data/temps";
 import {
-  DEPART_HIVER, EXODE_PART, SANS_HIVER, TERRES_MAX, VARIATEURS, VARIATEURS_ENNEMIS, VARIATEURS_PAR_NIVEAU, type IdVariateur,
+  DEPART_HIVER, EXODE_PART, TERRES_MAX, VARIATEURS, VARIATEURS_ENNEMIS, VARIATEURS_PAR_NIVEAU, type IdVariateur,
 } from "../data/variateurs";
 
 type Mesure = { type?: string; ressource?: string; region?: number; id?: string; but?: number };
@@ -47,9 +47,6 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
   // une partie rapide dure un peu moins que sa référence
   const fin = debut + 0.8 * ((trame && JOURS_REFERENCE_LIBRE[trame]) || JOURS_REFERENCE_DEFAUT);
   const ms = mesures(sc);
-  // D379 : sur la plaine, le bois est souvent plus loin et les ponts sont rares ; un hiver de plus y fait perdre 6 parties
-  // sur 16 au robot débutant, contre 2 sur 24 avec les autres règles
-  if ((id === "hiver_long" || id === "partir_hiver") && SANS_HIVER.includes((sc as { ile?: string }).ile ?? "")) return false;
   switch (id) {
     // sans escouade possible (âge I), les squelettes ne se chassent pas
     case "morts_relevent": return age >= 2;

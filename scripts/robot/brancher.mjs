@@ -32,7 +32,6 @@ installerRobot({
   centreEcran: (id: number) => map.centreEcran(id, cam),
   noire: () => noireCourante,
   escouades: positions, trameDe: (g: number) => genererRobot(g).trame ?? "sans trame",
-  ileDe: (g: number) => genererRobot(g).scenario.ile ?? "",
 });
 `;
 
