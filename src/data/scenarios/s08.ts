@@ -89,7 +89,7 @@ export const S08: Scenario = {
     {
       id: "c2_rechutes", t: "Le jour des rechutes", th: "peuple", ty: "K", gravure: "lie_cimetiere",
       tx: "Ce matin, tous les malades que vous aviez soignés sont retombés. La guérisseuse Hersende comprend que la racine endort le mal sans le guérir.",
-      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 6, mort: 45 } } }]],
+      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 6, mort: 100 } } }]],
     },
     {
       // D419 (Thomas, 31/12) : chaque choix fait monter une faction
