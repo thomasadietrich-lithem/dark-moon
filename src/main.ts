@@ -2350,12 +2350,68 @@ function accueillir(tuile: number): void {
  */
 /** Cases à vous reliées à la citadelle à pied (terre et ponts), lacs reliés compris : la règle de « Isolée ». */
 /** D447 : route dont parle le chapitre, entière une fois son objectif rempli (voir src/data/routes_recit.ts). */
-function routeDuRecit(): { regions: number[]; entiere: boolean; passages?: [number, number][] } | null {
-  if (jeu.mode === "libre") return null;
+type RouteAffichee = { regions: number[]; entiere: boolean; passages?: [number, number][] };
+/** D447 : routes en pierre à dessiner (chapitre : trajet écrit ; partie libre : Hautecombe et la vieille route). */
+function routeDuRecit(): RouteAffichee[] {
+  if (jeu.mode === "libre") return routesLibres();
   const r = ROUTES_RECIT[SC.id];
-  if (!r) return null;
+  if (!r) return [];
   const i = OBJECTIFS.findIndex((o) => o.id === r.objectif);
-  return { regions: r.regions, passages: r.passages, entiere: i >= 0 && jeu.objectif > i };
+  return [{ regions: r.regions, passages: r.passages, entiere: i >= 0 && jeu.objectif > i }];
+}
+/** Plus court chemin de régions (voisins à pied, sans lac), limité à `permis` s'il est donné. */
+function cheminRegions(de: number, a: number, permis?: Set<number>): number[] | null {
+  const prec = new Map<number, number>([[de, -1]]), file = [de];
+  while (file.length) {
+    const u = file.shift()!;
+    if (u === a) break;
+    for (const v of map.voisinsTerre(u)) {
+      if (prec.has(v) || map.fiches[v]?.biome === "lac" || (permis && !permis.has(v))) continue;
+      prec.set(v, u); file.push(v);
+    }
+  }
+  if (!prec.has(a)) return null;
+  const out: number[] = [];
+  for (let v = a; v !== -1; v = prec.get(v)!) out.push(v);
+  return out.reverse();
+}
+/** Mémoire des routes des parties libres, remise à zéro à chaque nouvelle partie (objet SC différent). */
+let routeLibre: { sc: unknown; hautecombe?: number[]; relie?: boolean; village?: number[] } = { sc: null };
+function routesLibres(): RouteAffichee[] {
+  if (routeLibre.sc !== SC) routeLibre = { sc: SC };
+  const region = (id: string): number | undefined => {
+    const m = (SC.objectifs.find((o) => o.id === id)?.mesure ?? {}) as { region?: number; relier?: number };
+    return typeof m.region === "number" ? m.region : typeof m.relier === "number" ? m.relier : undefined;
+  };
+  const cit = map.citadelle;
+  // « Deux moitiés » : la route suit nos régions de la citadelle à Hautecombe ; entière tant qu'elles sont reliées
+  const H = region("dm_route");
+  if (H !== undefined && cit >= 0) {
+    const reliees = relieesCitadelle();
+    const garde = routeLibre.hautecombe;
+    if (reliees.has(H)) {
+      if (!routeLibre.relie || !garde || !garde.every((r) => reliees.has(r))) routeLibre.hautecombe = cheminRegions(cit, H, reliees) ?? garde;
+      routeLibre.relie = true;
+    } else if (routeLibre.relie) routeLibre.relie = false; // lien perdu : on garde le dernier chemin, abîmé
+    if (routeLibre.hautecombe && routeLibre.hautecombe.length >= 2 && (routeLibre.relie || garde)) return [{ regions: routeLibre.hautecombe, entiere: !!routeLibre.relie }];
+    // avant la première liaison : deux bouts abîmés, à la citadelle et à Hautecombe, jamais de tracé entre les deux
+    const p = cheminRegions(cit, H);
+    if (!p || p.length < 5) return [];
+    return [{ regions: [p[0], p[1]], entiere: false }, { regions: [p[p.length - 1], p[p.length - 2]], entiere: false }];
+  }
+  // « Le village » : la vieille route citadelle, relais, Orsange, montrée jusqu'à la première région encore dans la brume
+  const R = region("vi_relais"), O = region("vi_orsange");
+  if (R !== undefined && O !== undefined && cit >= 0) {
+    if (!routeLibre.village) {
+      const a = cheminRegions(cit, R), b = cheminRegions(R, O);
+      routeLibre.village = a && b ? [...a, ...b.slice(1)] : [];
+    }
+    const v = routeLibre.village;
+    const k = v.findIndex((r) => map.hidden.has(r));
+    const vus = k < 0 ? v : v.slice(0, k);
+    return vus.length >= 2 ? [{ regions: vus, entiere: false }] : [];
+  }
+  return [];
 }
 function relieesCitadelle(): Set<number> {
   const relais = (id: number): boolean => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id) && !map.caseDEau(id);
