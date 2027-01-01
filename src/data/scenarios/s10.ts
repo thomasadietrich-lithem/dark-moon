@@ -32,11 +32,11 @@ export const S10: Scenario = {
   objectifs: [
     // D465 (Thomas, 1/1, « Oui, les deux chapitres ») : la campagne 2 mène à l'Âge V, et le duc a laissé de quoi le payer
     { id: "age5", texte: "Atteindre l'Âge V", categorie: "eco", mesure: { type: "age", but: 5 }, action_attendue: "construction" },
-    { id: "peur30", texte: "Ramener la Peur à 30 ou moins", categorie: "mil", mesure: { type: "peur_sous" }, action_attendue: "construction" },
+    { id: "peur30", texte: "Ramener la Peur à 15 ou moins", categorie: "mil", mesure: { type: "peur_sous", seuil: 15 } as Mesure, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
     { id: "moulin", texte: "Rechercher le Moulin pour nourrir le bourg", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
-    { id: "cloche", texte: "Suivre la cloche de Colin jusqu'à trois familles cachées", categorie: "mil", mesure: { type: "cloche", but: 3, caches: CACHETTES } as Mesure, action_attendue: "combat" },
     { id: "reserve3", texte: "Agrandir la Réserve de nourriture au niveau III", categorie: "eco", mesure: { type: "batiment", id: "depot_nourriture", niveau: 3 }, action_attendue: "construction" },
+    { id: "cloche", texte: "Suivre la cloche de Colin jusqu'à trois familles cachées", categorie: "mil", mesure: { type: "cloche", but: 3, caches: CACHETTES } as Mesure, action_attendue: "combat" },
   ],
   objectif_final: "Soigner les trois régions malades du bourg",
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
@@ -51,7 +51,7 @@ export const S10: Scenario = {
     { id: "c2_recompense", mois: 1 },
     { id: "c2_colin", objectif: "peur30", moment: "debut", delai_jours: 25, obligatoire_avant: "cloche" },
     { id: "c2_meneurs", evenement: "c2_colin", moment: "apres_evenement", delai_jours: 20, obligatoire_avant: "cloche" },
-    { id: "c2_trois_maisons", objectif: "reserve3", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_trois_maisons", objectif: "cloche", moment: "fin", obligatoire_avant: "_fin" },
   ],
   evenements: [
     {

@@ -3230,6 +3230,7 @@ export const EN: Record<string, string> = {
   "Laisser les meneurs en paix": "Leave the ringleaders in peace",
   "Vous avez laissé les meneurs en paix. Ils ont brûlé la grange d'une famille qu'ils disaient malade.": "You left the ringleaders in peace. They burned the barn of a family they claimed was sick.",
   "Vous avez laissé les meneurs en paix. Le veuf est venu seul à la maison de soins réparer la porte qu'il avait enfoncée.": "You left the ringleaders in peace. The widower came alone to the house of care to mend the door he had broken down.",
+  "Ramener la Peur à 15 ou moins": "Bring Fear down to 15 or less",
   "Ramener la Peur à 30 ou moins": "Bring Fear down to 30 or less",
   "Les trois maisons": "The Three Houses",
   "Trois maisons du bourg tombent malades la même semaine, et la guérisseuse Hersende a donné presque tous ses remèdes. Aucune des trois n'a jamais approché un lépreux.": "Three houses in the town fall sick in the same week, and Hersende the healer has given away almost all her remedies. None of the three ever went near a leper.",
