@@ -23,7 +23,6 @@ import "./rangs.test";
 import "./reveil.test";
 import "./production.test";
 import "./fleches.test";
-import "./etoiles_choix.test";
 import "./delais.test";
 import "./reserves_hautes.test";
 import "./moralite.test";

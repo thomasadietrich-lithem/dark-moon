@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 85,
+ "revision": 84,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -15,7 +15,7 @@ export const S02: Scenario = {
  "titre": "Le premier hiver",
  "recit": "Le duc vous confie une vallée du sud, le seul lieu que messire Aymeric n'avait pas rayé de sa liste. L'hiver approche, le grenier sera bientôt vide, et le capitaine Gautier a déjà fait creuser trois tombes, par précaution.",
  "duree_visee_min": [
-  7
+  9
  ],
  "defaites": [
   "famine_totale"
@@ -615,20 +615,18 @@ export const S02: Scenario = {
      }
     ],
     [
-     "Lui faire dire où est l'or, puis refermer",
-     {},
+     "Lui laisser du pain et partir",
+     {
+      "nou": 1
+     },
      {},
      {
-      "gain": {
-       "or": 14
-      },
       "retour": {
        "jours": [
         30,
         45
        ],
-       "texte": "Le survivant vous a dit où était l'or, et vous avez refermé la porte sur lui. On ne l'entend plus depuis trois nuits.",
-       "ecran": true
+       "texte": "Vos hommes ont rapporté du pain au survivant du village. Il était parti, et des traces de pas menaient à la lande."
       }
      }
     ],

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 87,
+ "revision": 85,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -128,19 +128,6 @@ export const S05: Scenario = {
    "action_attendue": "construction"
   },
   {
-   "id": "soldats2",
-   "texte": "Former des Soldats : recherche Troupes II",
-   "categorie": "mil",
-   "difficulte": 2,
-   "mesure": {
-    "type": "recherche",
-    "id": "troupes2"
-   },
-   "action_attendue": "recherche",
-   "note": "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »",
-   "note_ordre": "Thomas, 2026-12-21 17 h 09 : « le mettre carrément avant qu'il y ait tout qui brûle ». Troupes II avant l'incendie."
-  },
-  {
    "id": "age4",
    "texte": "Atteindre l'Âge IV",
    "categorie": "sav",
@@ -178,8 +165,21 @@ export const S05: Scenario = {
    "action_attendue": "construction"
   },
   {
+   "id": "soldats2",
+   "texte": "Former des Soldats : recherche Troupes II",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "recherche",
+    "id": "troupes2"
+   },
+   "action_attendue": "recherche",
+   "note": "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »",
+   "note_ordre": "Thomas, 2026-12-21 17 h 09 : « le mettre carrément avant qu'il y ait tout qui brûle ». Troupes II avant l'incendie."
+  },
+  {
    "id": "reprendre",
-   "texte": "Éliminer les squelettes, puis reprendre la région incendiée",
+   "texte": "Éliminer les brigands, puis reprendre la région incendiée",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -192,7 +192,7 @@ export const S05: Scenario = {
   },
   {
    "id": "tenir",
-   "texte": "Armer les Soldats avant la Lune Noire : Armement I, puis Armement II",
+   "texte": "Armer les Soldats pour la Lune Noire : recherche Armement II",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -754,22 +754,21 @@ export const S05: Scenario = {
      }
     ],
     [
-     "N'accueillir que ceux qui travaillent",
+     "N'en accueillir que deux",
      {},
      {
       "p": 1
      },
      {
       "gain": {
-       "population": 4,
-       "nourriture": 8
+       "population": 2
       },
       "retour": {
        "jours": [
         30,
         45
        ],
-       "texte": "Vous n'avez accueilli que ceux qui travaillent. Les vieux ont attendu devant la porte ; le troisième matin, ils n'attendaient plus."
+       "texte": "Les deux autres familles ont laissé leurs enfants devant la porte."
       },
       "role": "dur"
      }
@@ -1249,8 +1248,8 @@ export const S05: Scenario = {
    "quand": "objectif",
    "objectif": "reprendre",
    "delai_jours": 3,
-   "famille": "morts",
-   "cranes": 2,
+   "famille": "brigands",
+   "cranes": 1,
    "tuile": 46,
    "but": "incendier",
    "surprise": false,
@@ -1265,7 +1264,7 @@ export const S05: Scenario = {
     "cible": "une case du joueur à la frontière, avec un bâtiment, la plus proche de la brume ou d'une lande ; jamais la citadelle",
     "annonce": {
      "titre": "Des feux dans la brume",
-     "texte": "Deux bandes à torches marchent sur la même région."
+     "texte": "Deux bandes de brigands à torches marchent sur la même région."
     },
     "camera": "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des deux bandes vers elle",
     "convergence": "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 2 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
@@ -1389,11 +1388,11 @@ export const S05: Scenario = {
     [
      "Clouer les six cercueils",
      {
-      "bois": 4
+      "bois": 8
      },
      {
       "c": 1,
-      "p": -2
+      "p": -1
      },
      {
       "retour": {
@@ -1401,7 +1400,7 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "Vous avez fait clouer les six cercueils. Dans le sixième, une veuve a reconnu une voix, et vos hommes ont cloué quand même."
+       "texte": "Les clous tiennent. Une veuve vient parler au bois chaque soir."
       },
       "role": "dur"
      }
@@ -1461,8 +1460,9 @@ export const S05: Scenario = {
     [
      "Allumer tous les feux",
      {
-      "bois": 25,
-      "nou": 20
+      "bois": 12,
+      "nou": 10,
+      "or": 25
      },
      {
       "p": -2
@@ -1700,7 +1700,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : les régions en feu",
-     "texte": "Une bande qui prend une région y met le feu, et la région ne produit plus. Envoyez une escouade la chasser : l'incendie s'éteint et la région vous revient."
+     "texte": "Des brigands ont mis le feu à une région, et elle ne produit plus. Envoyez une escouade les chasser : l'incendie s'éteint et la région vous revient."
     }
    ]
   },

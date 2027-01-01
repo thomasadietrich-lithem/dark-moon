@@ -1,5 +1,5 @@
 {
-  "lire": "Durée visée d'une mission, en minutes réelles, textes lus. Thomas, carte du 2026-12-22 (fil EQUILIBRAGE) : 5, 7, 8, 11 et 18 min pour un joueur moyen (cibles des chapitres 1 à 4 baissées le 2027-01-01, D229) ; l'habile en découle (environ 0,72 fois). Pas de cible pour le débutant.",
-  "habile": { "1": [3, 4.5], "2": [4, 6], "3": [5, 7], "4": [7, 9], "5": [11.5, 14.5] },
-  "moyen": { "1": [4, 6], "2": [6, 8], "3": [7, 9], "4": [10, 12], "5": [17, 19] }
+  "lire": "Durée visée d'une mission, en minutes réelles, textes lus. Thomas, carte du 2026-12-22 (fil EQUILIBRAGE) : 6, 9, 12, 15 et 18 min pour un joueur moyen ; l'habile en découle (environ 0,72 fois). Pas de cible pour le débutant.",
+  "habile": { "1": [3.5, 5], "2": [5.5, 7.5], "3": [7.5, 10], "4": [9.5, 12], "5": [11.5, 14.5] },
+  "moyen": { "1": [5, 7], "2": [8, 10], "3": [11, 13], "4": [14, 16], "5": [17, 19] }
 }
