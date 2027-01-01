@@ -460,3 +460,8 @@ test("une histoire qui fait garder son or commence toujours près de la nourritu
   }
   assert.ok(vues > 50);
 });
+
+test("D379 : « Le cordeau » garde assez de régions ouvertes pour ses six braseros (contrôle du 1er janvier 2027)", () => {
+  // 4140 et 8568 : place 12 de la plaine, la palissade n'en laissait que cinq
+  for (const g of [21, 4140, 8568]) assert.deepEqual(problemes(genererPartie(g)), []);
+});

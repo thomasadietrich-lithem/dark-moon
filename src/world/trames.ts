@@ -101,18 +101,47 @@ function pasPrenables(t: Terrain, depuis: number[], fermees: Set<number> = new S
 }
 
 /**
+ * « Le cordeau » : tout ce qui est à plus de `pas` régions de la citadelle reste fermé. Les régions des rôles restent
+ * ouvertes, avec un chemin le plus court jusqu'à la citadelle : sinon les bandes qui en sortent ne peuvent jamais marcher
+ * sur vous (robot, cordeau : dernière vague bloquée derrière les cases fermées).
+ */
+export function fermeesAuDela(t: Terrain, an: number[], pas: number | undefined, roles: Record<string, number>): number[] {
+  if (pas === undefined) return [];
+  const garde = new Set<number>();
+  for (let i of Object.values(roles)) {
+    garde.add(i);
+    while (an[i] > 1) {
+      const prec = (t.voisins[i] ?? []).filter((j) => an[j] === an[i] - 1).sort((a, b) => a - b)[0];
+      if (prec === undefined) break;
+      garde.add(prec);
+      i = prec;
+    }
+  }
+  return an.map((_, i) => i).filter((i) => an[i] > pas && !garde.has(i));
+}
+
+/** Régions où l'on peut poser un brasero à cet âge : à revendiquer de proche en proche, sans la citadelle ni les lacs. */
+export function placesBraseros(t: Terrain, citadelle: number, bloquees: Set<number>): number {
+  return [...casesPrenables(t, [citadelle], bloquees, true)].filter((i) => i !== citadelle).length;
+}
+/** Régions de plus que le compte de braseros demandé : une région peut être prise par une bande ou tomber en ruine. */
+export const MARGE_BRASEROS = 2;
+
+/**
  * Chaque lieu d'un objectif s'atteint-il pendant que les lieux des objectifs suivants sont encore fermés ? (« Le village
  * rayé des cartes », 2026-12-25 : Orsange, encore fermé, barrait la seule route du relais.)
  */
-export function rolesAccessibles(t: Terrain, citadelle: number, tr: Trame, roles: Record<string, number>, age: number): boolean {
+export function rolesAccessibles(t: Terrain, citadelle: number, tr: Trame, roles: Record<string, number>, age: number, toujours: number[] = []): boolean {
   const rang = (id: string) => { const i = tr.objectifs.findIndex((o) => o.id === id); return i < 0 ? tr.objectifs.length : i; };
   return [...tr.objectifs, { mesure: tr.objectif_final_mesure }].every((o, i) => {
     const m = o.mesure as { type?: string; region?: unknown; regions?: string[]; id?: string; but?: number } | undefined;
     const lieu = (r: string): number => roles[r.replace(/^@/, "")];
-    const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id]));
-    const prenables = casesPrenables(t, [citadelle], new Set([...fermees, ...tropTot(t, ageObjectif(tr.objectifs, age, i))]));
+    const fermees = new Set([...toujours, ...(tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id])]);
+    const bloquees = new Set([...fermees, ...tropTot(t, ageObjectif(tr.objectifs, age, i))]);
+    const prenables = casesPrenables(t, [citadelle], bloquees);
     // des braseros à poser : assez de régions à prendre sans celles qui restent fermées (D243, « Le pays perdu » bloqué)
-    if (m?.type === "construit" && m.id === "brasero") return prenables.size > (m.but ?? 1) + 3;
+    // D379 (contrôle du 1er janvier, « Le cordeau ») : sans les lacs, et palissade comprise ; il n'en restait que cinq pour six
+    if (m?.type === "construit" && m.id === "brasero") return placesBraseros(t, citadelle, bloquees) >= (m.but ?? 1) + MARGE_BRASEROS;
     // des régions à tenir en tout : un peu de choix en plus du compte demandé (D315)
     if (m?.type === "regions") return prenables.size > (m.but ?? 1) + 2;
     if (m?.type === "possede_tous") return (m.regions ?? []).every((r) => prenables.has(lieu(r)));

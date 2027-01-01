@@ -18,7 +18,7 @@ import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type RoleTrame, type Trame } from "../data/trames";
 import { dessinsDeTrame, tirerSecrets } from "./secrets";
 import { poserVariateurs } from "./variateurs";
-import { ageObjectif, agesTrame, aPied, auNiveau, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesAccessibles, rolesVises, tropTot } from "./trames";
+import { ageObjectif, agesTrame, aPied, auNiveau, casesPrenables, fermeesAuDela, objectifsTrame, placesBraseros, placerRoles, remplacer, rolesAccessibles, rolesVises, tropTot } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
 export interface Controle {
@@ -208,7 +208,7 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
     ({ cases, prises } = casesDepart(rng, t, an, citadelle, trame?.depart?.cases ? trame.depart.cases.flatMap((c) => Array.from({ length: c.min ?? 1 }, () => ({ ressources: c.ressources ?? [], niveau: c.niveau }))) : dep.cases, !!trame, tropTot(t, age)));
     if (!trame) break;
     const r = placerRoles(rng, t, an, citadelle, prises, trame.roles, rolesVises(trame, age));
-    if (r && rolesAccessibles(t, citadelle, trame, r, age)) { roles = r; trouve = true; break; }
+    if (r && rolesAccessibles(t, citadelle, trame, r, age, fermeesAuDela(t, an, trame.depart?.fermer_au_dela, r))) { roles = r; trouve = true; break; }
   }
   if (!trouve) return null;
   // rôles « possede » : la case est à vous au départ (avec son bâtiment si l'âge le permet)
@@ -359,23 +359,7 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
   // D243 : un objectif « Maisons III » doit rester à faire, quel que soit l'âge tiré
   if (d?.maisons !== undefined) x.base_depart = { ...(x.base_depart as Record<string, number>), maisons: d.maisons };
   // cordeau : tout ce qui est à plus de N pas de la citadelle reste fermé (sauf les cases des rôles)
-  const fermer = d?.fermer_au_dela;
-  if (fermer !== undefined) {
-    // les cases des rôles restent ouvertes, avec un chemin le plus court jusqu'à la citadelle : sinon les bandes qui
-    // en sortent ne peuvent jamais marcher sur vous (robot, cordeau : dernière vague bloquée derrière les cases fermées)
-    const garde = new Set<number>();
-    for (const r of Object.values(roles)) {
-      let i = r;
-      garde.add(i);
-      while (an[i] > 1) {
-        const prec = (t.voisins[i] ?? []).filter((j) => an[j] === an[i] - 1).sort((a, b) => a - b)[0];
-        if (prec === undefined) break;
-        garde.add(prec);
-        i = prec;
-      }
-    }
-    x.regions_fermees = an.map((v, i) => ({ v, i })).filter(({ v, i }) => v > fermer && !garde.has(i)).map(({ i }) => i);
-  }
+  if (d?.fermer_au_dela !== undefined) x.regions_fermees = fermeesAuDela(t, an, d.fermer_au_dela, roles);
   // un lieu fermé en attendant son objectif ne coupe jamais la route vers une case de départ isolée (Hautecombe)
   const jusqua: RoleTrame[] = [];
   const departs = (tr.roles ?? []).filter((r) => r.possede).map((r) => roles[r.id]);
@@ -450,6 +434,8 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
     const prenables = casesPrenables(t, [p.citadelle], bloquees), reliables = casesPrenables(t, [p.citadelle], bloquees, true);
     if (me?.type === "possede" && !prenables.has(me.region!)) out.push(`objectif ${id} : la case ${me.region} ne peut pas être revendiquée`);
     if (me?.type === "possede_tous") for (const r of (me as { regions?: number[] }).regions ?? []) if (!prenables.has(r)) out.push(`objectif ${id} : la case ${r} ne peut pas être revendiquée`);
+    const nb = (me as { id?: string; but?: number } | undefined);
+    if (me?.type === "construit" && nb?.id === "brasero" && p.trame && placesBraseros(t, p.citadelle, bloquees) < (nb.but ?? 1)) out.push(`objectif ${id} : pas assez de régions pour ${nb.but} braseros`);
     if (me?.type === "purifier") for (const r of (me as { regions?: number[] }).regions ?? []) if (!aPied(t, p.citadelle, fermees).has(r)) out.push(`objectif ${id} : la région ${r} ne s'atteint pas à pied`);
     if (me?.type === "aucune_case_isolee") for (const i of depart) if (t.cases[i].b !== "lac" && !reliables.has(i)) out.push(`objectif ${id} : la case ${i} ne peut pas être reliée`);
   }

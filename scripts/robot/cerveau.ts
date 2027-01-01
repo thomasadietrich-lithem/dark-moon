@@ -372,7 +372,11 @@ class Cerveau {
       mettre(poids, x.sansLimite >= 3 ? d.reserve(k, true) : null, d.enChantier(k) ? null : d.produire(k, true));
     }
     // le bois sert à tout : il en faut un peu plus que les feux n'en brûlent
-    if (bois.solde < 3 && !d.enChantier("bois") && !jeu.sansHiver) mettre(POIDS.objectif - 1, d.produire("bois", true));
+    if (bois.solde < 3 && !d.enChantier("bois") && !jeu.sansHiver) {
+      // plus de forêt à portée (derrière une carrière qu'on ne prend pas encore) : on achète du bois au lieu d'attendre des mois
+      const e = d.produire("bois", true);
+      mettre(POIDS.objectif + (e ? -1 : 1), e ?? (jeu.stocks.bois < 10 ? d.prospecter("bois") : null));
+    }
     // la Peur
     if (peur >= 20) mettre(this.balance.peur(peur), d.brasero(peur >= 45));
     // campagne 2 : une région infectée se soigne avant tout le reste
