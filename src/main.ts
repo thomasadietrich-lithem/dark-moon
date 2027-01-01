@@ -1809,7 +1809,7 @@ function choixReparer(id: number): Choix | null {
   const x = jeu.abimees?.[id];
   if (!x || map.statuts.get(id) !== "possede") return null;
   const briques = jeu.stocks.argile >= 10 || [...jeu.batiments].some(([t, b]) => t !== id && b.produit === "argile" && b.niveau > 0 && map.statuts.get(t) === "possede");
-  const { prix, jours } = reparation(x.etat, jeu.batiments.get(id)?.produit, briques);
+  const { prix, jours } = reparation(x.etat, jeu.batiments.get(id), briques);
   return {
     picto: "reparer", style: "couleur", nom: tr("Réparer"), detail: x.etat === "ruine" ? tr("La région ne produit plus rien jusqu'à sa réparation.") : x.fin === undefined ? tr("La région produit moitié moins.") : tr("La région produit moitié moins. Sans réparation, elle guérit dans {n} mois.").replace("{n}", String(moisAbimee(x.fin))),
     duree: jours, prix, action: tr("Réparer"),
@@ -1822,7 +1822,7 @@ function reparerSeules(): void {
     const id = Number(k);
     if (x.etat !== "ruine" || map.statuts.get(id) !== "possede" || jeu.chantiers.some((c) => c.tuile === id)) continue;
     const briques = jeu.stocks.argile >= 10 || [...jeu.batiments].some(([t, b]) => t !== id && b.produit === "argile" && b.niveau > 0 && map.statuts.get(t) === "possede");
-    const { prix } = reparation("ruine", jeu.batiments.get(id)?.produit, briques);
+    const { prix } = reparation("ruine", jeu.batiments.get(id), briques);
     const moitie = Object.fromEntries(Object.entries(prix).map(([r, v]) => [r, Math.ceil(v * MAITRES_ARTISANS.part)])) as Record<string, number>;
     if (jeu.peutPayer(moitie) && jeu.lancer({ tuile: id, type: "reparation", debut: horloge.jour, duree: MAITRES_ARTISANS.joursReparation }, moitie)) {
       journal.ajouter("info", tr("Maîtres artisans"), tr("Vos maîtres artisans réparent une région en ruine."));
