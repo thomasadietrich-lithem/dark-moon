@@ -24,9 +24,9 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   // M4 et M5 remesurés en 0.0.379 (fil EQUILIBRAGE, 2026-12-22 13 h 09)
   "m4:tour": [65, 90, 130], "m4:impot": [48, 68, 100], "m4:route": [40, 55, 80], "m4:age3": [130, 185, 275],
   "m4:carriere": [280, 400, 590], "m4:conseil": [125, 175, 260], "m4:final": [25, 45, 75],
-  "m4:garder": [115, 165, 240], // D239 : essai du robot, 64 à 160 jours
+  "m4:garder": [75, 110, 160], // D444 (2027-01-01) : 10 /f au lieu de 15, médiane 64 jours au robot
   "m4:garde_carriere": [45, 65, 90],
-  "m5:pierre30": [125, 175, 260], "m5:age4": [155, 220, 325], "m5:mine_fer": [25, 45, 75], "m5:mine": [250, 350, 520],
+  "m5:pierre30": [125, 175, 260], "m5:age4": [155, 220, 325], "m5:mine_fer": [25, 45, 75], "m5:mine": [95, 130, 195],
   "m5:soldats2": [120, 170, 250], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
   // campagne 2 (D233, 2026-12-27) : première mesure, robot moyen, 4 parties par chapitre
   "m6:terres": [32, 45, 67], "m6:moulin": [22, 32, 48], "m6:recherche": [22, 32, 48], "m6:herboristerie": [40, 55, 80], "m6:remedes": [50, 70, 104], "m6:barriere": [70, 95, 135], "m6:malade": [100, 150, 210], "m6:sort_corvaux": [35, 50, 74], "m6:final": [133, 186, 275],

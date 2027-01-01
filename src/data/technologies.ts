@@ -114,6 +114,8 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   // audit D42 (Thomas, carte « Oui, tout avec tes conseils », 2026-12-24) : la Carrière du chapitre 4 faisait attendre
   // 5 à 6 minutes ; Taille de pierre I = 20 or, comme Briqueterie I
   if (l.id === "taille" && n === 1) return { or: 20 };
+  // D444 (Thomas, carte du 2027-01-01, 17 h 26 : « Oui, les deux ») : Forge I = 20 or au lieu de 55, partout dans le jeu
+  if (l.id === "mine" && n === 1) return { or: 20 };
   if (l.id === "herboristerie") return { or: 10 };
   if (l.id === "artisans" && n === 2) return { ...MAITRES_ARTISANS.prix };
   // D378 (Thomas, 2026-12-31) : Deuxième artisan à 30 or + 10 briques, Deuxième pisteur à 20 or (avant : 40 or chacun)

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 52,
+ "revision": 53,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -143,13 +143,13 @@ export const S04: Scenario = {
   },
   {
    "id": "garder",
-   "texte": "Garder 15 /f ou plus pendant deux mois",
+   "texte": "Garder 10 /f ou plus pendant deux mois",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {
     "type": "garder",
     "ressource": "nourriture",
-    "but": 15,
+    "but": 10,
     "jours": 60
    },
    "action_attendue": "construction"

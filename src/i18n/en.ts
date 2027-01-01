@@ -3320,4 +3320,5 @@ export const EN: Record<string, string> = {
   "L'escouade a ramené le berger, son fils et toutes leurs bêtes. Le berger vous a apporté du fromage.": "The squad brought back the shepherd, his son and all their animals. The shepherd has brought you some cheese.",
   "Payer la milice pour garder la rive": "Pay the militia to guard the shore",
   "La milice a gardé le bord du lac. En retournant les barques, les hommes en ont trouvé une pleine de terre.": "The militia guarded the lakeshore. When they turned the boats over, the men found one full of earth.",
+  "Garder 10 /f ou plus pendant deux mois": "Keep 10 /f or more for two months",
 };
