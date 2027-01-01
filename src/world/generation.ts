@@ -18,7 +18,7 @@ import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type RoleTrame, type Trame } from "../data/trames";
 import { dessinsDeTrame, tirerSecrets } from "./secrets";
 import { poserVariateurs } from "./variateurs";
-import { ageObjectif, agesTrame, aPied, auNiveau, casesPrenables, fermeesAuDela, objectifsTrame, placesBraseros, placerRoles, remplacer, rolesAccessibles, rolesVises, tropTot } from "./trames";
+import { ageObjectif, agesTrame, aPied, auNiveau, casesPrenables, fermeesAuDela, objectifsTrame, originesCoupees, placesBraseros, placerRoles, remplacer, rolesAccessibles, rolesVises, tropTot } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
 export interface Controle {
@@ -439,6 +439,9 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
     if (me?.type === "purifier") for (const r of (me as { regions?: number[] }).regions ?? []) if (!aPied(t, p.citadelle, fermees).has(r)) out.push(`objectif ${id} : la région ${r} ne s'atteint pas à pied`);
     if (me?.type === "aucune_case_isolee") for (const i of depart) if (t.cases[i].b !== "lac" && !reliables.has(i)) out.push(`objectif ${id} : la case ${i} ne peut pas être reliée`);
   }
+  const rang = (id: string): number => { const i = p.scenario.objectifs.findIndex((o) => o.id === id); return i < 0 ? p.scenario.objectifs.length : i; };
+  const closes = (o?: string): Set<number> => new Set([...fermees, ...(sc.fermees_jusqu_a ?? []).filter((f) => rang(f.objectif) > rang(o ?? "final")).flatMap((f) => f.regions)]);
+  for (const r of originesCoupees(t, p.citadelle, (p.scenario as { attaques?: { objectif?: string; tuile?: number }[] }).attaques ?? [], closes)) out.push(`une bande née en ${r} ne peut pas marcher sur la citadelle`);
   const terres = t.cases.filter((c, i) => ok(i) && c.b !== "lac").length;
   for (const o of p.scenario.objectifs) {
     const mes = o.mesure as { type?: string; ressource?: string } | undefined;
