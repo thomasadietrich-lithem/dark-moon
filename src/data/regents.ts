@@ -122,4 +122,10 @@ export const VERROUS: Partial<Record<RegentId, Verrou>> = {
   pisteuse: { succes: "brume", compteur: "regions", seuil: 100, texte: "Explorer 100 régions" },
   arpenteuse: { succes: "pionnier", compteur: "terres_max", seuil: 30, texte: "Tenir 30 régions dans une partie" },
   chasseur: { succes: "veilleur", compteur: "lunes", seuil: 10, texte: "Traverser 10 lunes de sang" },
+  // D454 (Thomas, 2027-01-01 18 h 10, carte « Avec ces cinq succès »)
+  batisseur: { succes: "batisseur", compteur: "batiments", seuil: 100, texte: "Construire 100 bâtiments" },
+  savante: { succes: "maitre_oeuvre", compteur: "niveau3", seuil: 10, texte: "Construire 10 bâtiments de niveau III" },
+  capitaine: { succes: "capitaine", compteur: "escouades", seuil: 50, texte: "Recruter 50 escouades" },
+  fondateur: { succes: "terres_sauvages", compteur: "libres", seuil: 5, texte: "Gagner 5 parties libres" },
+  guetteur: { succes: "oeil_eclaireur", compteur: "trouvees", seuil: 50, texte: "Trouver 50 ressources avec l'éclaireur" },
 };

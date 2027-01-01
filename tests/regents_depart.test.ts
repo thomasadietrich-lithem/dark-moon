@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { offresDe, regionOfferte } from "../src/core/depart";
 import { Jeu } from "../src/core/jeu";
-import { PACK_REGENTS, REGENTS } from "../src/data/regents";
+import { PACK_REGENTS, REGENTS, VERROUS } from "../src/data/regents";
 import { PICTO_REGENT } from "../src/render/sprites/regents_pictos";
 
 test("D454 : onze régents, un emblème chacun, et le pack de la Boutique garde ses cinq", () => {
@@ -58,4 +58,11 @@ test("D454 : la région du Bâtisseur touche nos terres et n'est jamais interdit
   assert.equal(regionOfferte(monde([], [1]), ["bois"]), undefined);
   assert.equal(regionOfferte(monde([], []), ["nourriture"]), undefined);
   assert.equal(regionOfferte(monde([1], []), ["nourriture"]), 3);
+});
+
+test("D454 : chaque régent, sauf le Gouverneur, se gagne avec son propre succès", () => {
+  const succes = REGENTS.filter((r) => r.id !== "gouverneur").map((r) => VERROUS[r.id]?.succes);
+  assert.ok(succes.every(Boolean));
+  assert.equal(new Set(succes).size, succes.length);
+  assert.equal(VERROUS.gouverneur, undefined);
 });
