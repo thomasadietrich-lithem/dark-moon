@@ -2,7 +2,7 @@
  * Régents (D27, D231, D232 ; Thomas, 2026-12-27 18 h 18 : pack 1 de cinq régents + le Gouverneur).
  * Textes : /mnt/project-files/regents/v1/fiches_boutique.json (fil des régents). Pictos provisoires (mq.cjs),
  * les portraits viendront plus tard. Les textes sont en français ; l'anglais est dans src/i18n/en.ts.
- * Conditions de déblocage (D455) : voir VERROUS, en bas ; des exemples, tant que Thomas ne les a pas choisies.
+ * Conditions de déblocage (D455) : voir VERROUS, en bas, acceptées par Thomas.
  */
 import type { Compteur } from "./succes";
 
@@ -110,12 +110,12 @@ export interface Verrou {
 }
 
 /**
- * D455 (Thomas, 2027-01-01 : « Ok, très bien. Implémente. ») : la page sait montrer les régents verrouillés, mais Thomas n'a pas
- * encore choisi les conditions. Tant que ce réglage est à faux, tous les régents restent ouverts à tous.
+ * D455 (Thomas, 2027-01-01 : « Ok, très bien. Implémente. », puis « Ok. » aux cinq conditions à 17 h 44) : les régents se
+ * gagnent. À faux, tous sont ouverts à tous. Un régent sans condition dans VERROUS est ouvert à tous.
  */
-export const VERROUS_ACTIFS: boolean = false;
+export const VERROUS_ACTIFS: boolean = true;
 
-/** Conditions PROPOSÉES, pas validées par Thomas. Chaque seuil est l'un des paliers du succès. */
+/** Conditions acceptées par Thomas (2027-01-01). Chaque seuil est l'un des paliers du succès. */
 export const VERROUS: Partial<Record<RegentId, Verrou>> = {
   marechal: { succes: "veteran", compteur: "combats", seuil: 100, texte: "Gagner 100 combats" },
   fossoyeuse: { succes: "chasseur", compteur: "monstres", seuil: 100, texte: "Vaincre 100 monstres" },

@@ -1533,11 +1533,20 @@ function choixPour(id: number): Choix[] {
   if (maladie.estMaison(id) && map.statuts.get(id) === "possede" && jeu.placesLibres(id) > 0) return [...maladie.choixMaison(id), ...choixRegion(id), ...mal];
   return [...choixRegion(id), ...mal];
 }
+/** C116 : le passage à l'âge suivant, dans la roue de la citadelle. */
+function choixAge(): Choix | null {
+  const as = dev.actif("arbre") ? arbre?.ageSuivant() : null;
+  return as ? {
+    picto: as.t.picto, style: "couleur", nom: tr(as.t.nom), detail: tr(as.t.desc), duree: dureeRecherche(as.t), prix: as.t.prix, bloque: as.raison, cases: as.cases, action: tr("Rechercher"), passage: true,
+    valider: () => { if (arbre?.lancer(as.t)) son.jouer("chantier_lance"); },
+  } : null;
+}
 function choixRegion(id: number): Choix[] {
   if (map.statuts.get(id) !== "possede") return [];
   // audit D42 (Thomas, 24/12 8 h 51 : « Oui, tout avec tes conseils ») : pendant un chantier, la citadelle propose
   // encore les escouades ; une levée d'escouade n'occupe pas la place du chantier
-  if (jeu.placesLibres(id) <= 0) return id === map.citadelle ? choixEscouades(id) : [];
+  // D453 : et le passage d'âge, une recherche, qui n'occupe pas non plus la place du chantier
+  if (jeu.placesLibres(id) <= 0) return id === map.citadelle ? [choixAge(), ...choixEscouades(id)].filter((c): c is Choix => !!c) : [];
   const f = map.fiches[id];
   if (id === map.citadelle) {
     // deux chantiers à la citadelle (Deuxième artisan) : un bâtiment déjà en chantier n'est pas proposé une seconde fois
@@ -1608,11 +1617,8 @@ function choixRegion(id: number): Choix[] {
       });
     }
     // C116 : le passage à l'âge suivant se recherche aussi depuis la citadelle
-    const as = dev.actif("arbre") ? arbre?.ageSuivant() : null;
-    if (as) ch.push({
-      picto: as.t.picto, style: "couleur", nom: tr(as.t.nom), detail: tr(as.t.desc), duree: dureeRecherche(as.t), prix: arbre!.prixDe(as.t), bloque: as.raison, cases: as.cases, action: tr("Rechercher"),
-      valider: () => { if (arbre?.lancer(as.t)) son.jouer("chantier_lance"); },
-    });
+    const age = choixAge();
+    if (age) ch.push(age);
     // C381 (Thomas, 2026-12-20 18 h 16 et 18 h 22) : mission 1, Prospecter visible mais grisé, avec un cadenas
     const m1 = jeu.mode === "campagne" && jeu.mission === 1;
     const verrouM1 = (picto: string, nom: string): Choix => ({ picto, nom: tr(nom), detail: tr("Se débloque au chapitre 2."), duree: 0, sansDuree: true, prix: {}, verrou: tr("Chapitre 2"), bloque: tr("Se débloque au chapitre 2."), valider: () => {} });
@@ -2014,12 +2020,12 @@ function jeuTap(mx: number, my: number): void {
     const [dx, dy] = cam.toMap(...posDeuil());
     if (Math.hypot(mx - dx, my - dy) < 30 / cam.k) { jeu.mortsAlerte = 0; son.jouer("ui_clic"); return; }
   }
-  // D453 (Thomas, 2027-01-01) : le blason de l'âge ouvre l'arbre sur l'âge suivant, fiche dépliée (D143 : la roue de la citadelle)
+  // D453 (Thomas, 2027-01-01, 17 h 52) : le blason de l'âge ouvre la roue de la citadelle sur le passage d'âge, ruban déplié
   if (agePret()) {
     const [ax, ay] = cam.toMap(...posAgePret());
     if (Math.hypot(mx - ax, my - ay) < 30 / cam.k) {
-      const as = arbre?.ageSuivant();
-      if (as) { son.jouer("ui_clic"); return arbre!.ouvrirSur(as.t, cam.rx, cam.ry, cam.rw, cam.rh); }
+      son.jouer("ui_clic");
+      return ouvrirRoueAge();
     }
   }
   // losange de l'événement critique au-dessus de la citadelle : le toucher ouvre l'événement
@@ -2205,6 +2211,19 @@ function jeuTap(mx: number, my: number): void {
   // roue en direct (Thomas, 2026-12-22 10 h 27) : elle se refait sur place quand ses choix changent
   radial.source = () => (map.selected === id ? choixPour(id).map(fin) : []);
   ouvrirRoue(id, sx, sy, ch);
+}
+
+/** D453 : la roue de la citadelle, le ruban du passage d'âge déjà déplié. */
+function ouvrirRoueAge(): void {
+  const id = map.citadelle;
+  if (!radial || id < 0) return;
+  escouadeChoisie = null;
+  radial.fermer();
+  map.select(id);
+  const ch = choixPour(id);
+  radial.source = () => (map.selected === id ? choixPour(id) : []);
+  const [sx, sy] = map.centreEcran(id, cam);
+  ouvrirRoue(id, sx, sy, ch.map((c) => (c.passage ? { ...c, deplie: true } : c)));
 }
 
 let rafraichirRoue = 0;
@@ -8179,6 +8198,7 @@ document.addEventListener("visibilitychange", () => {
     // pause du joueur ; elle reste au retour, jusqu'à ce qu'il relance (le son se coupe dans son.ts, et une image ne
     // fait jamais avancer le temps de plus de 0,1 s : rien n'est rattrapé)
     horloge.enPause = true;
+    horloge.vitesse = VITESSES[0];
     sauver();
     void stats.flush();
   }

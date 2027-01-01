@@ -268,20 +268,6 @@ export class ArbreTechno {
     this.horloge.bloquer("arbre", false);
   }
 
-  /** D453 (Thomas, 2027-01-01) : l'arbre s'ouvre sur cette recherche, sa fiche déjà dépliée à droite. */
-  ouvrirSur(t: Techno, rx: number, ry: number, rw: number, rh: number): void {
-    this.onglet = t.onglet;
-    this.choisi = t;
-    this.dernierToucher = null;
-    // le même toucher finit en « clic » sur la pastille apparue sous le doigt : il ne doit rien choisir d'autre
-    const avaler = (e: Event): void => { e.stopPropagation(); e.preventDefault(); };
-    this.root.addEventListener("click", avaler, true);
-    setTimeout(() => this.root.removeEventListener("click", avaler, true), 350);
-    this.ouvrir(rx, ry, rw, rh);
-    const b = this.stage.querySelector<HTMLElement>(`[data-id="${t.id}"]`);
-    if (b) this.stage.scrollTop += b.getBoundingClientRect().top + b.offsetHeight / 2 - this.stage.getBoundingClientRect().top - this.stage.clientHeight / 2;
-  }
-
   basculer(rx: number, ry: number, rw: number, rh: number): void {
     if (this.ouvert) this.fermer();
     else this.ouvrir(rx, ry, rw, rh);

@@ -2,7 +2,8 @@
  * Fenêtre d'événement « parchemin » v7 (fil événements, maquette claude/maquettes_menus/parchemins_s01 ; Thomas :
  * « Gratuit en noir, puis implémente », 2026-12-17). Le temps s'arrête. À gauche la gravure à l'encre de la fiche,
  * à droite la ligne du dessus, le titre, le récit, puis un billet par option : coût, factions, Peur. L'option
- * gratuite (bord rouge) est la dernière et la plus pénalisante. Gravures retirées le 2026-12-17 (Thomas : « on dirait du
+ * gratuite est la dernière. D457 (Thomas, 2027-01-01 : « ne pas induire les choix ») : toutes les options ont le même fond,
+ * le même bord et une seule encre, gains, pertes et flèches compris ; le vert et le rouge restent sur la conséquence. Gravures retirées le 2026-12-17 (Thomas : « on dirait du
  * paint ») : sans image, la colonne disparaît ; le code les reprendra dès qu'un define __GRAVURES__ existe. Le parchemin s'use selon la fiche (usure 0 à 3) :
  * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
@@ -62,11 +63,10 @@ const CSS = `
 .evt .grd>.nm{line-height:1.25}
 .evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:14px;color:#8a6c48;padding:0 20px 0 24px;margin:14px 0 2px}
 .evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
-.evt .leg .k{grid-column:3}.evt .leg .k.g{grid-column:5;color:#3f7a2e}.evt .leg .f{grid-column:7/10;margin:0 6px}.evt .leg .p{grid-column:11}
+.evt .leg .k{grid-column:3}.evt .leg .k.g{grid-column:5}.evt .leg .f{grid-column:7/10;margin:0 6px}.evt .leg .p{grid-column:11}
 .evt .bil{box-sizing:border-box;width:100%;min-height:58px;padding:12px 20px;margin:0 0 10px;background:#f6eedb;box-shadow:0 2px 3px rgba(70,50,30,.35);border:0;border-left:4px solid #8a6c48;font:inherit;font-size:20px;color:#2a1f16;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
 .evt .bil.reac{display:block;text-align:center}
 .evt .bil:nth-child(odd){transform:rotate(-.35deg)}.evt .bil:nth-child(even){transform:rotate(.3deg)}
-.evt .bil.free{border-left-color:#9b2a1e;background:#efe2cc}
 .evt .bil:hover:not(:disabled){background:#fbf4e4;box-shadow:0 3px 6px rgba(70,50,30,.45)}
 .evt .bil.choisie{background:#fff7e3;box-shadow:0 0 0 2px #8e2219,0 3px 8px rgba(70,50,30,.5)}
 .evt .bil:disabled{cursor:default;opacity:.55}
@@ -86,6 +86,7 @@ const CSS = `
 .evt .fx svg{flex:none}.evt .fx.trois svg,.evt .tel .fx.trois svg{width:22px;height:22px}.evt .fx.trois b{letter-spacing:-3px;padding-right:3px}
 .evt .fx.vide{color:#c2ab86;font-size:22px}
 .evt .ok{color:#3f6b2a}.evt .ko{color:#9b2a1e}
+.evt .bil .ok,.evt .bil .ko{color:#4a3826}.evt .bil .cc.gain,.evt .bil .cc.perte{color:#2a1f16}
 .evt .sep{justify-self:center;width:1px;height:26px;background:rgba(120,90,60,.5)}
 .evt .pied{margin-top:4px;font-size:14px;font-style:italic;color:#7a6146;min-height:22px;display:flex;justify-content:flex-end}
 .evt .pied{height:44px;min-height:0;align-items:center}
@@ -101,7 +102,7 @@ const CSS = `
 .evt .bil.marque2.choisie{box-shadow:0 3px 8px rgba(70,50,30,.5)}
 .evt .bil.marque3.choisie{background:#2a1f16;color:#f4ead2;box-shadow:0 3px 8px rgba(40,25,15,.55);border-left-color:#c9a45a}
 .evt .bil.marque3.choisie .sep{background:rgba(244,234,210,.35)}
-.evt .bil.marque3.choisie .cc{color:#f4ead2}
+.evt .bil.marque3.choisie .cc:not(.non),.evt .bil.marque3.choisie .fx b{color:#f4ead2}
 .evt .bil.marque3.choisie>span:not(.nm):not(.sceau){filter:brightness(1.9) saturate(.8)}
 .evt .bil .sceau.v3{right:14px;bottom:-12px;font-size:15px;color:#2a1f16;background:#e9d9b8;padding:3px 26px 4px;min-width:42%;text-align:center;box-sizing:border-box;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.3);animation:mq .25s ease-out}
 @keyframes mq{from{opacity:0;transform:translateY(4px)}}
@@ -256,7 +257,7 @@ export class FenetreEvenement {
       const [nom, cout, eff] = o;
       const b = document.createElement("button");
       const cles = Object.keys(cout);
-      b.className = `bil grd${cles.length ? "" : " free"}`;
+      b.className = "bil grd";
       // l'action à gauche, coût | factions | Peur à droite sur la même ligne (Thomas, 2026-12-17 21 h 59, remplace « dessous »)
       const n = document.createElement("span");
       n.className = "nm";
@@ -529,7 +530,7 @@ export class FenetreEvenement {
       const t = b.firstElementChild;
       b.innerHTML = "";
       if (t) b.appendChild(t);
-      b.classList.remove("grd", "free");
+      b.classList.remove("grd");
     });
     this.ajuster();
   }
@@ -552,7 +553,7 @@ export class FenetreEvenement {
       const t = b.firstElementChild;
       b.innerHTML = "";
       if (t) b.appendChild(t);
-      b.classList.remove("grd", "free");
+      b.classList.remove("grd");
     });
     // une rangée : gravure | texte | schéma ; le bouton dessous, sur toute la largeur
     const rang = document.createElement("div");
@@ -589,7 +590,7 @@ export class FenetreEvenement {
       const t = b.firstElementChild;
       b.innerHTML = "";
       if (t) b.appendChild(t);
-      b.classList.remove("grd", "free");
+      b.classList.remove("grd");
     });
     const ch = document.createElement("div");
     ch.className = "choix";
