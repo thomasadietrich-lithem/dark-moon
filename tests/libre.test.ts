@@ -469,3 +469,7 @@ test("D379 : « Le cordeau » garde assez de régions ouvertes pour ses six bras
 test("D443 : aucune bande d'une partie libre ne naît derrière une région encore fermée (« Qui a ouvert la porte ? », 930131)", () => {
   for (const g of [930131, 900093, 900546, 900703, 902633, 903893]) assert.deepEqual(problemes(genererPartie(g)), [], `graine ${g}`);
 });
+
+test("D448 : aucune histoire libre ne commence avant l'âge des premières escouades (Thomas, 1er janvier 2027)", () => {
+  for (const tr of TRAMES) assert.ok(ESCOUADES_PAR_AGE[tr.depart?.age?.[0] ?? 1] > 0, `${tr.id} : des ennemis peuvent venir, aucun soldat à recruter`);
+});
