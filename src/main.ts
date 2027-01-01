@@ -1,3 +1,4 @@
+import { regionDepart } from "./core/recolte";
 import { noterGagneeC2 } from "./ui/menu_c2";
 import { bilanDeparts, bilanMorts } from "./core/morts";
 import { CADEAUX, type RegentId } from "./data/regents";
@@ -5245,7 +5246,7 @@ function combats(): void {
       }
     }
     const rendue = a.origine === "sacrifice" ? jeu.sacrifice?.region : undefined;
-    let depart = rendue ?? (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
+    let depart = regionDepart(a.tuile, rendue, (a as { origine_biome?: string }).origine_biome === "lande", landeProche());
     // D432 : l'embuscade sort d'une région voisine de la charrette, ou de celle d'après, pas encore à vous ; sinon de sa lande
     if ((a.but as string) === "escorte" && jeu.escorte) {
       const libre = (r: number): boolean => !map.statuts.get(r) && !map.fermees.has(r) && map.fiches[r].biome !== "lac" && !B.bandes.some((b) => b.pv > 0 && b.tuile === r);
@@ -5254,7 +5255,7 @@ function combats(): void {
     // D441 : la bande retranchée tient SA région, même encore fermée au joueur
     if ((a.but as string) !== "garder") {
       if (map.fermees.has(depart)) depart = landeProche() ?? caseApparition() ?? depart;
-      depart = horsTerritoire(depart, (a as { interieur?: boolean }).interieur);
+      depart = horsTerritoire(depart, rendue !== undefined || (a as { interieur?: boolean }).interieur);
       depart = sortieLibre(depart);
     }
     const b = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), depart, horloge.jour);

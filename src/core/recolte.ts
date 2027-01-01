@@ -52,3 +52,8 @@ export function finirNuit(e: EtatRecolte, jour: number): number[] {
   e.jour = jour + RECOLTE.entre; e.auPlusTard = jour + RECOLTE.patience;
   return bandes;
 }
+
+/** D'où sort une attaque écrite : la région rendue à la lande d'abord, sinon la lande la plus proche si c'est demandé, sinon sa région écrite. */
+export function regionDepart(ecrite: number, rendue: number | undefined, parLaLande: boolean, lande: number | null | undefined): number {
+  return rendue ?? (parLaLande ? lande ?? ecrite : ecrite);
+}
