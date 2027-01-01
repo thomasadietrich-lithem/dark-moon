@@ -199,8 +199,10 @@ class Cerveau {
     this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
     this.armee.ponts = m.type === "tenir_ponts" ? (this.p.jeu().ponts?.ponts ?? []).filter((x) => !x.passe).map((x) => x.region) : [];
     const J = this.p.jeu(), F = J.feux_corvaux, P = J.premierMalade;
-    this.armee.insister = m.type === "partage";
+    this.armee.insister = m.type === "partage" || m.type === "cloche";
     this.armee.pousser = m.type === "marche" ? (this.p.animes().etat.pousser ?? []).slice(0, 1) : m.type === "feux" && F && m.cotes ? [m.cotes[F.cote]]
+      : m.type === "deplacer" ? [this.p.animes().etat.aGarder].filter((r): r is number => r !== undefined)
+      : m.type === "cloche" ? this.p.ecouter()
       : m.type === "partage" ? (this.p.animes().etat.hameaux ?? []).slice(0, 1)
       : m.type === "camp_nuit" && J.camp?.region !== undefined && !(J.camp.sorties > 0 && !J.bataille.bandes.some((b) => b.pv > 0 && J.camp!.bandes.includes(b.id) && b.cible === J.camp!.region)) ? [J.camp.region]
       : m.type === "sacrifice" && J.sacrifice?.finie ? [J.sacrifice.region]
@@ -226,6 +228,14 @@ class Cerveau {
       toucher(t.region, t.vers);
       return;
     }
+  }
+  /** D465 : où installer le village : la région la plus proche de la citadelle, pour la garder. */
+  private installer(): (Envie | null)[] {
+    const map = this.p.map(), loin = (r: number): number => Math.hypot(map.fiches[r].x - map.fiches[map.citadelle].x, map.fiches[r].y - map.fiches[map.citadelle].y);
+    return (this.p.animes().etat.places ?? []).sort((a, b) => loin(a) - loin(b)).slice(0, 1).map((id) => {
+      const c = this.p.choixPour(id).find((x) => x.nom === "Installer le village ici" && !x.bloque);
+      return c ? { nom: `${c.nom} ${id}`, prix: c.prix, garder: true, faire: () => { c.valider(); return true; } } : null;
+    });
   }
   /** D441 : la région à rendre à la lande : plutôt celle dont il se passe le mieux ; puis l'Herboristerie. */
   private sacrifier(): (Envie | null)[] {
@@ -308,6 +318,7 @@ class Cerveau {
     if (t === "recolte") return [jeu.escouades.length ? null : d.escouade(true)];
     if (t === "routes_mal") { this.fermerRoutes(); return []; }
     if (t === "sacrifice") return this.sacrifier();
+    if (t === "deplacer" && jeu.demenagement?.vers === undefined) return this.installer();
     if (t === "tenir_ponts") return [jeu.escouades.length < 2 ? d.escouade(true) : null];
     if (t === "piste") {
       // D441 : vers une région voisine d'une trace fraîche d'abord, comme le dit l'étiquette

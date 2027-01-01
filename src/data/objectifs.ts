@@ -2,6 +2,7 @@
  * Objectifs de la mission : successifs, un seul actif à la fois ; le dernier fait gagner. Les textes viennent du
  * scénario de la mission (src/data/scenarios/s0N.ts).
  */
+import { DEPLACER } from "./village";
 import type { EtatPonts } from "../core/ponts_gardes";
 import { feuxFinis } from "../core/feux";
 import { PONTS_GARDES } from "./maladie";
@@ -73,6 +74,8 @@ export interface EtatObjectif {
   malade?: { entendus: number[]; indices: string[]; trouve?: boolean };
   /** Campagne 2, « La route du seigle » : hameaux qui ont eu leur réponse ; la nuit des charrettes. */
   hameauxVus?: number;
+  village?: { vers?: number; arrive?: boolean; garde: number; finie?: boolean };
+  famillesTrouvees?: number;
   nuitCharrettes?: { finie: boolean; venue: boolean; perdu: boolean; pille: boolean };
   /** Campagne 2 : les deux ponts à tenir. */
   ponts?: EtatPonts;
@@ -215,6 +218,8 @@ function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: 
   if (m?.type === "feux") { const but = m.but ?? 2; return { but, mesure: (e) => (e.feux && feuxFinis(e.feux, but) ? but : e.feux?.arretees ?? 0) }; }
   if (m?.type === "premier_malade") return { but: 1, mesure: (e) => (e.malade?.trouve ? 1 : 0), encore: (e) => (!e.malade || e.malade.trouve ? null : e.malade.entendus.length ? "Chercher la région qui convient aux indices" : "Envoyer l'escouade chez un témoin") };
   if (m?.type === "partage") { const but = (m as { hameaux?: unknown[] }).hameaux?.length ?? 3; return { but, mesure: (e) => Math.min(but, e.hameauxVus ?? 0), encore: () => "Envoyer l'escouade dans chaque hameau pour y donner des sacs" }; }
+  if (m?.type === "deplacer") return { but: DEPLACER.garde, reste: true, mesure: (e) => (e.village?.finie ? DEPLACER.garde : Math.min(DEPLACER.garde - 1, Math.floor(e.village?.garde ?? 0))), encore: (e) => (e.village?.vers === undefined ? "Choisir la région où installer le village" : e.village.arrive ? null : "Le village est en route") };
+  if (m?.type === "cloche") { const but = m.but ?? 3; return { but, mesure: (e) => Math.min(but, e.famillesTrouvees ?? 0) }; }
   if (m?.type === "camp_nuit") return { but: 1, mesure: (e) => (e.nuitCharrettes?.finie ? 1 : 0), encore: (e) => (e.nuitCharrettes?.perdu ? "D'autres charrettes arrivent du grenier" : e.nuitCharrettes?.pille ? "Chasser la bande qui pille les charrettes" : e.nuitCharrettes?.venue ? null : "Placer l'escouade avec les charrettes avant la lune rouge") };
   if (m?.type === "recolte") { const but = m.but ?? 9; return { but, mesure: (e) => Math.min(but, e.racine4?.racines ?? 0), encore: () => "Attendre la prochaine nuit, et battre les squelettes réveillés" }; }
   if (m?.type === "routes_mal") { const but = m.but ?? 40; return { but, reste: true, mesure: (e) => Math.min(but, e.racine4?.joursRoutes ?? 0) }; }

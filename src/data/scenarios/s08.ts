@@ -5,14 +5,16 @@ import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 
 const VILLAGES = [17, 21];
 
+type Mesure = Scenario["objectifs"][number]["mesure"];
+
 export const S08: Scenario = {
-  id: "s08", revision: 9, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 10, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous ramène dans la plaine du duc, où deux landes sont intactes.",
   fin_texte: "Trois villages qui ne se parlent pas ont rechuté le même jour. Un mal passe d'un voisin à l'autre : comment celui-ci a-t-il pu frapper partout à la fois ?",
-  depart: { or: 55, bois: 40, nourriture: 45, population: 16, argile: 0 },
-  age_depart: 3, base_depart: { maisons: 2, depot_nourriture: 1, depot_bois: 1 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },
+  depart: { or: 55, bois: 40, nourriture: 45, population: 16, argile: 0, pierre: 10 },
+  age_depart: 3, base_depart: { maisons: 2, depot_nourriture: 1, depot_bois: 1, depot_pierre: 1 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 257 },
   carte: citadelle("plaine_3", 30),
@@ -21,7 +23,7 @@ export const S08: Scenario = {
   cases_depart: [{ region: 31, niveau: 1 }, { region: 18, niveau: 2 }, { region: 28, niveau: 1 }],
   // D321 (AUDIT, 30/12) : un joueur lent perdait ses terres avant d'avoir une escouade
   paix_jours: 90, contact_jours: 60, bandes_max: [[0, 2], [6, 3]], plafond_cranes: [[0, 1], [5, 2], [10, 3]], surprises_max: 2, foyers: [10, 43],
-  recherches_bloquees: { ids: ["age4"] },
+  recherches_bloquees: { ids: ["age5"] },
   maladie: {
     infectees: VILLAGES.map((region) => ({ region })), landes: [16, 33], remedes: 3,
     villages: VILLAGES.map((region) => ({ region, remedes: 2, habitants: 2, brulable: false })),
@@ -41,6 +43,9 @@ export const S08: Scenario = {
     { id: "sauver", texte: "Sauver deux des régions retombées malades", categorie: "eco", mesure: { type: "soigner_rechutes", but: 2 }, action_attendue: "construction" },
     // D441 (Thomas, 1/1, « Oui, les deux idées ») : ils s'éloignent des soldats ; les placer derrière eux, jamais devant
     { id: "marche", texte: "Guider les malades jusqu'à l'Herboristerie de l'est, sans combat", categorie: "mil", mesure: { type: "marche", depart: 17, vers: 33, evite: [9, 16, 35, 41, 42] }, action_attendue: "combat" },
+    // D465 (Thomas, 1/1, « Oui, les deux chapitres ») : l'Âge IV, puis un village entier à installer ailleurs
+    { id: "age4", texte: "Atteindre l'Âge IV", categorie: "eco", mesure: { type: "age", but: 4 }, action_attendue: "construction" },
+    { id: "deplacer", texte: "Installer le village ailleurs et le garder trente jours", categorie: "mil", mesure: { type: "deplacer", villages: VILLAGES } as Mesure, action_attendue: "combat" },
     { id: "ponts", texte: "Tenir le pont du nord et le pont du sud", categorie: "mil", mesure: { type: "tenir_ponts", ponts: [{ region: 19, dehors: 9 }, { region: 31, dehors: 42 }] }, action_attendue: "combat" },
     { id: "sauver2", texte: "Sauver encore deux régions de la seconde vague", categorie: "eco", mesure: { type: "soigner_rechutes", but: 2, vague: 2 }, action_attendue: "construction" },
   ],
@@ -62,11 +67,22 @@ export const S08: Scenario = {
     { id: "c2_bonne_dose", objectif: "villages", moment: "debut", delai_jours: 35 },
     { id: "c2_sacs", objectif: "villages", moment: "debut", delai_jours: 75 },
     { id: "c2_rechutes", objectif: "visions", moment: "fin", obligatoire_avant: "sauver" },
+    { id: "c2_village_vide", objectif: "deplacer", moment: "fin", obligatoire_avant: "sauver2" },
     { id: "c2_rechutes2", objectif: "ponts", moment: "fin", obligatoire_avant: "sauver2" },
     // avant la nuit des morts : brûler ou enterrer les corps retire une bande
     { id: "c2_mort_grange", objectif: "sauver2", moment: "debut", delai_jours: 12, obligatoire_avant: "_fin" },
   ],
   evenements: [
+    {
+      // l'indice est là, et personne ne le dit : ceux qui sont partis ne retombent pas
+      id: "c2_village_vide", t: "Le village vide", th: "peuple", ty: "K", gravure: "bat_maisons",
+      tx: "La guérisseuse Hersende a compté les familles du village déplacé : personne n'est retombé malade. Elles demandent à retourner chercher ce qu'elles ont laissé là-bas.",
+      o: [
+        ["Les laisser y retourner", {}, { p: -1 }, { retour: { jours: [12, 18], ecran: true, maladie: { infecter: 1 }, texte: "Vous avez laissé les familles retourner à l'ancien village. Elles ont rapporté leurs coffres et leurs jarres, et l'une d'elles est retombée malade." } }],
+        ["Leur donner de quoi recommencer", { bois: 12, nou: 8 }, { c: 1 }, { retour: { jours: [12, 18], texte: "Vous avez donné du bois et du pain frais aux familles du village. Trois semaines plus tard, personne n'y est malade, et Hersende ne sait pas pourquoi." } }],
+        ["Brûler l'ancien village", {}, { p: 1, c: -1 }, { retour: { jours: [12, 18], texte: "Vous avez brûlé l'ancien village. Les familles ont regardé leurs maisons tomber, et personne n'est retombé malade." } }],
+      ],
+    },
     {
       id: "c2_greniers", t: "Les greniers du duc", th: "nob", ty: "K", gravure: "bat_donjon",
       tx: "Deux greniers du duc dominent la plaine, pleins et gardés jour et nuit. Les gardes n'ouvrent à personne et disent que ce grain est pour vous.",

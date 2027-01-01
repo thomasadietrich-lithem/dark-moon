@@ -96,6 +96,8 @@ export interface EtatGuide {
   /** « sacrifice » : régions que le joueur peut rendre à la lande, puis celle qu'il a rendue. */
   tetesMal?: number[]; aRendre?: number[]; rendue?: number;
   /** « partage » : hameaux à visiter ; « camp_nuit » : où dorment les charrettes, et les bandes qui viennent. */
+  /** « deplacer » : régions où installer le village, puis celle à garder ; « cloche » : où écouter. */
+  places?: number[]; aGarder?: number; aEcouter?: number[];
   hameaux?: number[]; camp?: { region?: number; bandes: number[] };
   /** Les trois côtés d'où viennent les squelettes de Corvaux. */
   cotes?: number[];
@@ -431,6 +433,8 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     if (e.bandes.includes(e.rendue)) return mener([e.rendue], e);
     return e.occupee(e.rendue) || e.mal?.landes.find((l) => l.id === e.rendue)?.cueillette ? mener([e.rendue], e) : { ...rien(), chemin: [`${ROUE}[data-picto="herboristerie"]`], cases: [e.rendue] };
   },
+  deplacer: (_, e) => (e.aGarder === undefined ? { ...rien(), chemin: [`${ROUE}[data-picto="maison"]`], cases: e.places ?? [] } : mener([e.aGarder], e)),
+  cloche: (_, e) => mener(e.aEcouter ?? [], e),
   partage: (_, e) => mener(e.hameaux ?? [], e),
   camp_nuit: (_, e) => mener(e.camp?.bandes.length ? e.camp.bandes : e.camp?.region !== undefined ? [e.camp.region] : [], e),
   premier_malade: (_, e) => mener(e.temoins ?? [], e),
@@ -497,6 +501,8 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "familles": case "marche": return ["population"];
     case "visions": case "feux": return ["#crane"];
     case "recolte": case "sacrifice": return ["mandragore"];
+    case "deplacer": return ["maison"];
+    case "cloche": return ["population"];
     case "partage": return ["nourriture"];
     case "camp_nuit": return ["#lune"];
     case "routes_mal": return ["main_tachee"];

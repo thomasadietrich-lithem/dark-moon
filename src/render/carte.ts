@@ -714,6 +714,14 @@ export class AnimatedMap {
     const x = Math.round(mx), y = Math.round(my);
     return x >= 0 && y >= 0 && x < MW && y < MH && this.fosses![y * MW + x] === 1;
   }
+  /** Ce trajet passe-t-il sur le tablier d'un pont ? */
+  passePont(pts: [number, number][]): boolean {
+    return pts.slice(1).some(([x, y], i) => {
+      const [a, b] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(x - a, y - b) / 6));
+      for (let k = 0; k <= n; k++) { const X = a + ((x - a) * k) / n, Y = b + ((y - b) * k) / n; if (this.sousPont(X, Y)) return true; }
+      return false;
+    });
+  }
   surEau(mx: number, my: number): boolean {
     const x = Math.round(mx), y = Math.round(my);
     if (!this.eau || x < 0 || y < 0 || x >= MW || y >= MH) return false;

@@ -16,6 +16,7 @@ import type { EtatFeux } from "./feux";
 import type { EtatMalade } from "./premier_malade";
 import type { EtatRecolte } from "./recolte";
 import type { EtatCamp, EtatPartage } from "./seigle";
+import type { EtatCloche, EtatDemenagement } from "./village";
 import type { EtatRoutes } from "./routes_mal";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
@@ -445,6 +446,9 @@ export class Jeu {
   premierMalade?: EtatMalade;
   /** Campagne 2, « La route du seigle » : sacs donnés aux hameaux, et charrettes rangées pour la nuit. */
   partage?: EtatPartage;
+  /** Campagne 2 : village installé ailleurs ; familles que Colin cherche avec sa cloche. */
+  demenagement?: EtatDemenagement;
+  cloche?: EtatCloche;
   camp?: EtatCamp;
   /** Campagne 2, « La racine » : récolte de nuit, routes du mal, région rendue à la lande. */
   recolte?: EtatRecolte;
@@ -500,7 +504,7 @@ export class Jeu {
   /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
   enPause(tuile: number): boolean {
     return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.perdues ?? []).includes(tuile) || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile]
-      || !!this.routesMal?.fermees.some((f) => f.loin === tuile) || this.sacrifice?.region === tuile;
+      || !!this.routesMal?.fermees.some((f) => f.loin === tuile) || this.sacrifice?.region === tuile || (!!this.demenagement && !this.demenagement.finie && this.demenagement.vers === tuile);
   }
   /** D141 : le bâtiment de cette case ne produit pas en ce moment (hiver pour champs et pêcheurs, Lune Noire, pause). */
   caseArretee(tuile: number): boolean {
