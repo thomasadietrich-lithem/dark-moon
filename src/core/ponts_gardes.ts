@@ -28,7 +28,8 @@ export function avancerPonts(e: EtatPonts, jour: number, gardee: (region: number
   if (pontsTenus(e)) return [];
   if (e.reprend !== undefined) {
     if (jour < e.reprend) return [];
-    Object.assign(e, pontsNeufs(e.objectif, e.ponts, jour));
+    // le compte reprend où il s'était arrêté
+    e.ponts = pontsNeufs(e.objectif, e.ponts, jour).ponts;
     delete e.reprend;
     return [];
   }
@@ -39,7 +40,7 @@ export function avancerPonts(e: EtatPonts, jour: number, gardee: (region: number
     p.vide += dt;
     if (p.vide >= PONTS_GARDES.patience) { p.passe = true; out.push(p); }
   }
-  // les deux ponts passés : il faut recommencer, sinon laisser faire suffirait
-  if (e.ponts.every((p) => p.passe)) { e.jours = 0; e.reprend = jour + PONTS_GARDES.retour; }
+  // les deux ponts passés : le compte s'arrête jusqu'aux malades suivants, sinon laisser faire suffirait
+  if (e.ponts.every((p) => p.passe)) { e.jours = Math.max(0, e.jours - PONTS_GARDES.patience); e.reprend = jour + PONTS_GARDES.retour; }
   return out;
 }

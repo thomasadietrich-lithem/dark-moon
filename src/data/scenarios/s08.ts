@@ -94,12 +94,12 @@ export const S08: Scenario = {
     },
     {
       id: "c2_rechutes", t: "Le jour des rechutes", th: "peuple", ty: "K", gravure: "lie_cimetiere",
-      tx: "Ce matin, dans trois régions, des malades que vous aviez soignés sont retombés. La guérisseuse Hersende comprend que la racine endort le mal sans le guérir.",
+      tx: "Ce matin, dans plusieurs régions, des malades que vous aviez soignés sont retombés. La guérisseuse Hersende comprend que la racine endort le mal sans le guérir.",
       o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 3, mort: 100 } } }]],
     },
     {
       id: "c2_rechutes2", t: "La seconde vague", th: "peuple", ty: "K", gravure: "lie_cimetiere",
-      tx: "Le mal revient dans trois régions. La guérisseuse Hersende n'a plus assez de racine pour des doses entières, et les familles attendent déjà devant sa porte.",
+      tx: "Le mal revient dans plusieurs régions. La guérisseuse Hersende n'a plus assez de racine pour des doses entières, et les familles attendent déjà devant sa porte.",
       o: [
         ["Couper chaque dose en deux", {}, {}, { maladie: { remedes: 2, rechute: { duree: 40, regions: 3, mort: 100 } }, retour: { jours: [20, 30], avec_morts: true, ecran: true, morts: 1, texte: "Vous avez coupé les doses en deux, et plus de familles ont été servies. Une vieille femme n'a pas survécu à la moitié de la sienne." } }],
         ["Servir d'abord ceux qui travaillent", {}, { p: 2, m: 1 }, { gain: { nou: 12 }, maladie: { rechute: { duree: 60, regions: 3, mort: 100 } }, retour: { jours: [20, 30], texte: "Vous avez servi d'abord ceux qui travaillent, et les champs sont semés. Les familles des vieux malades ne vous saluent plus." } }],

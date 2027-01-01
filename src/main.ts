@@ -4295,9 +4295,9 @@ function pontsDuJour(m: { type?: string; ponts?: { region: number; dehors: numbe
   for (const p of avancerPonts(jeu.ponts, jour, escouadePosee)) {
     son.jouer("alarme");
     journal.ajouter("alerte", tr("Ils ont passé le pont"), tr("Une de vos régions tombe malade avant les autres."));
-    // la plus proche de ce pont ; jamais plus de trois malades à la fois
+    // la plus proche de ce pont ; jamais plus de malades à la fois que dans une vague
     const nous = [...map.statuts].filter(([r, st]) => st === "possede" && r !== map.citadelle).map(([r]) => r);
-    if (nous.filter((r) => maladie.infectee(r)).length >= 3) continue;
+    if (nous.filter((r) => maladie.infectee(r)).length >= maladie.limiteMalades()) continue;
     for (const r of nous.sort((a, b) => graphe.distance(a, p.region) - graphe.distance(b, p.region) || a - b)) {
       if (maladie.infectee(r)) continue;
       maladie.infecterRegion(r);
@@ -4311,7 +4311,7 @@ function dessinerAuxPonts(t: number): void {
   if (!e || e.reprend !== undefined || pontsTenus(e) || OBJECTIFS[jeu.objectif]?.id !== e.objectif) return;
   dessinerFamilles(ctx, e.ponts.filter((p) => !p.passe).map((p) => {
     const a = map.centreEcran(p.dehors, cam), b = map.centreEcran(p.region, cam), garde = escouadePosee(p.region), n = resteAuPont(p);
-    return { x: a[0] + (b[0] - a[0]) * 0.22, y: a[1] + (b[1] - a[1]) * 0.22, cachee: false, gauche: b[0] < a[0], marche: false, texte: garde ? tr("Malades retenus") : tr("Pont vide : {n} j").replace("{n}", String(n)) };
+    return { x: a[0] + (b[0] - a[0]) * 0.32, y: a[1] + (b[1] - a[1]) * 0.32, cachee: false, gauche: b[0] < a[0], marche: false, texte: garde ? tr("Malades retenus") : tr("Pont vide : {n} j").replace("{n}", String(n)) };
   }), t, cam.zoom);
 }
 /** La nuit des morts : annoncée, puis une bande par région encore malade, et une venue de chaque lande. */

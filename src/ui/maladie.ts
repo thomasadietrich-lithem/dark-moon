@@ -64,6 +64,12 @@ export class Maladie {
     return l.length ? l : [...this.o.carte.statuts.keys()].filter((id) => id !== c.citadelle && this.aNous(id) && !(id in (m?.landes ?? {})) && libre(id));
   };
 
+  /** D444, règle 6 : régions malades à la fois dans une vague, trois au plus et la moitié de vos régions bâties, mais deux au moins (l'objectif en demande deux). */
+  limiteMalades(): number {
+    const n = [...this.o.jeu().batiments.keys()].filter((r) => this.aNous(r) && r !== this.contexte().citadelle).length;
+    return Math.max(2, Math.min(3, Math.floor(n / 2)));
+  }
+
   /** D314 : la dernière région saine qui donne de la nourriture (ou du bois) ; le mal l'épargne, le royaume peut toujours réagir. */
   private vitale = (id: number, aussi?: Set<number>): boolean => {
     const j = this.o.jeu(), b = j.batiments.get(id)?.produit;
@@ -314,10 +320,10 @@ export class Maladie {
       const autres = [...this.o.carte.statuts.keys()].filter((id) => id !== this.contexte().citadelle && this.aNous(id) && !(id in m.landes));
       const tri = [...new Set([...soignees, ...this.peuplees(), ...autres])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
       // D314 : la dernière région de nourriture ou de bois ne retombe que s'il n'y en a pas d'autre
-      const choisies = new Set<number>(encore);
-      for (const id of tri) if (choisies.size < e.rechute.regions && !this.vitale(id, choisies)) choisies.add(id);
-      // trois au moins, même vitales : c'est ce que demande la fin du chapitre
-      for (const id of tri) if (choisies.size < Math.min(3, e.rechute.regions)) choisies.add(id);
+      const choisies = new Set<number>(encore), max = Math.min(e.rechute.regions, this.limiteMalades());
+      for (const id of tri) if (choisies.size < max && !this.vitale(id, choisies)) choisies.add(id);
+      // deux au moins, même vitales : c'est ce que demande l'objectif
+      for (const id of tri) if (choisies.size < Math.min(2, max)) choisies.add(id);
       const l = [...choisies];
       m.mortRechute = e.rechute.mort;
       rechuter(m, l, jour, e.rechute.duree);
