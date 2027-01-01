@@ -62,15 +62,15 @@ export const LIGNES: Ligne[] = [
   // maisons », aux âges II et IV) : chaque niveau de Maisons loge davantage d'habitants
   { id: "urbanisme", nom: "Urbanisme", picto: "maison", onglet: "societe", groupe: "Chantiers", ages: [2, 4], effets: ["Chaque niveau de Maisons loge 3 habitants de plus.", "Chaque niveau de Maisons loge 6 habitants de plus."] },
   // Économie : nourriture
-  { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
+  { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Tous vos champs passent au niveau II.", "Tous vos champs passent au niveau III."] },
   { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
-  { id: "elevage", nom: "Élevage", picto: "t_elevage", onglet: "economie", groupe: "Nourriture", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Élevage II.", "Élevage III."] },
-  { id: "peche", nom: "Pêche", picto: "t_peche", onglet: "economie", groupe: "Nourriture", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Pêcheurs II.", "Pêcheurs III."] },
+  { id: "elevage", nom: "Élevage", picto: "t_elevage", onglet: "economie", groupe: "Nourriture", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Tous vos élevages passent au niveau II.", "Tous vos élevages passent au niveau III."] },
+  { id: "peche", nom: "Pêche", picto: "t_peche", onglet: "economie", groupe: "Nourriture", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Tous vos pêcheurs passent au niveau II.", "Tous vos pêcheurs passent au niveau III."] },
   // Campagne 2 (D302, Thomas, 2026-12-30 : « L'herboristerie doit apparaître dans l'arbre technologique »)
   { id: "herboristerie", nom: "Herboristerie", noms: ["Herboristerie"], picto: "herboristerie", onglet: "economie", groupe: "Santé", ages: [2], effets: ["Herboristerie : bâtie sur une lande à mandragore, elle prépare des remèdes."], maladie: true },
   // Économie : matériaux
-  { id: "bucheron", nom: "Bûcheronnage", picto: "t_bucheron", onglet: "economie", groupe: "Matériaux", ages: [1, 3, 5], effets: ["Scierie I dans les bois.", "Scierie II.", "Scierie III."] },
-  { id: "argiliere", nom: "Argilière", picto: "t_argiliere", onglet: "economie", groupe: "Matériaux", ages: [2, 3, 5], effets: ["Briqueterie I sur l'argile.", "Briqueterie II.", "Briqueterie III."], matiere: "argile" },
+  { id: "bucheron", nom: "Bûcheronnage", picto: "t_bucheron", onglet: "economie", groupe: "Matériaux", ages: [1, 3, 5], effets: ["Scierie I dans les bois.", "Toutes vos scieries passent au niveau II.", "Toutes vos scieries passent au niveau III."] },
+  { id: "argiliere", nom: "Argilière", picto: "t_argiliere", onglet: "economie", groupe: "Matériaux", ages: [2, 3, 5], effets: ["Briqueterie I sur l'argile.", "Toutes vos briqueteries passent au niveau II.", "Toutes vos briqueteries passent au niveau III."], matiere: "argile" },
   // C538 (Thomas, 2026-12-21 22 h 26) : carte de Thomas « Mine » : Taille de pierre à un seul niveau ; Mine I à l'âge IV, II à l'âge V, plus de III
   { id: "taille", nom: "Taille de pierre", picto: "t_taille", onglet: "economie", groupe: "Matériaux", ages: [3], effets: ["Carrière I sur les plateaux."], matiere: "pierre" },
   { id: "mine", nom: "Forge", picto: "t_mine", onglet: "economie", groupe: "Matériaux", ages: [4, 5], effets: ["Forge I sur les gisements de fer.", "Forge II."], matiere: "fer" },
@@ -92,6 +92,20 @@ export const MAITRES_ARTISANS = { prix: { or: 60, argile: 20 } as Prix, jours: 4
 
 /** Ressource propre à chaque âge, payée pour passer à l'âge suivant (Thomas, 2026-12-16 soir). */
 const RESSOURCE_AGE: Record<number, Stock> = { 1: "bois", 2: "argile", 3: "pierre", 4: "fer" };
+
+/**
+ * D461 / D467 (Thomas, carte du 2027-01-01 18 h 51 : « Oui, on le code ») : une recherche de niveau II ou III améliore
+ * d'un coup tous les bâtiments de sa ligne, sans rebâtir région par région. Ligne de l'arbre → bâtiment.
+ */
+export const LIGNES_ENTIERES: Record<string, string> = { champs: "champs", elevage: "elevage", peche: "pecheurs", bucheron: "scierie", argiliere: "briqueterie" };
+/** Prix : un peu d'or, et surtout des briques selon le nombre de bâtiments (le trop-plein de briques, D467). */
+export const PRIX_LIGNE_ENTIERE = { or: { 2: 10, 3: 20 } as Record<number, number>, briquesParBatiment: 4, briquesMin: 8, briquesMax: 20 };
+
+/** Prix d'une recherche de ligne entière, pour `nb` bâtiments de la ligne. */
+export function prixLigneEntiere(niveau: number, nb: number): Prix {
+  const p = PRIX_LIGNE_ENTIERE;
+  return { or: p.or[niveau] ?? p.or[3], argile: Math.min(p.briquesMax, Math.max(p.briquesMin, p.briquesParBatiment * nb)) };
+}
 
 function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "age") {
@@ -121,6 +135,8 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "pisteurs") return { or: 20 };
   // D415 (Thomas, 2026-12-31 15 h 37, « Ok ») : les maisons plus grandes de l'âge IV se paient en briques
   if (l.id === "urbanisme" && n === 2) return { or: 40, argile: 20 };
+  // D461 / D467 : les niveaux II et III des bâtiments de production améliorent toute la ligne d'un coup
+  if (n > 1 && l.id in LIGNES_ENTIERES) return prixLigneEntiere(n, 0);
   const p: Prix = { or: 10 + 15 * (age - 1) };
   // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
   // C568 (Thomas, 2026-12-22 11 h 24) : la Tour de guet (Défenses II, âge III) se paie en briques, pas en bois

@@ -1151,6 +1151,22 @@ export class Jeu {
     return finis;
   }
 
+  /**
+   * D461 / D467 : une recherche de niveau améliore d'un coup tous les bâtiments d'un type (id du bâtiment → niveau
+   * acquis). Ne baisse jamais un niveau ; un bâtiment en ruine ou en chantier suit dès qu'il est debout. Rend les régions changées.
+   */
+  monterLignes(niveaux: Record<string, number>): number[] {
+    const changees: number[] = [];
+    for (const [tuile, b] of this.batiments) {
+      const n = niveaux[b.id] ?? 0;
+      if (b.niveau <= 0 || b.niveau >= n) continue;
+      if (n >= 3) this.faits.niveau3++;
+      b.niveau = n;
+      changees.push(tuile);
+    }
+    return changees;
+  }
+
   /** Fixe le produit d'un bâtiment au moment de lancer sa construction (pour la production une fois fini). */
   prevoir(tuile: number, produit: Stock | null): void {
     const b = this.batiments.get(tuile);

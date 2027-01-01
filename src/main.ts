@@ -130,7 +130,7 @@ import { controleLieux } from "./render/lieux";
 import { dessinerFeuxPeur } from "./render/feux_peur";
 import { FEUX_PEUR } from "./data/feux_peur";
 import type { Chantier, Escouade } from "./core/jeu";
-import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
+import { ACQUIS_DEPART, LIGNE_BATIMENT, LIGNES_ENTIERES, MAITRES_ARTISANS, TECHNOS, niveauLigne, prixLigneEntiere } from "./data/technologies";
 import { REGARD } from "./data/regard";
 import { PICTO_SOURCE, IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
@@ -545,6 +545,22 @@ function pictoChantier(id: number, ch?: Chantier): string {
 
 const ROMAIN = ["", "I", "II", "III", "IV", "V"];
 
+/**
+ * D461 / D467 : les recherches de niveau II et III d'une ligne de production améliorent tous ses bâtiments d'un coup
+ * (carte et jeu), et leur prix suit le nombre de bâtiments de la ligne.
+ */
+function lignesEntieres(acquis: Set<string>): void {
+  const niveaux: Record<string, number> = {};
+  const nb: Record<string, number> = {};
+  for (const [l, b] of Object.entries(LIGNES_ENTIERES)) niveaux[b] = niveauLigne(acquis, l);
+  for (const b of jeu.batiments.values()) if (b.niveau > 0) nb[b.id] = (nb[b.id] ?? 0) + 1;
+  for (const t of TECHNOS) if (t.niveau > 1 && t.ligne in LIGNES_ENTIERES) t.prix = prixLigneEntiere(t.niveau, nb[LIGNES_ENTIERES[t.ligne]] ?? 0);
+  for (const id of jeu.monterLignes(niveaux)) {
+    const mb = map.batiments.get(id);
+    if (mb) mb.niveau = jeu.batiments.get(id)!.niveau;
+  }
+}
+
 /** Construire ou améliorer un bâtiment : son niveau suivant, s'il en reste. */
 function construire(id: number, bat: Batiment, niv: number): Choix | null {
   if (niv >= bat.niveaux) return null;
@@ -566,7 +582,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   if (!jeu.infini && jeu.age < ageRequis) {
     age = ageRequis;
     bloque = tr("Âge {a} requis").replace("{a}", ROMAIN[ageRequis]);
-  } else if (ligne && arbre && niveauLigne(arbre.acquis, ligne) < n) {
+  } else if (ligne && arbre && (niveauLigne(arbre.acquis, ligne) < n || (niv >= 1 && ligne in LIGNES_ENTIERES))) {
     const tech = TECHNOS.find((x) => x.ligne === ligne && x.niveau === n);
     gris = true;
     bloque = tech && tech.age > jeu.age
@@ -2286,6 +2302,7 @@ function finirChantiers(): void {
   if (arbre && niveauLigne(arbre.acquis, "artisans") >= 2) reparerSeules();
   jeu.pisteurs = 1 + (jeu.regent === "pisteuse" ? 1 : 0) + (arbre ? niveauLigne(arbre.acquis, "pisteurs") : 0); // D27 : la Pisteuse
   jeu.urbanisme = arbre ? niveauLigne(arbre.acquis, "urbanisme") : 0;
+  if (arbre) lignesEntieres(arbre.acquis);
   if (jeu.feuxChanges) {
     const { eteints, rallumes } = jeu.feuxChanges;
     jeu.feuxChanges = null;
