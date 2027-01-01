@@ -7,6 +7,9 @@ import type { EtatBrigands } from "./brigands";
 import type { EtatEscorte } from "./escorte";
 import type { EnvoiEscouade } from "./envoi";
 import type { EtatPiste } from "./piste";
+import type { EtatFamilles } from "./familles";
+import type { EtatNuit } from "./nuit_morts";
+import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
 import type { SuiviHautes } from "./reserves_hautes";
@@ -417,6 +420,15 @@ export class Jeu {
   brigands?: EtatBrigands;
   /** D441 : la piste du camp caché. */
   piste?: EtatPiste;
+  /** Campagne 2, « Le dernier village » : sort du village qui a fixé la fin, familles enfuies, jour où les squelettes sont devant la barrière. */
+  sortFin?: "soignee" | "brulee";
+  familles?: EtatFamilles;
+  barriere?: number;
+  /** Campagne 2, « Le jour des rechutes » : landes gardées ou volées, sacs repris. */
+  racine?: EtatRacine;
+  /** La nuit des morts, et les squelettes installés sur une Herboristerie. */
+  nuitMorts?: EtatNuit;
+  herboPrise?: Record<number, number>;
   /** D432 : la charrette escortée, son chemin et ses sacs. */
   escorte?: EtatEscorte;
   /** C540 : foyers d'ennemis (brief troupes §14) et secteur de la dernière attaque. */

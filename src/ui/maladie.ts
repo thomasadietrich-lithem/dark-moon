@@ -149,6 +149,11 @@ export class Maladie {
     // Herboristerie finie d'être bâtie
     for (const l of Object.keys(m.landes).map(Number)) if (j.batiments.get(l)?.id === HERBORISTERIE.id) { j.batiments.delete(l); m.cueillettes[l] = { prochaine: this.o.jour() + CUEILLETTE.jours }; }
   }
+  /** Une famille malade est restée trop longtemps dans cette région. */
+  infecterRegion(id: number): void {
+    const m = this.etat;
+    if (m && infecter(m, id, this.o.jour(), this.contexte())) this.annoncerInfection(id);
+  }
   private annoncerInfection(id: number, de?: number): void {
     const j = this.o.jeu();
     j.effrayer(MALADIE.peurInfection, "Le mal des ardents");
@@ -293,7 +298,7 @@ export class Maladie {
       this.o.carte.setHidden(e.rejoindre, false);
       (m.ouverts ??= []).push(e.rejoindre);
       delete j.bataille.corruption[e.rejoindre];
-      this.o.rallier(e.rejoindre, this.village(e.rejoindre)?.habitants ?? 0);
+      this.o.rallier(e.rejoindre, Math.max(0, (this.village(e.rejoindre)?.habitants ?? 0) - (m.pertes?.[e.rejoindre] ?? 0)));
       this.o.regarder(e.rejoindre);
     }
     if (e.trouver) for (const id of trouver(m, e.trouver)) dit.push(tr("{case} : malades trouvés").replace("{case}", this.nom(id)));
@@ -302,12 +307,16 @@ export class Maladie {
     if (e.rechute) {
       // les régions soignées d'abord (elles étaient à la même table), puis des régions bâties
       const soignees = Object.keys(m.soignees).map(Number).filter((id) => this.aNous(id));
-      const tri = [...new Set([...soignees, ...this.peuplees()])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
+      // D441 : puis vos autres régions, même sans bâtiment : il y a plus de malades que de remèdes
+      const autres = [...this.o.carte.statuts.keys()].filter((id) => id !== this.contexte().citadelle && this.aNous(id) && !(id in m.landes));
+      const tri = [...new Set([...soignees, ...this.peuplees(), ...autres])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
       // D314 : la dernière région de nourriture ou de bois ne retombe que s'il n'y en a pas d'autre
       const choisies = new Set<number>();
       for (const id of tri) if (choisies.size < e.rechute.regions && !this.vitale(id, choisies)) choisies.add(id);
-      for (const id of tri) if (choisies.size < e.rechute.regions) choisies.add(id);
+      // trois au moins, même vitales : c'est ce que demande la fin du chapitre
+      for (const id of tri) if (choisies.size < Math.min(3, e.rechute.regions)) choisies.add(id);
       const l = [...choisies];
+      m.mortRechute = e.rechute.mort;
       rechuter(m, l, jour, e.rechute.duree);
       this.o.sonner("alarme");
     }

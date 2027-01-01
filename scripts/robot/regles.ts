@@ -20,6 +20,7 @@ export const REGLES = {
   troupe_cachee_vue: "Une troupe se voit alors qu'elle est cachée par la brume",
   troupe_couleur_brume: "Une troupe sous la brume est en couleur au lieu d'une ombre",
   troupe_sur_eau: "Une troupe marche sur l'eau",
+  troupes_chevauchees: "Deux troupes ennemies sont dessinées l'une sur l'autre",
   cadenas_fantome: "Un cadenas est affiché sur une case ouverte",
   foyer_chez_vous: "Un foyer ennemi est sur une case du joueur",
   chevron_absent: "L'objectif vise une case précise, mais rien ne la montre",
@@ -69,6 +70,8 @@ type Mesure = { type?: string; region?: number };
 const DELAI_CHEVRON = 12, DELAI_PRISE = 3, DELAI_PROGRES = 270, DELAI_FONDU = 3, DELAI_FLECHE = 1, DELAI_ANIME = 12;
 /** Une troupe à l'arrêt se dessine sur sa case (demi-largeur d'une grande case, arrivée de 140 px comprise), au plus tard après ce délai. */
 const LOIN = 200, DELAI_LOIN = 3;
+/** D446 : deux bandes peuvent se frôler en marche, jamais rester l'une sur l'autre. */
+const DELAI_CHEVAUCHE = 2;
 
 export class Controle {
   readonly defauts = new Map<string, Defaut>();
@@ -148,6 +151,7 @@ export class Controle {
     const c = this.p.chevron();
     if (c) this.lireChevron(c);
     this.eauImage();
+    this.chevauche(jour);
     if (passe) {
       this.objectifs();
       this.animes();
@@ -459,6 +463,37 @@ export class Controle {
       this.places.set(qui, [x, y]);
     }
     for (const k of [...this.places.keys()]) if (!vues.has(k)) this.places.delete(k);
+  }
+
+  /**
+   * D446 (Thomas, 1/1/2027 : « J'ai encore des collisions de troupes ennemies ») : D367 et D410 comptaient les bandes par
+   * région dans l'état du jeu ; aucune règle ne regardait l'écran. Ici, les hommes de deux bandes (ou d'une bande et d'une
+   * mêlée) dessinés les uns sur les autres plus de DELAI_CHEVAUCHE jours de suite. Un croisement bref en marche passe.
+   */
+  private chevauches = new Map<string, { jour: number; vu: number }>();
+  private chevauche(jour: number): void {
+    const B = this.p.jeu().bataille, map = this.p.map();
+    const groupes: { id: string; tuile: number; pieds: [number, number][] }[] = [];
+    for (const [id, e] of ecran.bandes) {
+      const b = B.bandes.find((x) => x.id === id);
+      if (b && e.a >= 0.3) groupes.push({ id: `${b.famille} ${id} (${b.cranes} crânes, case ${b.tuile}${b.vers === undefined ? "" : ` vers ${b.vers}`})`, tuile: b.tuile, pieds: e.pieds });
+    }
+    for (const c of B.combats) {
+      if (map.hidden.has(c.tuile)) continue;
+      const f = map.fiches[c.tuile], R = 10 + 6 * Math.max(2, c.groupes), pieds: [number, number][] = [[f.x, f.y + 6]];
+      for (let k = 0; k < 8; k++) pieds.push([f.x + Math.cos((k * Math.PI) / 4) * R * 0.8, f.y + 6 + Math.sin((k * Math.PI) / 4) * R * 0.5]);
+      groupes.push({ id: `mêlée de la case ${c.tuile}`, tuile: c.tuile, pieds });
+    }
+    for (let i = 0; i < groupes.length; i++) for (let j = i + 1; j < groupes.length; j++) {
+      const A = groupes[i], C = groupes[j];
+      if (A.pieds.filter(([x, y]) => C.pieds.some(([u, v]) => Math.hypot(x - u, (y - v) * 1.3) < 7)).length < 3) continue;
+      const cle = `${A.id.split(" (")[0]}/${C.id.split(" (")[0]}`, x = this.chevauches.get(cle);
+      if (!x) { this.chevauches.set(cle, { jour, vu: jour }); continue; }
+      x.vu = jour;
+      if (jour - x.jour >= DELAI_CHEVAUCHE) this.signaler("troupes_chevauchees", "", `${A.id} et ${C.id}, l'une sur l'autre depuis ${DELAI_CHEVAUCHE} jours.`, A.tuile);
+    }
+    // une courte éclipse (fondu, pas de côté) ne remet pas le compte à zéro
+    for (const [k, x] of this.chevauches) if (jour - x.vu > 0.5) this.chevauches.delete(k);
   }
 
   private mouillePoint(x: number, y: number): boolean {

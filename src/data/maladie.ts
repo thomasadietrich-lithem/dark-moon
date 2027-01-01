@@ -36,3 +36,14 @@ export const MAISON_SOINS: { id: string; prix: Prix; duree: number; reparer: Pri
  * rien en hiver, pas de vitesse à choisir, pas de lande qui s'épuise ; la réserve s'arrête à `reserve`.
  */
 export const CUEILLETTE = { jours: 20, reveil: 0.1, reserve: 10 };
+
+/** Familles malades enfuies d'un village brûlé (chapitre 1) : jours dans une région avant qu'elle tombe malade, puis de marche vers la suivante. */
+export const FAMILLES = { sejour: 26, marche: 12, /** À bout de forces après tant de régions traversées, elle reste où elle est. */ etapes: 3 };
+/** Squelettes qui poursuivent une des familles enfuies : crânes, et jours près d'elle avant qu'elle meure. */
+export const POURSUITE = { cranes: 2, jours: 6, peur: 4 };
+/** La nuit des morts : jours après les rechutes (trop peu de remèdes d'ici là pour soigner partout), jours au moins pour s'y préparer, bandes au plus et leurs crânes, crânes de celles des landes. */
+export const NUIT_MORTS = { delai: 40, mini: 12, bandes: 3, cranes: 2, landes: [3, 2] };
+/** Squelettes installés sur une Herboristerie : jours avant qu'elle soit détruite. */
+export const HERBO_TIENT = 20;
+/** Squelettes devant la barrière d'un village fermé : jours avant qu'ils la passent ; le village perd alors un malade et ouvre plus tard. */
+export const BARRIERE = { tient: 40, retard: 25 };

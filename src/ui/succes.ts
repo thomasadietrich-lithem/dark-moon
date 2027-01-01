@@ -2,7 +2,6 @@
  * Succès de l'écran de fin (maquettes ecran_fin/classement_v3 et lecture_succes_v1, Thomas, 2026-12-23) : trois places,
  * la rangée glisse au-delà ; toucher un succès l'ouvre en grand sur le même parchemin, avec le moins de texte possible.
  */
-import type { Place } from "../core/score";
 import type { SuccesGagne, SuccesVu } from "../core/succes";
 import { CAMPAGNES, PALIERS, SUCCES, type Campagne, type Palier } from "../data/succes";
 import { getLang, tr } from "../i18n/i18n";
@@ -13,17 +12,11 @@ const METAL: Record<Palier, [string, string, string]> = {
   cuivre: ["#ffc59a", "#c8703a", "#7a3a14"], argent: ["#ffffff", "#c9d2dc", "#6c7784"], or: ["#fff3b0", "#e8b030", "#8a5a0c"], sang: ["#fff3b0", "#e8b030", "#8a5a0c"],
 };
 const FLECHE = '<svg viewBox="0 0 14 22"><path d="M3 3l8 8-8 8"/></svg>';
-const pourcent = (n: number): string => (getLang() === "fr" ? `${n}\u00a0%` : `${n}%`);
 export const nb = (n: number): string => n.toLocaleString(getLang() === "fr" ? "fr-FR" : "en-US");
 
 export const CSS_SUCCES = `
 .m5 .fin .scs{position:relative;box-sizing:border-box;height:104px;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px}
-.m5 .fin.ecrit .scs,.m5 .fin.ecrit .nv{display:none}
-.m5 .nv{display:grid;grid-template-columns:170px 1fr;gap:8px}
-.m5 .nv .scs .ran{left:8px;right:8px;width:auto;margin:0}.m5 .nv .scs.plus .ran{left:26px;right:26px}
-.m5 .nv .scs .fl{width:26px}.m5 .nv .scs .fl.p{left:0}.m5 .nv .scs .fl.n{right:0}
-.m5 .mqx{height:104px;box-sizing:border-box;padding:0 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px;color:#2a1f16;font:18px/1.1 'IM Fell English',Georgia,serif}
-.m5 .mqx em{font-style:normal;color:#8e2219;font-size:35px;line-height:1}
+.m5 .fin.ecrit .scs{display:none}
 .m5 .scs .t{position:absolute;left:0;right:0;top:2px;text-align:center;font:14px 'IM Fell English SC',Georgia,serif;color:#5a4128;letter-spacing:.03em}
 .m5 .scs .ran{position:absolute;left:50%;width:480px;margin-left:-240px;top:15px;bottom:1px;padding-top:4px;display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
 .m5 .scs .ran::-webkit-scrollbar{display:none}
@@ -110,14 +103,8 @@ const secret = (g: SuccesGagne | SuccesVu): boolean => !!de(g).cache && "couronn
 export const nomDe = (g: SuccesGagne | SuccesVu): string => tr(secret(g) ? "Succès secret" : de(g).nom);
 export const condDe = (g: SuccesGagne | SuccesVu): string => tr(secret(g) ? "À vous de le découvrir" : de(g).cond);
 
-/** La rangée de l'écran de fin : au moins trois places, vides s'il le faut ; à sa gauche, la place de la partie, « Top X % », si elle est connue. */
-export function placesHtml(gagnes: SuccesGagne[], place: Place | null = null): string {
-  const rangee = rangeeHtml(gagnes);
-  if (!place) return rangee;
-  return `<div class="nv"><div class="mqx"><div>${tr("Top")} <em>${pourcent(place.top)}</em></div></div>${rangee}</div>`;
-}
-
-function rangeeHtml(gagnes: SuccesGagne[]): string {
+/** La rangée de l'écran de fin : au moins trois places, vides s'il le faut (D452 : « Top X % » n'y est plus). */
+export function placesHtml(gagnes: SuccesGagne[]): string {
   const l = gagnes.map((g, i) => `<button class="s" data-succes="${i}">${jeton(g, 50)}<span>${tr(de(g).nom)}</span></button>`);
   while (l.length < 3) l.push('<div class="s"><div class="v"></div></div>');
   return `<div class="scs${gagnes.length > 3 ? " plus" : ""}">${FILTRE_JETON}<div class="t">${tr(gagnes.length ? "Succès décrochés" : "Succès")}</div><div class="ran">${l.join("")}</div><button class="fl p" aria-label="${tr("Précédent")}" hidden>${FLECHE}</button><button class="fl n" aria-label="${tr("Suivant")}" hidden>${FLECHE}</button></div>`;

@@ -9,7 +9,8 @@ import type { Choix } from "../../src/ui/radial";
 type Mesure = { type?: string; id?: string; region?: number; regions?: number[]; but?: number };
 
 export class Mal {
-  constructor(private p: Prises, private d: Domaine) {}
+  /** `brule` : une partie sur trois brûle le village au lieu de le soigner, pour jouer aussi cette suite (D441). */
+  constructor(private p: Prises, private d: Domaine, private brule: () => boolean) {}
 
   private bouton(id: number, nom: string): Choix | undefined {
     return this.p.choixPour(id).flatMap((c) => c.sous ?? [c]).find((c) => c.nom === nom && !c.bloque && !c.verrou);
@@ -61,17 +62,19 @@ export class Mal {
     if (m.type === "remedes") return this.cueillir(2);
     if (m.type === "sains") return [this.d.maisons(true), this.d.annexerUne(true) ?? this.d.explorerUne(true), ...this.cueillir(2)];
     if (m.type === "soigner_villages") return (m.regions ?? []).flatMap((r) => this.soigner(r));
-    if (m.type === "soigner_rechutes") return e.rechutees.flatMap((r) => this.soigner(r));
+    if (m.type === "soigner_rechutes" || m.type === "nuit_morts") return e.rechutees.flatMap((r) => this.soigner(r));
     if (m.type === "maison_soins") return [this.d.possede(m.region!) ? this.maison()[0] ?? null : this.d.versCase(m.region!, true, true)];
-    if (m.type === "sort_village") return this.soigner(m.region!);
+    if (m.type === "sort_village") return this.aBruler(m.region!) ? [this.geste(this.bouton(m.region!, "Brûler"), `brûler ${m.region}`)] : this.soigner(m.region!);
     return null;
   }
+
+  private aBruler = (id: number): boolean => this.brule() && (this.p.sc() as { fin_selon?: { region: number } }).fin_selon?.region === id;
 
   /** Les soins du jour, hors objectif : les plus anciennes infections d'abord. */
   soins(): (Envie | null)[] {
     const e = this.p.jeu().maladie;
     if (!e) return [];
-    const l = Object.entries(e.infectees).map(([k, i]) => ({ id: Number(k), i })).filter((x) => this.d.possede(x.id)).sort((a, b) => a.i.depuis - b.i.depuis);
+    const l = Object.entries(e.infectees).map(([k, i]) => ({ id: Number(k), i })).filter((x) => this.d.possede(x.id) && !this.aBruler(x.id)).sort((a, b) => a.i.depuis - b.i.depuis);
     // un remède qui s'achève se renouvelle avant la rechute
     // la fin du chapitre demande des soins précis : les remèdes y passent d'abord
     const vise = l.filter(({ id }) => e.rechutees.includes(id));
