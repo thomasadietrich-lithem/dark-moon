@@ -231,7 +231,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // avance tant que la réserve tient, s'arrête en dessous et reprend sans repartir de zéro (compté dans main.ts, sauvegardé)
     const gm = m as { ressource?: string; but?: number; jours?: number } | undefined;
     const gar = mo?.type === "garder" ? { but: gm!.jours ?? 60, reste: true, mesure: (e: EtatObjectif) => Math.floor(e.joursGardes?.[o.id] ?? 0),
-      encore: (e: EtatObjectif) => ((e.joursGardes?.[o.id] ?? 0) > 0 && (e.stock?.(gm!.ressource!) ?? 0) < gm!.but! ? "Réserve trop basse : le compte est arrêté" : null) } : undefined;
+      encore: (e: EtatObjectif) => ((e.joursGardes?.[o.id] ?? 0) > 0 && (e.stock?.(gm!.ressource!) ?? 0) < gm!.but! ? "Réserve sous le seuil : le compte à rebours s'arrête" : null) } : undefined;
     const mx = m as { region?: number; seuil?: number } | undefined;
     const pos = mo?.type === "possede" && mx?.region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.(mx.region!) ? 1 : 0) } : undefined;
     // D241 : { type: "possede_tous", regions, gain } = tous ces lieux à vous, dans l'ordre du joueur ; chacun rapporte `gain`
