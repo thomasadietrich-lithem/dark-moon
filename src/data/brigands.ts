@@ -57,3 +57,5 @@ export interface CampEcrit {
   /** D441 : au premier assaut, ces bandes sortent vers nos champs. */
   assaut?: { bandes: number; cranes: number };
   id: string; region: number; force: number; force_max?: number; premier_raid?: number; raids_jours?: number; /** D425 : crânes de moins que le camp pour une bande de raid (1 au moins reste). */ /** D432 : un raid chassé fait perdre un crâne au camp, sans descendre sous cette force. */ force_min?: number; raid_moins?: number }
+/** Campagne 2, « Le jour des rechutes » : jours pour arracher un sac de racine, avant qu'un voleur parte, et avant que d'autres reviennent. */
+export const RACINE = { arrachage: 10, depart: 5, retour: 15, cranes: 2, remedes: 1 };

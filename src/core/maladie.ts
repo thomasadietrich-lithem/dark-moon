@@ -37,6 +37,12 @@ export interface EtatMaladie {
   sorts: Record<number, "soignee" | "brulee">;
   /** Durée du remède en jours ; 0 = tout le chapitre (chapitres 1 et 2). */
   dureeRemede: number;
+  /** Habitants d'un village fermé morts avant son ouverture (squelettes passés par la barrière). */
+  pertes?: Record<number, number>;
+  /** Jours entre deux morts dans une région rechutée, si le chapitre le fixe. */
+  mortRechute?: number;
+  /** Jour des rechutes. */
+  jourRechute?: number;
   /** Régions du jour des rechutes (chapitre 3). */
   rechutees: number[];
   /** Villages à barrière qui ont déjà rejoint le royaume : perdus ensuite, ils se reprennent comme une autre région. */
@@ -84,7 +90,7 @@ export interface EffetMaladie {
   /** Des squelettes sortent de cette lande. */
   reveil?: number;
   /** Jour des rechutes : le remède ne tient plus que N jours et N régions retombent malades. */
-  rechute?: { duree: number; regions: number };
+  rechute?: { duree: number; regions: number; mort?: number };
   /** Régions cachées que l'enquête trouve, les plus anciennes d'abord. */
   trouver?: number;
   /** La maison de soins est abîmée. */
@@ -167,7 +173,8 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
     const age = jour - inf.depuis;
     if (!(id in m.villages) && !m.rechutees.includes(id) && age >= MALADIE.finSeule) { delete m.infectees[id]; faits.push({ type: "eteinte", region: id }); continue; }
     // les morts d'un village qui n'est pas à vous ne se comptent pas parmi vos habitants
-    while (mort > 0 && age >= mort * (inf.morts + 1)) {
+    const rythme = (m.rechutees.includes(id) && m.mortRechute) || mort;
+    while (rythme > 0 && age >= rythme * (inf.morts + 1)) {
       inf.morts++;
       if (c.aNous(id) && !c.accueillie?.(id)) { inf.tues = (inf.tues ?? 0) + 1; faits.push({ type: "mort", region: id }); }
     }
@@ -257,4 +264,5 @@ export function rechuter(m: EtatMaladie, regions: number[], jour: number, duree:
     delete m.sorts[id];
   }
   m.rechutees = [...regions];
+  m.jourRechute = jour;
 }

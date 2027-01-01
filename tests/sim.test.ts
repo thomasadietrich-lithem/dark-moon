@@ -1949,3 +1949,4 @@ import "./manque.test";
 import "./durees_menus.test";
 import "./durees_chapitres.test";
 import "./regles_thomas.test";
+import "./missions8_10.test";

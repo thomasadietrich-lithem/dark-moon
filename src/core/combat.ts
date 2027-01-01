@@ -114,6 +114,8 @@ export interface Bande {
   /** D427 : camp d'où sort ce raid, jour où il a commencé à piller, nourriture volée, chemin du retour. */
   camp?: string;
   pilleDepuis?: number;
+  /** Campagne 2 : vient voler la racine sur `cible` (0), ou emporte déjà son sac (1). */
+  racine?: 0 | 1;
   butin?: number;
   rentre?: boolean;
   /** D446 : depuis quand elle attend que la région visée se vide. */
@@ -892,7 +894,7 @@ export class Bataille {
       { const n = this.bandes.length;
         for (const b of this.bandes) if (b.tuile === c.tuile && b.pv <= 0) {
           this.cranesTues += b.cranes; this.compterDetruite(b);
-          if (b.camp !== undefined) this.nouvelles.push({ quoi: "battue", bande: b.id, tuile: b.tuile, cranes: b.cranes, camp: b.camp, butin: b.butin ?? 0 });
+          if (b.camp !== undefined) this.nouvelles.push({ quoi: "battue", bande: b.id, tuile: b.tuile, cranes: b.cranes, camp: b.camp, butin: b.butin ?? 0, racine: b.racine });
         }
         this.bandes = this.bandes.filter((b) => !(b.tuile === c.tuile && b.pv <= 0));
         this.bandesDetruites += n - this.bandes.length; }
@@ -912,7 +914,7 @@ export class Bataille {
       if (b.vers !== undefined) return true;
       if (b.fuite) { this.compterDetruite(b); this.bandesDetruites++; return false; }
       if (!b.rentre || b.tuile !== b.retour || this.combatSur(b.tuile)) return true;
-      this.nouvelles.push({ quoi: "rentree", bande: b.id, tuile: b.tuile, cranes: b.cranes, camp: b.camp, butin: b.butin ?? 0 });
+      this.nouvelles.push({ quoi: "rentree", bande: b.id, tuile: b.tuile, cranes: b.cranes, camp: b.camp, butin: b.butin ?? 0, racine: b.racine });
       return false;
     });
     this.separer(jour, carte, arretees);

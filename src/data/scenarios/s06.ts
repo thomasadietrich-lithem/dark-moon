@@ -3,9 +3,11 @@ import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 
 const CORVAUX = 14;
+/** Corvaux soigné : le village est à vous, et les morts marchent dessus par deux côtés. */
+const DEFENDRE = { texte: "Défendre Corvaux et la citadelle contre les squelettes", mesure: { type: "attaque_detruite", attaques: ["corvaux_1", "corvaux_2", "corvaux_3", "corvaux_4"] }, action: "combat" };
 
 export const S06: Scenario = {
-  id: "s06", revision: 5, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
+  id: "s06", revision: 7, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
   titre: "Le dernier village",
   tuile: "Arrêtez le mal des ardents avant qu'il ne vide la vallée de Corvaux.",
   recit: "Vos charrettes de seigle vous ont précédé dans la vallée de Corvaux, où la récolte a manqué. Le duc vous y envoie à votre tour, et personne ne sort du village pour vous accueillir.",
@@ -38,22 +40,38 @@ export const S06: Scenario = {
     { id: "remedes", texte: "Produire 2 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 2 }, action_attendue: "construction" },
     // D342 : à ce stade on a déjà deux ou trois champs, on les améliore
     { id: "moulin", texte: "Rechercher le Moulin pour améliorer vos Champs de blé", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
-    { id: "maisons", texte: "Agrandir les Maisons au niveau III", categorie: "eco", mesure: { type: "batiment", id: "maisons", niveau: 3 }, action_attendue: "construction" },
+    // D441 (Thomas, 1/1, « Oui, les deux ») : les Maisons III, souvent déjà faites, laissent la place à la barrière ; le sort
+    // de Corvaux n'est plus la fin mais le milieu, et il choisit la fin
+    { id: "barriere", texte: "Chasser les squelettes devant la barrière de Corvaux", categorie: "mil", mesure: { type: "attaque_detruite", attaque: "barriere_corvaux" }, action_attendue: "combat" },
+    { id: "sort_corvaux", texte: "Soigner ou brûler Corvaux", categorie: "eco", mesure: { type: "sort_village", region: CORVAUX }, action_attendue: "choix" },
   ],
-  objectif_final: "Arrêter le mal à Corvaux : soigner ou brûler le village",
-  objectif_final_mesure: { type: "sort_village", region: CORVAUX },
-  objectif_final_action: "choix",
+  objectif_final: DEFENDRE.texte,
+  objectif_final_mesure: DEFENDRE.mesure,
+  objectif_final_action: DEFENDRE.action,
+  fin_selon: {
+    region: CORVAUX, soignee: DEFENDRE,
+    // trois familles malades ont fui le feu, vers l'ouest, le sud et l'est
+    brulee: { texte: "Rattraper les trois familles malades enfuies de Corvaux", mesure: { type: "familles", but: 3, departs: [32, 34, 37], poursuivie: 34 }, action: "deplacement" },
+  },
   attaques: [
     { id: "pillards_lande", quand: "objectif", objectif: "herboristerie", delai_jours: 12, famille: "morts", cranes: 1, tuile: 8, but: "territoire" },
     { id: "reveil_lande", quand: "objectif", objectif: "remedes", delai_jours: 40, famille: "morts", cranes: 2, tuile: 6, but: "territoire" },
-  ],
+    { id: "barriere_corvaux", quand: "objectif", objectif: "barriere", delai_jours: 0, famille: "morts", cranes: 2, tuile: CORVAUX, but: "barriere", prioritaire: true },
+    { id: "corvaux_1", quand: "objectif", objectif: "final", delai_jours: 8, si_sort: "soignee", famille: "morts", cranes: 2, tuile: 37, vise: CORVAUX, but: "cible", prioritaire: true },
+    { id: "corvaux_2", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 3, tuile: 13, vise: CORVAUX, but: "cible", prioritaire: true },
+    // la même nuit, une autre bande marche sur la citadelle : l'escouade ne peut pas être partout
+    { id: "corvaux_3", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 2, tuile: 19, but: "citadelle", prioritaire: true },
+    // et une petite bande va sur l'Herboristerie : installée trop longtemps, elle la détruit
+    { id: "corvaux_4", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 1, tuile: 6, vise: 8, but: "herboristerie", prioritaire: true },
+  ] as Scenario["attaques"],
   evenements_cles: [
     { id: "c2_charrettes", mois: 1, priorite: 1 },
     { id: "c2_hersende", objectif: "terres", moment: "fin", obligatoire_avant: "recherche" },
     { id: "c2_aveux", objectif: "recherche", moment: "debut", delai_jours: 12 },
     { id: "c2_sage_femme", objectif: "herboristerie", moment: "debut", delai_jours: 15 },
     { id: "c2_porte_clouee", objectif: "remedes", moment: "debut", delai_jours: 20 },
-    { id: "c2_barriere", objectif: "maisons", moment: "fin", obligatoire_avant: "_fin" },
+    // sans « obligatoire_avant » : on soignait Corvaux avant que l'objectif s'affiche, et il s'ouvrait déjà rempli
+    { id: "c2_barriere", objectif: "barriere", moment: "fin", retard_si_perte: CORVAUX },
   ],
   evenements: [
     {

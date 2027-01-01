@@ -86,7 +86,7 @@ class Cerveau {
     const noter = (s: string): void => this.noter(s);
     this.fen = new Fenetres(p, noter, profil.neutre, (id, d) => this.controle.signaler("fleches_mensongeres", id, d));
     this.dom = new Domaine(p, profil);
-    this.mal = new Mal(p, this.dom);
+    this.mal = new Mal(p, this.dom, () => this.graine % 3 === 2);
     this.balance = new Balance(p, this.dom, profil, graine);
     this.armee = new Armee(p, profil, noter);
     this.controle = new Controle(p);
@@ -190,12 +190,13 @@ class Cerveau {
   private attendre = false;
   private viser(): void {
     const { id, m } = this.mesure();
-    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "garder_landes", "reprendre_racine", "nuit_morts", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
     this.attendre = !!this.profil.immobile && (id === "tenir" || id === "reserve80" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || id === "reserve80" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
     const esc = this.p.jeu().escorte;
     this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
+    this.armee.familles = m.type === "familles" ? (this.p.animes().etat.familles ?? []) : [];
     this.armee.piege = m.type === "piege" && (m as { depuis?: number }).depuis !== undefined ? { region: m.region!, depuis: (m as { depuis?: number }).depuis! } : null;
     this.armee.passage = this.dom.passage();
     this.armee.poster = m.type === "escouade_postee";
@@ -262,6 +263,10 @@ class Cerveau {
         out.push(this.epargner({ [k]: v }));
       }
       return out;
+    }
+    if (t === "familles") {
+      const map = this.p.map(), l = this.p.animes().etat.familles ?? [];
+      return [jeu.escouades.length ? null : d.escouade(true), ...l.filter((r) => map.hidden.has(r)).map((r) => d.versCase(r, false, true))];
     }
     if (t === "piste") {
       // D441 : vers une région voisine d'une trace fraîche d'abord, comme le dit l'étiquette
