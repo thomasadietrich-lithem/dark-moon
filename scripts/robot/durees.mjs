@@ -9,6 +9,8 @@ export const PLANCHER = 0.85;
 export const VICTOIRES_MIN = 3;
 /** Un joueur moyen ou habile ne perd pas un chapitre une fois sur trois ; à la première défaite, on rejoue jusqu'à ce nombre de parties. */
 export const PERDUES_MAX = 1 / 3, PARTIES_SI_DEFAITE = 9;
+/** Trois parties ne tranchent pas un chapitre si près du plancher : il passait à 9,0 min sur trois parties, 8,4 sur neuf. */
+const TOUT_PRES = 1.07;
 /** Une dérogation ne couvre pas un chapitre devenu plus court encore que sa mesure, à 10 % près. */
 const GLISSEMENT = 0.9;
 
@@ -41,6 +43,9 @@ export function jugerDurees(bilans, missions, profil, cibles, version) {
     return { ...suite, etat: "dérogation", detail: `${dit} ; toléré jusqu'à la ${d.jusqua} : ${d.raison}` };
   });
 }
+
+/** Chapitres à jouer jusqu'à PARTIES_SI_DEFAITE parties avant de juger : ceux qui bloqueraient, et ceux qui passent de justesse. */
+export const aRejouer = (lignes) => lignes.filter((x) => bloque([x]) || (x.etat === "bon" && x.minutes < x.cible * PLANCHER * TOUT_PRES)).map((x) => x.mission);
 
 /**
  * Règle 7 (D444, accord de Thomas) : un objectif dure 200 jours au plus, médiane des parties gagnées du joueur moyen.

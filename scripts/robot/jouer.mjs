@@ -14,7 +14,7 @@ import { controlerCroisements } from "./croisements.mjs";
 import { controlerTirages } from "./tirages.mjs";
 import { controlerReleve } from "./releve.mjs";
 import { controlerCycle } from "./cycle.mjs";
-import { bloque, jugerDurees, nouveautesDebut, mediane, objectifsLongs, PARTIES_SI_DEFAITE, rapportDurees, VICTOIRES_MIN } from "./durees.mjs";
+import { aRejouer, bloque, jugerDurees, nouveautesDebut, mediane, objectifsLongs, PARTIES_SI_DEFAITE, rapportDurees } from "./durees.mjs";
 
 const arg = (nom, defaut) => {
   const i = process.argv.indexOf(`--${nom}`);
@@ -193,10 +193,12 @@ if (controle && DEFAITES_TOLEREES === null && profil !== "immobile") {
     console.log(`Partie ${b.mission} perdue, rejouée ${REPRISES} fois : encore perdue ${b.reperdues} fois`);
   }
 }
-// D444 : trois parties suffisent si elles sont toutes gagnées ; sinon le chapitre est rejoué jusqu'à neuf parties, pour savoir
-// s'il est vraiment trop souvent perdu (le contrôle « honnête » ne voit pas ce que perd un joueur moyen)
+// D444 : trois parties suffisent si elles sont toutes gagnées et loin du plancher ; sinon le chapitre est rejoué jusqu'à neuf
+// parties, pour savoir s'il est vraiment trop perdu, trop court ou trop long (le contrôle « honnête » ne le voit pas)
 if (durees) {
-  await Promise.all(missions.filter((m) => bilans.filter((b) => b.mission === m && b.issue === "victoire").length < VICTOIRES_MIN).map(async (m) => {
+  const cibles = JSON.parse(await readFile("scripts/robot/cibles.json", "utf8")), { version } = JSON.parse(await readFile("package.json", "utf8"));
+  const longs = profil === "moyen" ? objectifsLongs(bilans, missions, cibles.frustration.objectif_long).map((x) => x.mission) : [];
+  await Promise.all([...new Set([...aRejouer(jugerDurees(bilans, missions, profil, cibles, version)), ...longs])].map(async (m) => {
     for (let g = graine0 + graines; g < graine0 + PARTIES_SI_DEFAITE; g++) {
       try { bilans.push(await jouer(m, g)); } catch (e) { console.log(`ÉCHEC mission ${m}, graine ${g} : ${e.message}`); }
     }

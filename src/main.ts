@@ -5178,7 +5178,9 @@ function combats(): void {
     // « garde_cote » ne sortait jamais, et « tenir » restait bloqué sous une Lune Noire sans un seul assaut.
     if (a.but !== "incendier" && !(a as { prioritaire?: boolean }).prioritaire && plafondAtteint()) continue;
     // la région de sortie et ses voisines sont prises : l'attaque attend que la place se libère
-    if (a.but !== "incendier" && (a.but as string) !== "garder" && chercherSortie((a.origine === "sacrifice" ? jeu.sacrifice?.region : undefined) ?? a.tuile) === undefined) continue;
+    // (« coupe_route » n'a pas de région écrite, lancerCoupeRoute la choisit : l'attendre ici bloquait le chapitre 4, D444)
+    const sortie = (a.origine === "sacrifice" ? jeu.sacrifice?.region : undefined) ?? (a.tuile as number | undefined);
+    if (a.but !== "incendier" && (a.but as string) !== "garder" && sortie !== undefined && chercherSortie(sortie) === undefined) continue;
     jeu.attaquesEcrites[a.id] = -1;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
