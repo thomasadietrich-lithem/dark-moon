@@ -4,6 +4,7 @@
  * la fiche : illustration du bâtiment, durée, prix (en gris si on n'a pas les moyens), puis Valider.
  */
 import { etatSeul } from "./etat_roue";
+import { manques } from "../core/manque";
 import { marquerBouton, marquerPrix } from "./prixvivants";
 import { modeTelephone } from "./ecran";
 import { tr } from "../i18n/i18n";
@@ -77,13 +78,6 @@ function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElem
   return c;
 }
 
-/** Durée en mois et jours, lisible. */
-export function duree(j: number): string {
-  const m = Math.floor(j / 30);
-  const r = Math.round(j - m * 30);
-  if (m && r) return `${m} ${tr("mois")} ${r} ${tr("j")}`;
-  return m ? `${m} ${tr("mois")}` : `${r} ${tr("j")}`;
-}
 
 /** Cadenas de fer forgé (C141) : anse et corps, à la place de l'emoji. */
 const CADENAS = `<svg viewBox="0 0 10 12"><path d="M2.6 5.2V3.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke="#c9b37a" stroke-width="1.4"/><rect x="1" y="5" width="8" height="6.4" rx="1.2" fill="#c9a24e" stroke="#5a4320" stroke-width=".8"/><circle cx="5" cy="7.6" r=".9" fill="#3a2a14"/><path d="M5 8.2v1.6" stroke="#3a2a14" stroke-width=".8"/></svg>`;
@@ -184,7 +178,6 @@ export class MenuCirculaire {
       .rad .rbt .l2{font-size:12px;opacity:.85;display:flex;align-items:center;gap:8px}
       .rad .rbt .l2 svg{width:10px;height:12px}
       .rad .rbt .l2.non{color:#ff9a80;opacity:1;gap:4px}
-      .rad .rbt .l2 .du{opacity:.85}
       .rad .rbt .l2 .mq{display:inline-flex;align-items:center;gap:1px;margin-left:4px;font-weight:600}
       .rad .rbt .l2 .fl{display:inline-flex;align-items:center;gap:0;margin:0 -2px 0 -4px}
       .rad .rbt .l2 .fl svg{width:10px;height:13px;margin-left:-5px}
@@ -278,6 +271,17 @@ export class MenuCirculaire {
     }
   }
 
+  /** D423 : rayon occupé par la roue, noms des pastilles compris. */
+  private rayonVu = 0;
+  /**
+   * D423 (Thomas, 2026-12-31 22 h 42 : « Collision texte roue de construction stockage sur mobile ») : vrai si un
+   * cercle de la carte (jauge d'un chantier voisin) passe sous la roue ou sous un de ses noms.
+   */
+  couvre(x: number, y: number, r: number): boolean {
+    const d = this.derniere;
+    return this.ouvert && !!d && Math.hypot(x - d.sx, y - d.sy) < this.rayonVu + r;
+  }
+
   ouvrir(sx: number, sy: number, choix: Choix[], rx: number, ry: number, rw: number, rh: number, surPlace = false): void {
     this.root.innerHTML = "";
     this.derniere = { sx, sy, rx, ry, rw, rh };
@@ -299,6 +303,7 @@ export class MenuCirculaire {
     // V2 de la roue partagée : chaque moitié garde la place de ses pastilles et de leurs noms
     if (choix.some((c) => c.recherche)) R = Math.max(R, Math.round(112 * k));
     const pas = Math.min(0.95, (2 * Math.PI) / Math.max(6, choix.length));
+    this.rayonVu = R + Math.round(33 * k) + 14;
     const items: HTMLButtonElement[] = [];
     // roue de sélection translucide qui s'ouvre sous les choix (Thomas, 2026-12-16)
     const roue = (rayon: number, epais: number) => {
@@ -427,10 +432,12 @@ export class MenuCirculaire {
         const ouvert = b.classList.contains("sel");
         this.root.querySelectorAll(".it.sous, .fi, .roue.deux").forEach((x) => x.remove());
         items.forEach((x) => { x.classList.toggle("sel", !ouvert && x === b); x.classList.remove("dessous"); });
+        this.rayonVu = R + Math.round(33 * k) + 14;
         if (ouvert) return;
         if (c.sous) {
           // deuxième cercle (Thomas, 2026-12-16 : « au clic, ça ouvre une deuxième rangée de bâtiments ») : les dépôts
           const R2 = R + Math.round(78 * k);
+          this.rayonVu = R2 + Math.round(29 * k) + 14;
           const pas2 = Math.min(0.5, 2.4 / Math.max(1, c.sous.length));
           // C120 : un tronçon d'anneau sous les seuls choix, pas un cercle entier qui recouvre la carte
           // C213 (Thomas, 2026-12-19 11 h 03) : le tronçon a le même liseré doré que la roue, bords droits compris
@@ -723,7 +730,7 @@ export class MenuCirculaire {
     const l2 = document.createElement("div");
     l2.className = "l2";
     const st = this.stocks();
-    const manque = STOCKS.find((k) => (c.prix[k] ?? 0) > st[k]);
+    const manque = manques(c.prix, st);
     if (c.age) {
       l2.className = "l2 non";
       l2.innerHTML = `${CADENAS}${tr("Âge {n} requis").replace("{n}", ["", "I", "II", "III", "IV", "V"][c.age])}`;
@@ -736,26 +743,26 @@ export class MenuCirculaire {
       m.title = tr("Régions revendiquées");
       m.append(dessin("revendiquee", 18, 1, "couleur"), String(c.cases.n - c.cases.a));
       l2.appendChild(m);
-      for (const k of STOCKS.filter((x) => (c.prix[x] ?? 0) > st[x])) {
+      for (const [k, n] of manque) {
         const q = document.createElement("span");
         q.className = "mq";
         q.title = tr(NOM_STOCK[k]);
-        q.append(dessin(PICTO_STOCK[k], 18, 1, "couleur"), String((c.prix[k] ?? 0) - st[k]));
+        q.append(dessin(PICTO_STOCK[k], 18, 1, "couleur"), String(n));
         l2.appendChild(q);
       }
     } else if (c.bloque) {
       l2.className = "l2 non";
       l2.innerHTML = c.verrou && !c.points ? CADENAS : "";
       l2.append(c.bloque);
-    } else if (manque) {
+    } else if (manque.length) {
       // C230 (Thomas, 2026-12-19 11 h 37) : tout ce qui manque d'un coup, en pictos, sur une ligne
       l2.className = "l2 non";
       l2.append(tr("Manque"));
-      for (const k of STOCKS.filter((x) => (c.prix[x] ?? 0) > st[x])) {
+      for (const [k, n] of manque) {
         const m = document.createElement("span");
         m.className = "mq";
         m.title = tr(NOM_STOCK[k]);
-        m.append(dessin(PICTO_STOCK[k], 18, 1, "couleur"), String((c.prix[k] ?? 0) - st[k]));
+        m.append(dessin(PICTO_STOCK[k], 18, 1, "couleur"), String(n));
         l2.appendChild(m);
       }
     } else {
@@ -779,12 +786,7 @@ export class MenuCirculaire {
         t.textContent = effet;
         l2.append(t);
       } else l2.textContent = effet;
-      if (!c.sansDuree && c.duree > 0) {
-        const h = document.createElement("span");
-        h.className = "du";
-        h.textContent = `⌛ ${duree(c.duree)}`;
-        l2.append(h);
-      }
+      // D430 (Thomas, 31/12 : « retire toujours les durées des menus ») : jamais de durée ici ; la jauge sur la carte suffit
     }
     txt.append(l1, l2);
     const bt = document.createElement("button");

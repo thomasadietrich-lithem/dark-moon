@@ -7,6 +7,7 @@
  */
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { marquerBouton, marquerPrix } from "./prixvivants";
+import { modeTelephone, zonesSures } from "./ecran";
 import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
@@ -168,10 +169,29 @@ export class ArbreTechno {
       .arb .fi .tete .ic .rm{position:absolute;right:-6px;top:-6px;min-width:24px;height:24px;border-radius:12px;background:#1c1830;border:1px solid #ffd678;color:#ffd678;font-size:13px;font-weight:bold;line-height:22px;text-align:center}
       .arb .fi .tete small{display:block;opacity:.7;font-size:13px;margin-top:2px}
       .arb .fi .lc{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
-      .arb .fi .lc .du{display:inline-flex;align-items:center;gap:4px;font-size:15px;opacity:.85}
       .arb .fi > button{width:100%;padding:9px 12px;font-size:16px}
       .arb th:first-child{width:190px}
       @media (max-height:520px){.arb td{height:90px}.arb th:first-child{width:118px}.arb td.nm{width:118px;box-sizing:border-box;padding:0 8px 0 8px;overflow:hidden}.arb td.nm.fils{padding-left:22px}.arb td.nm.fils:before{left:9px;width:8px}.arb td.nm div{gap:5px;font-size:15px}.arb td.nm div > :first-child{width:16px!important;height:16px!important;flex:none}.arb td.nm span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0;overflow-wrap:anywhere;hyphens:auto}.arb td.age .nd{margin:0 6px}.arb .nd .pz{font-size:14px;font-weight:bold}.arb .nd .pz b{color:#ffd678}.arb .nd .pz span.non{filter:none;opacity:1}.arb .nd .pz span.non b{color:#ff8a70}.arb .nd.ver .pz b{color:#9a95a8}.arb .nd.ver .pz span{filter:grayscale(1);opacity:.7}.arb .fl .it .tx span{font-size:15px}.arb .fl .it .jg,.arb .fl .it .jg i{height:8px;border-radius:4px}.arb th{font-size:13px;letter-spacing:.04em;padding:9px 0}.arb td.age .nd{max-width:calc(100% - 12px)}.arb .nd .pz{flex-wrap:wrap;gap:0 6px;line-height:1.15}.arb .fi{width:190px;padding:10px}.arb .nd .rd{width:56px;height:56px}}
+      /* D422 (Thomas, 2026-12-31 22 h 42) : au téléphone, arbre un peu dézoomé et fiche de droite sans défilement */
+      @media (max-height:520px){
+      body:has(.arb.on) .jnb{visibility:hidden!important}
+      .arb .hd{min-height:42px;padding:4px 8px 4px 14px;gap:8px}.arb .hd h2{font-size:18px}.arb .hd button{padding:6px 15px;font-size:15px}
+      .arb th{padding:5px 0;font-size:12px}.arb tr.grp td{height:22px;font-size:12px}
+      .arb td{height:67px}.arb td.nm div{font-size:14px}
+      .arb .nd{gap:1px;padding:1px}.arb .nd .rd{width:44px;height:44px;border-radius:7px}.arb .nd .rd > canvas{width:39px!important;height:39px!important}
+      .arb .nd .rm,.arb .nd .ord{min-width:18px;height:18px;border-radius:9px;font-size:11px;line-height:16px;top:-6px;right:-7px}.arb .nd .ord{right:auto;left:-7px}
+      .arb .nd .pz{min-height:16px;font-size:13px}
+      .arb .fi{width:216px;padding:8px 10px;gap:5px}.arb .fi h3{font-size:17px;line-height:1.15}
+      .arb .fi .tete{gap:12px}.arb .fi .tete .ic canvas{width:42px!important;height:42px!important}.arb .fi .tete .ic .rm{min-width:20px;height:20px;font-size:12px;line-height:18px}.arb .fi .tete small{font-size:12px;margin-top:0}
+      .arb .fi .tt{display:none}.arb .fi .fl .tt{display:block;margin:0;font-size:12px}.arb .fi hr{margin:1px 0}
+      .arb .fi .lc{gap:3px 12px}.arb .fi .pz{font-size:15px;gap:2px 8px}
+      .arb .fi p{font-size:14px;line-height:1.2}.arb .fi small{font-size:12.5px;line-height:1.2}
+      .arb .fi .debf{gap:4px 10px;margin:1px 0;flex-wrap:wrap}.arb .fi .debf canvas{width:24px!important;height:24px!important}.arb .fi .debf small{font-size:11.5px}.arb .fi .debf span{gap:3px;flex-direction:row}
+      .arb .fi .etat:has(~ button){display:none}.arb td.age{padding:4px 0 2px;box-sizing:border-box}
+      .arb .fi > button{padding:7px 8px;font-size:15px;margin-top:auto;flex:none}
+      .arb .fl{gap:8px}.arb .fl .it{padding:6px 8px;box-sizing:border-box;min-height:58px}.arb .fl .it > canvas{width:34px!important;height:34px!important}
+      }
+      @media (max-height:380px){.arb .fi{gap:3px}.arb .fi hr{display:none}}
       @media (max-height:520px) and (max-width:760px){.arb .fi{width:158px}.arb th{font-size:12px;letter-spacing:.02em}}`;
     document.head.appendChild(css);
     this.root.className = "arb";
@@ -225,7 +245,8 @@ export class ArbreTechno {
     const left = haut.length ? Math.min(...haut.map((r) => r.left)) : rx + m;
     const right = haut.length ? Math.max(...haut.map((r) => r.right)) : rx + rw - m;
     const top = (haut.length ? Math.max(...haut.map((r) => r.bottom)) : ry) + 8;
-    const bottom = (bas.length ? Math.min(...bas.map((r) => r.top)) : ry + rh) - 8;
+    // D422 : au téléphone, la barre d'objectif et la cloche s'effacent sous l'arbre, il descend donc jusqu'en bas
+    const bottom = (modeTelephone() ? ry + rh - zonesSures().b : bas.length ? Math.min(...bas.map((r) => r.top)) : ry + rh) - 8;
     const s = this.root.style;
     s.left = `${left}px`;
     s.top = `${top}px`;
@@ -634,9 +655,7 @@ export class ArbreTechno {
         const fi = document.createElement("i");
         fi.style.width = `${Math.round((this.progres(this.horloge.jour) ?? 0) * 100)}%`;
         jg.appendChild(fi);
-        const j = document.createElement("small");
-        j.textContent = tr("encore {n} jours").replace("{n}", String(Math.ceil(this.enCours.fin - this.horloge.jour)));
-        tx.append(jg, j);
+        tx.append(jg);
       } else {
         const x = document.createElement("button");
         x.className = "x";
@@ -667,6 +686,7 @@ export class ArbreTechno {
     p.textContent = tr(t.desc);
     const e = this.etat(t);
     const st = document.createElement("small");
+    st.className = "etat";
     if (e === "acq") st.textContent = tr("Acquise");
     else if (e === "dis") st.textContent = tr("Disponible");
     else if (this.bloquee(t)) st.textContent = `🔒 ${tr("Pas dans ce chapitre.")}`;
@@ -700,10 +720,8 @@ export class ArbreTechno {
       tc.textContent = tr("Coût");
       const lc = document.createElement("div");
       lc.className = "lc";
-      const du = document.createElement("span");
-      du.className = "du";
-      du.textContent = `⏳ ${tr("{n} jours").replace("{n}", String(dureeRecherche(t)))}`;
-      lc.append(this.prixEl(t.prix, 22, nCases), du);
+      // D430 (Thomas, 31/12 : « retire toujours les durées des menus ») : ni durée ni jours restants dans l'arbre
+      lc.append(this.prixEl(t.prix, 22, nCases));
       f.append(tc, lc);
     }
     if (e !== "acq") f.appendChild(document.createElement("hr"));
@@ -728,7 +746,7 @@ export class ArbreTechno {
       const pr = this.progres(this.horloge.jour) ?? 0;
       const s = document.createElement("small");
       s.className = "enc";
-      s.textContent = `${tr("Recherche en cours")} · ${Math.round(pr * 100)} % · ${tr("encore {n} jours").replace("{n}", String(Math.ceil(this.enCours.fin - this.horloge.jour)))}`;
+      s.textContent = `${tr("Recherche en cours")} · ${Math.round(pr * 100)} %`;
       f.appendChild(s);
     } else if (e === "dis") {
       const st2 = this.lien.stocks();
