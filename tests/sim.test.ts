@@ -29,6 +29,7 @@ import "./rythme_trames.test";
 import "./rangs.test";
 import "./reveil.test";
 import "./production.test";
+import "./lignes_entieres.test";
 import "./fleches.test";
 import "./etoiles_choix.test";
 import "./delais.test";

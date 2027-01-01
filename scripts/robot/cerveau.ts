@@ -460,6 +460,9 @@ class Cerveau {
     }
     // D415 : à l'âge IV, des Maisons pleines font chercher Urbanisme II (en briques) ; pas plus tôt, l'or manquerait au chapitre 3
     if (pleines && jeu.age >= 4) mettre(POIDS.fonds + 2, d.recherche("urbanisme2"));
+    // D461 / D467 : briques pleines = améliorer toute une ligne de production (une recherche pour tous ses bâtiments)
+    if (jeu.age >= 3 && jeu.stocks.argile >= jeu.capacite("argile") - 1)
+      for (const id of ["champs2", "bucheron2", "elevage2", "argiliere2", "peche2", "champs3", "bucheron3", "elevage3", "argiliere3", "peche3"]) mettre(POIDS.fonds + 2, d.recherche(id));
     // rouvrir la route d'une case coupée, puis l'objectif ; s'il attend, prendre de l'avance sur les suivants
     if (this.armee.passage !== null) mettre(POIDS.passage, this.pouvoirPurifier(this.armee.passage), d.versCase(this.armee.passage, true, true));
     for (let i = jeu.objectif, n = 0; n <= this.profil.avance && i < this.p.objectifs().length; i++, n++) {
