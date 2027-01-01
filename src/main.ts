@@ -110,6 +110,7 @@ import { chiffre, chiffreSpecial, cranesSous, dessinerBande, dessinerOeil, dessi
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
+import { EntreesMelee, departCamp, eauSurLigne, type Chemin } from "./render/entree_melee";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
 import { cadrePeint, centrePeint, centrerGroupe, fumeesRuine, peintEn, peintureCase, peintureCitadelle, peintureRuine, viderCachesBatiments } from "./render/batiments";
@@ -751,6 +752,16 @@ function positions(): Map<number, PosEscouade> {
   for (const e of jeu.escouades) {
     const ici = (): [number, number] => {
       const k = rang(e.tuile);
+      // arrêtée en route par une bande, de l'autre côté de l'eau : elle rejoint la mêlée par la terre, puis reste près
+      // d'elle au lieu de sauter à la place qu'elle visait
+      const c = e.vers === undefined ? jeu.bataille.combatSur(e.tuile) : undefined;
+      if (c) {
+        const m = entreeMelee(c);
+        if (m.voieA) {
+          if (e.st !== undefined && e.sx !== undefined && e.sy !== undefined && eauSurLigne(m.but, [e.sx, e.sy], surEauVive) > 6) e.sx = e.sy = e.st = undefined;
+          if (m.entree < 1) { const u = m.entree; return m.voieA(u * u * (3 - 2 * u)); }
+        }
+      }
       // C285 : à l'arrêt sur un lac, la barque reste sur l'eau
       if (e.st === e.tuile && e.sx !== undefined && e.sy !== undefined && !map.gele && map.surEau(e.sx, e.sy)) return [e.sx, e.sy];
       // C425 (Thomas, 2026-12-20, choix A du fil TROUPES) : plusieurs escouades sur une case ne se superposent jamais ;
@@ -798,6 +809,25 @@ function positions(): Map<number, PosEscouade> {
     out.set(e.id, { x, y, vers: [x1, y1], trace: ch.pts.filter((_, i) => ch.cum[i] > L), ch, L });
   }
   return out;
+}
+
+/** Entrée en mêlée d'un combat : d'où part chaque camp, son détour si l'eau coupe la ligne droite, avancement (0 à 1). */
+const entreesMelee = new EntreesMelee();
+const surEauVive = (x: number, y: number): boolean => !map.gele && map.surEau(x, y);
+function entreeMelee(c: { tuile: number; debut: number }) {
+  const f = map.fiches[c.tuile], but = map.terreProche(f.x, f.y + 6, c.tuile);
+  const A = jeu.escouades.filter((e) => e.tuile === c.tuile && e.vers === undefined);
+  const E = jeu.bataille.bandes.filter((b) => b.tuile === c.tuile && b.vers === undefined);
+  const origA = departCamp(A.map((e) => derniereA.get(e.id)), surEauVive), origE = departCamp(E.map((b) => derniereE.get(b.id)), surEauVive);
+  const detour = (o: [number, number] | undefined, camp: string): Chemin | null => o ? entreesMelee.detour(`${c.tuile},${c.debut},${camp}`, o, but, surEauVive,
+    () => map.chemin(o[0], o[1], but[0], but[1], map.regionAt(o[0], o[1]) ?? c.tuile, c.tuile, true)) : null;
+  const chA = detour(origA, "a"), chE = detour(origE, "e");
+  // C535 (Thomas : « se téléportent immédiatement ») : les deux camps marchent jusqu'à la mêlée au lieu d'y sauter ;
+  // 0,3 jour (C341) seulement s'ils sont déjà tout près
+  const long = (o: [number, number] | undefined, ch: Chemin | null) => (ch ? ch.cum[ch.cum.length - 1] : o ? Math.hypot(o[0] - but[0], o[1] - but[1]) : 0);
+  const duree = Math.min(3, Math.max(0.3, Math.max(long(origA, chA), long(origE, chE)) / 30));
+  const voie = (ch: Chemin | null) => (ch ? (q: number) => map.pointSur(ch, q) : undefined);
+  return { but, origA, origE, voieA: voie(chA), voieE: voie(chE), entree: Math.min(1, Math.max(0, (horloge.jour - c.debut) / duree)) };
 }
 
 /** Chemin de chaque marche en cours, figé à son premier calcul (clé : escouade, départ, case visée, deux bouts). */
@@ -7003,6 +7033,7 @@ const routeVue = new Map<number, string | undefined>();
 /** Les numéros de bande repartent de 1 à chaque partie : rien de l'affichage d'une partie ne doit rester pour la suivante. */
 function oublierBandesVues(): void {
   for (const m of [reposBandes, fonduBandes, fonduT, vueEn, derniereA, derniereE, glisseE, annonceFront, routeVue]) m.clear();
+  entreesMelee.vider();
   bandesVues.clear();
 }
 let tGlisse = 0, jGlisse = 0;
@@ -7618,18 +7649,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     const pvA = A.reduce((s, e) => s + (e.pv ?? 0), 0), maxA = A.reduce((s, e) => s + (e.pvMax ?? 1), 0);
     const pvE = E.reduce((s, b) => s + b.pv, 0), maxE = E.reduce((s, b) => s + b.pvMax, 0);
     const xp = Math.max(...A.map((e) => e.xp ?? 0));
-    const moy = (l: ([number, number] | undefined)[]): [number, number] | undefined => {
-      const v = l.filter((p): p is [number, number] => !!p);
-      return v.length ? [v.reduce((s, p) => s + p[0], 0) / v.length, v.reduce((s, p) => s + p[1], 0) / v.length] : undefined;
-    };
-    const origA = moy(A.map((e) => derniereA.get(e.id))), origE = moy(E.map((b) => derniereE.get(b.id)));
-    // C535 (Thomas : « se téléportent immédiatement ») : les deux camps marchent jusqu'à la mêlée au lieu d'y sauter ;
-    // 0,3 jour (C341) seulement s'ils sont déjà tout près
-    const loin = Math.max(origA ? Math.hypot(origA[0] - x, origA[1] - y) : 0, origE ? Math.hypot(origE[0] - x, origE[1] - y) : 0);
-    const dureeEntree = Math.min(3, Math.max(0.3, loin / 30));
+    const { origA, origE, voieA, voieE, entree } = entreeMelee(c);
     dessinerMelee(g, {
-      origA, origE,
-      entree: Math.min(1, Math.max(0, (jour - c.debut) / dureeEntree)),
+      origA, origE, voieA, voieE, entree,
       tuile: c.tuile, x, y, typeA: typeAllie(rang), typeE: typeBande(E[0].famille, Math.max(...E.map((b) => b.cranes))),
       hommesA: A.reduce((s, e) => s + hommesDebout(e.pv ?? 0, sR.pvHomme), 0),
       hommesE: E.reduce((s, b) => s + hommesDebout(b.pv, statsBande(b).pvMembre * mult), 0),
