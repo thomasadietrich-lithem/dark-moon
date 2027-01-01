@@ -1020,5 +1020,16 @@
   "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Les chiens hurlent ».",
   "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Le noyé du lac ».",
   "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « La veillée des pêcheurs ».",
-  "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Le vieux conteur »."
+  "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Le vieux conteur ».",
+  ".rc.plus .r.s",
+  "<svg class=\"cad\" viewBox=\"0 0 24 24\"><path d=\"M7 11V8a5 5 0 0 1 10 0v3\" fill=\"none\" stroke=\"#ffd678\" stroke-width=\"2.6\"/><rect x=\"4\" y=\"10.5\" width=\"16\" height=\"11.5\" rx=\"2.2\" fill=\"#ffd678\"/><circle cx=\"12\" cy=\"15.4\" r=\"1.7\" fill=\"#2a1e08\"/><path d=\"M12 15.5v3.4\" stroke=\"#2a1e08\" stroke-width=\"1.6\"/></svg>",
+  "<svg viewBox=\"0 0 12 20\" width=\"12\"><path d=\"M2 2l8 8-8 8\" fill=\"none\" stroke=\"#ffd678\" stroke-width=\"2.4\"/></svg>",
+  "<div class=\"{0}\"><i style=\"width:{1}%\"></i></div>",
+  "<button class=\"r{0}{1}\" data-r=\"{2}\">{3}<span>{4}</span>{5}</button>",
+  "<div class=\"rc{0}\">{1}<button class=\"dos\" data-a=\"retour\" aria-label=\"{2}\">‹</button><h1>{3}</h1>",
+  "<div class=\"f{0}\">{1}<h2>{2}</h2>{3}<p>{4}</p>",
+  "<p class=\"q\">{0}</p>",
+  "<button class=\"suc\" data-a=\"regentsucces\">{0}<div><b>{1}</b><span>{2}</span>{3}<span>{4} / {5}</span></div>{6}</button><button class=\"or\" data-a=\"regentsucces\">{7}</button>",
+  "<button class=\"or\" data-a=\"regentjouer\">{0}</button>",
+  "<div class=\"lgain\">{0}<span>{1} : {2}</span></div>"
 ]

@@ -23,8 +23,9 @@ import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
 import { brancherStats, CSS_FIN_STATS, chiffresHtml, choixFinHtml, jaugeFinHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
 import { CSS_PAGE_FIN, milieuHtml } from "./page_fin";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
-import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } from "./menusucces";
+import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml, ouvrirSucces } from "./menusucces";
 import type { ProfilSucces } from "../core/succes";
+import { verrouDe } from "../core/verrous";
 import type { Place } from "../core/score";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
@@ -959,7 +960,7 @@ export class Menu {
 ${ILES_PRESENTES && (__ATELIER__ || adminActif()) ? ligneCampagne2(gravure) : fermee(2, "guetteur")}${fermee(3, "ecarlate")}
 </div></div><div class="col l"><h4>${t("Partie libre")}</h4>${libre}</div></div>`;
     }
-    if (e === "regent") return choixRegentHtml(this.regentVu, tr);
+    if (e === "regent") return choixRegentHtml(this.regentVu, tr, profilSucces());
     if (e === "boutique") {
       // D26/D32 (Thomas, 2026-12-23 20 h 57) : Pass à 5 puces ; campagnes 2 et 3 sans titre de campagne ni description pour l'instant ;
       // régents « Bientôt » ; le mode Infini ne se vend plus seul. Aucun achat réel.
@@ -1162,10 +1163,14 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       mission: () => this.lancer("campagne", this.missionVue + 1),
       regentjouer: () => {
         const d = this.depart;
-        if (!d) return;
+        if (!d || verrouDe(this.regentVu, profilSucces())) return;
         this.depart = null;
         this.actions.nouvellePartie(d.mode, d.mission, d.graine, this.regentVu);
         this.fermer();
+      },
+      regentsucces: () => {
+        const v = verrouDe(this.regentVu, profilSucces());
+        if (v) ouvrirSucces(sc, profilSucces(), v.succes);
       },
       acheter: () => this.actions.toast(tr("La boutique ouvrira bientôt : aucun achat pour l'instant.")),
       restaurer: () => this.actions.toast(tr("La boutique ouvrira bientôt : aucun achat pour l'instant.")),
@@ -1227,6 +1232,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
     });
     if (e === "regent")
       sc.querySelectorAll<HTMLElement>(".rc [data-r]").forEach((b) => (b.onclick = () => { this.regentVu = (b.dataset.r ?? "gouverneur") as RegentId; this.montrer("regent"); }));
+    sc.querySelector<HTMLElement>(".rc.plus .r.s")?.scrollIntoView({ block: "nearest" });
     if (e === "boutique")
       sc.querySelectorAll<HTMLElement>(".regs [data-r]").forEach((b) => (b.onclick = () => ouvrirFicheRegent(sc, b.dataset.r ?? "", A.acheter)));
     if (e === "bug")

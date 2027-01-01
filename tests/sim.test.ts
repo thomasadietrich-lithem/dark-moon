@@ -18,6 +18,7 @@ import "./eclaircies.test";
 import "./maladie.test";
 import "./envol.test";
 import "./prochain_age.test";
+import "./verrous_regents.test";
 import "./page_fin_b.test";
 import "./campagne2.test";
 import "./bord_peur.test";

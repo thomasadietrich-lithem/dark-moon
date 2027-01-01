@@ -2,8 +2,10 @@
  * Régents (D27, D231, D232 ; Thomas, 2026-12-27 18 h 18 : pack 1 de cinq régents + le Gouverneur).
  * Textes : /mnt/project-files/regents/v1/fiches_boutique.json (fil des régents). Pictos provisoires (mq.cjs),
  * les portraits viendront plus tard. Les textes sont en français ; l'anglais est dans src/i18n/en.ts.
- * Les conditions de déblocage ne sont PAS encore validées par Thomas : rien ici ne les code.
+ * Conditions de déblocage (D455) : voir VERROUS, en bas ; des exemples, tant que Thomas ne les a pas choisies.
  */
+import type { Compteur } from "./succes";
+
 export type RegentId = "gouverneur" | "marechal" | "fossoyeuse" | "pisteuse" | "arpenteuse" | "chasseur";
 
 export interface Regent {
@@ -54,3 +56,26 @@ export const REGENTS: Regent[] = [
 
 /** Les cinq régents du pack (sans le Gouverneur). */
 export const PACK_REGENTS = REGENTS.filter((r) => r.id !== "gouverneur");
+
+/** Ce qu'il faut faire pour gagner un régent : atteindre `seuil` au compteur d'un succès qui existe déjà. */
+export interface Verrou {
+  succes: string;
+  compteur: Compteur;
+  seuil: number;
+  texte: string;
+}
+
+/**
+ * D455 (Thomas, 2027-01-01 : « Ok, très bien. Implémente. ») : la page sait montrer les régents verrouillés, mais Thomas n'a pas
+ * encore choisi les conditions. Tant que ce réglage est à faux, tous les régents restent ouverts à tous.
+ */
+export const VERROUS_ACTIFS: boolean = false;
+
+/** Conditions PROPOSÉES, pas validées par Thomas. Chaque seuil est l'un des paliers du succès. */
+export const VERROUS: Partial<Record<RegentId, Verrou>> = {
+  marechal: { succes: "veteran", compteur: "combats", seuil: 100, texte: "Gagner 100 combats" },
+  fossoyeuse: { succes: "chasseur", compteur: "monstres", seuil: 100, texte: "Vaincre 100 monstres" },
+  pisteuse: { succes: "brume", compteur: "regions", seuil: 100, texte: "Explorer 100 régions" },
+  arpenteuse: { succes: "pionnier", compteur: "terres_max", seuil: 30, texte: "Tenir 30 régions dans une partie" },
+  chasseur: { succes: "veilleur", compteur: "lunes", seuil: 10, texte: "Traverser 10 lunes de sang" },
+};

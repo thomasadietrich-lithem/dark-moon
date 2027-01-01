@@ -55,13 +55,23 @@ export function brancherMenuSucces(ecran: HTMLElement, profil: ProfilSucces, vue
   // l'écran est refait à chaque choix : la catégorie ouverte reste visible dans la colonne
   ecran.querySelector<HTMLElement>(".catsuc .on")?.scrollIntoView({ block: "nearest" });
   const { succes } = ouverte(profil, vue);
-  ecran.querySelectorAll<HTMLElement>("[data-succes]").forEach((b) => (b.onclick = () => {
-    const voile = document.createElement("div");
-    voile.className = "voilesuc";
-    voile.innerHTML = '<div class="fin parch"></div>';
-    ecran.append(voile);
-    lireSucces(voile.firstElementChild as HTMLElement, succes, Number(b.dataset.succes), () => voile.remove());
-  }));
+  ecran.querySelectorAll<HTMLElement>("[data-succes]").forEach((b) => (b.onclick = () => ouvrirLecture(ecran, succes, Number(b.dataset.succes))));
+}
+
+function ouvrirLecture(ecran: HTMLElement, succes: SuccesVu[], i: number): void {
+  const voile = document.createElement("div");
+  voile.className = "voilesuc";
+  voile.innerHTML = '<div class="fin parch"></div>';
+  ecran.append(voile);
+  lireSucces(voile.firstElementChild as HTMLElement, succes, i, () => voile.remove());
+}
+
+export const succesVu = (profil: ProfilSucces, id: string): SuccesVu => etatSucces(profil).flatMap((f) => f.succes).find((s) => s.id === id)!;
+
+/** D455 : ouvre un succès par-dessus l'écran en cours (la page des régents) ; « Retour » y ramène. */
+export function ouvrirSucces(ecran: HTMLElement, profil: ProfilSucces, id: string): void {
+  const famille = etatSucces(profil).find((f) => f.succes.some((s) => s.id === id))!.succes;
+  ouvrirLecture(ecran, famille, famille.findIndex((s) => s.id === id));
 }
 
 /** Première catégorie à montrer. */
