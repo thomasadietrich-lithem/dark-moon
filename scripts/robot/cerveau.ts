@@ -20,7 +20,7 @@ import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
 import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
 
-type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; attaque?: string; prix?: Prix; regions?: number[] };
+type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; attaque?: string; prix?: Prix; regions?: number[]; cotes?: number[]; temoins?: number[] };
 
 export interface Bilan {
   /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
@@ -197,7 +197,9 @@ class Cerveau {
     const esc = this.p.jeu().escorte;
     this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
     this.armee.ponts = m.type === "tenir_ponts" ? (this.p.jeu().ponts?.ponts ?? []).filter((x) => !x.passe).map((x) => x.region) : [];
-    this.armee.pousser = m.type === "marche" ? (this.p.animes().etat.pousser ?? []).slice(0, 1) : [];
+    const J = this.p.jeu(), F = J.feux_corvaux, P = J.premierMalade;
+    this.armee.pousser = m.type === "marche" ? (this.p.animes().etat.pousser ?? []).slice(0, 1) : m.type === "feux" && F && m.cotes ? [m.cotes[F.cote]]
+      : m.type === "premier_malade" && P && !P.trouve ? (P.entendus.length < 3 ? m.temoins!.filter((_, i) => !P.entendus.includes(i)) : [P.cachette]) : [];
     this.armee.familles = m.type === "familles" ? (this.p.animes().etat.familles ?? []) : [];
     this.armee.piege = m.type === "piege" && (m as { depuis?: number }).depuis !== undefined ? { region: m.region!, depuis: (m as { depuis?: number }).depuis! } : null;
     this.armee.passage = this.dom.passage();
@@ -270,7 +272,7 @@ class Cerveau {
       const map = this.p.map(), l = this.p.animes().etat.familles ?? [];
       return [jeu.escouades.length ? null : d.escouade(true), ...l.filter((r) => map.hidden.has(r)).map((r) => d.versCase(r, false, true))];
     }
-    if (t === "visions" || t === "marche") return [jeu.escouades.length ? null : d.escouade(true)];
+    if (t === "visions" || t === "marche" || t === "feux" || t === "premier_malade") return [jeu.escouades.length ? null : d.escouade(true)];
     if (t === "tenir_ponts") return [jeu.escouades.length < 2 ? d.escouade(true) : null];
     if (t === "piste") {
       // D441 : vers une région voisine d'une trace fraîche d'abord, comme le dit l'étiquette

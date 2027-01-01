@@ -12,6 +12,8 @@ import type { EtatNuit } from "./nuit_morts";
 import type { EtatPonts } from "./ponts_gardes";
 import type { EtatVisions } from "./visions";
 import type { EtatMarche } from "./marche";
+import type { EtatFeux } from "./feux";
+import type { EtatMalade } from "./premier_malade";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
@@ -423,15 +425,16 @@ export class Jeu {
   brigands?: EtatBrigands;
   /** D441 : la piste du camp caché. */
   piste?: EtatPiste;
-  /** Campagne 2, « Le dernier village » : sort du village qui a fixé la fin, familles enfuies, jour où les squelettes sont devant la barrière. */
+  /** Campagne 2, « Le dernier village » : sort du village qui a fixé la fin, familles enfuies. */
   sortFin?: "soignee" | "brulee";
   familles?: EtatFamilles;
-  barriere?: number;
   /** Campagne 2, « Le jour des rechutes » : landes gardées ou volées, sacs repris. */
   racine?: EtatRacine;
   ponts?: EtatPonts;
   visions?: EtatVisions;
   marche?: EtatMarche;
+  feux_corvaux?: EtatFeux;
+  premierMalade?: EtatMalade;
   /** La nuit des morts, et les squelettes installés sur une Herboristerie. */
   nuitMorts?: EtatNuit;
   herboPrise?: Record<number, number>;

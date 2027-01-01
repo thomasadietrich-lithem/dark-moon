@@ -3,6 +3,7 @@
  * scénario de la mission (src/data/scenarios/s0N.ts).
  */
 import type { EtatPonts } from "../core/ponts_gardes";
+import { feuxFinis } from "../core/feux";
 import { PONTS_GARDES } from "./maladie";
 import { landesReglees, type EtatRacine } from "../core/racine";
 import type { Scenario } from "./scenarios/s01";
@@ -65,6 +66,9 @@ export interface EtatObjectif {
   /** Campagne 2 : vraies bandes battues parmi les visions ; la marche des malades. */
   visionsBattues?: number;
   marche?: { finie?: boolean };
+  /** Campagne 2 : nuits où les squelettes ont été arrêtés ; le premier malade. */
+  feux?: { arretees: number; passees: number };
+  malade?: { entendus: number[]; indices: string[]; trouve?: boolean };
   /** Campagne 2 : les deux ponts à tenir. */
   ponts?: EtatPonts;
   voleurs?: number;
@@ -203,6 +207,8 @@ function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: 
   if (m?.type === "tenir_ponts") return { but: PONTS_GARDES.jours, reste: true, mesure: (e) => Math.floor(Math.min(PONTS_GARDES.jours, e.ponts?.jours ?? 0)), encore: (e) => (e.ponts?.reprend !== undefined ? "Les deux ponts sont passés : d'autres malades arrivent" : null) };
   if (m?.type === "visions") { const but = m.but ?? 2; return { but, mesure: (e) => Math.min(but, e.visionsBattues ?? 0) }; }
   if (m?.type === "marche") return { but: 1, mesure: (e) => (e.marche?.finie ? 1 : 0) };
+  if (m?.type === "feux") { const but = m.but ?? 2; return { but, mesure: (e) => (e.feux && feuxFinis(e.feux, but) ? but : e.feux?.arretees ?? 0) }; }
+  if (m?.type === "premier_malade") return { but: 1, mesure: (e) => (e.malade?.trouve ? 1 : 0), encore: (e) => (!e.malade || e.malade.trouve ? null : e.malade.entendus.length ? "Chercher la région qui convient aux indices" : "Envoyer l'escouade chez un témoin") };
   if (m?.type === "garder_landes") { const l = m.attaques ?? []; return { but: l.length, mesure: (e) => landesReglees(e.racine, l) }; }
   if (m?.type === "reprendre_racine") { const but = m.but ?? 1; return { but, mesure: (e) => Math.min(but, e.racine?.reprisDebut === undefined ? 0 : e.racine.repris - e.racine.reprisDebut), encore: (e) => (e.voleurs ? null : "Attendre le retour des voleurs près des landes") }; }
   if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (vide(e) ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }

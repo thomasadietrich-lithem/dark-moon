@@ -112,9 +112,13 @@ import { scenarioSelon } from "./core/fin_selon";
 import { avancerPonts, pontsNeufs, pontsTenus, resteAuPont } from "./core/ponts_gardes";
 import { dessinerFamilles } from "./render/familles";
 import { dessinerMarche } from "./render/marche";
+import { dessinerFeux } from "./render/feux";
+import { dessinerPiste as dessinerEtiquettes } from "./render/piste";
+import { avancerFeux, feuxFinis, feuxNeufs } from "./core/feux";
+import { avancerMalade, maladeNeuf, type Cachette } from "./core/premier_malade";
 import { avancerVisions, choisirDeparts, visionsNeuves, visionsVues } from "./core/visions";
 import { avancerMarche, conseils, fuite, marcheNeuve, type ContexteMarche } from "./core/marche";
-import { BARRIERE, HERBO_TIENT, MARCHE, POURSUITE, VISIONS } from "./data/maladie";
+import { BARRIERE, FEUX, HERBO_TIENT, MALADE, MARCHE, POURSUITE, VISIONS } from "./data/maladie";
 import { RACINE } from "./data/brigands";
 import { BRIGANDS, type CampEcrit } from "./data/brigands";
 import { avancerEscorte, departEscorte, escortee, regionCharrette, regionDevant } from "./core/escorte";
@@ -3489,6 +3493,7 @@ function draw(): void {
     dessinerFuyards(t);
     dessinerAuxPonts(t);
     dessinerMalades(t);
+    dessinerCorvaux(t);
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
@@ -4243,15 +4248,6 @@ const escouadePosee = (id: number): boolean => jeu.escouades.some((e) => e.vers 
 /** Campagne 2 : squelettes devant la barrière, familles enfuies, voleurs de racine. */
 function campagne2DuJour(): void {
   const B = jeu.bataille, jour = horloge.jour, m = mesureEnCours() as { type?: string; departs?: number[]; attaques?: string[]; but?: number; sorties?: number[]; regions?: number[]; poursuivie?: number } | undefined;
-  const bar = (SC.attaques ?? []).find((a) => a.but === "barriere"), bb = bar && B.bandes.find((b) => b.pv > 0 && b.id === jeu.bandesEcrites?.[bar.id]);
-  if (bar && bb && jeu.maladie && !jeu.maladie.pertes?.[bar.tuile]) {
-    if (B.combatSur(bar.tuile)) jeu.barriere = Math.max(jeu.barriere ?? jour, jour - BARRIERE.tient + 1);
-    else if (jour - (jeu.barriere ??= jour) >= BARRIERE.tient) {
-      (jeu.maladie.pertes ??= {})[bar.tuile] = 1;
-      son.jouer("alarme");
-      journal.ajouter("alerte", tr("Barrière passée"), tr("Un malade du village est mort. Le village ouvrira plus tard."));
-    }
-  }
   if (m?.type === "familles" && !jeu.familles) {
     jeu.familles = famillesNeuves(m.departs ?? [], jour);
     const f = jeu.familles.liste.find((x) => x.region === m.poursuivie);
@@ -4286,6 +4282,8 @@ function campagne2DuJour(): void {
   pontsDuJour(m as { type?: string; ponts?: { region: number; dehors: number }[] } | undefined, jour);
   visionsDuJour(m as MesureVisions, B, jour);
   marcheDuJour(m as { type?: string; depart?: number; vers?: number } | undefined, jour);
+  feuxDuJour(m as MesureFeux, B, jour);
+  premierMaladeDuJour(m as MesureMalade, B, jour);
   nuitDesMorts(m, B, jour);
   herboristeriesPrises(B, jour);
 }
@@ -4319,6 +4317,72 @@ function dessinerAuxPonts(t: number): void {
     const a = map.centreEcran(p.dehors, cam), b = map.centreEcran(p.region, cam), garde = escouadePosee(p.region), n = resteAuPont(p);
     return { x: a[0] + (b[0] - a[0]) * 0.32, y: a[1] + (b[1] - a[1]) * 0.32, cachee: false, gauche: b[0] < a[0], marche: false, texte: garde ? tr("Malades retenus") : tr("Pont vide : {n} j").replace("{n}", String(n)) };
   }), t, cam.zoom);
+}
+type MesureFeux = { type?: string; but?: number; region?: number; cotes?: number[] } | undefined;
+/** Les feux du garde disent de quel côté les squelettes arriveront cette nuit. */
+function feuxDuJour(m: MesureFeux, B: typeof jeu.bataille, jour: number): void {
+  if (m?.type !== "feux" || !m.cotes || m.region === undefined) return;
+  const id = OBJECTIFS[jeu.objectif]?.id, village = m.region;
+  if (jeu.feux_corvaux?.objectif !== id) {
+    jeu.feux_corvaux = feuxNeufs(id, m.cotes.length, jour, () => jeu.alea());
+    for (const r of m.cotes) if (!map.fermees.has(r)) map.setHidden(r, false);
+  }
+  const faits = avancerFeux(jeu.feux_corvaux, jour, m.but ?? 2, {
+    cotes: m.cotes, gardee: (r) => escouadePosee(r), alea: () => jeu.alea(),
+    sortir: (r) => Object.assign(B.ajouterBande("morts", FEUX.cranes, r, jour), { butFixe: true, corrompt: false, but: "cible", cible: village }).id,
+    bande: (b) => { const x = B.bandes.find((y) => y.id === b && y.pv > 0); return !x ? "battue" : x.tuile === village && x.vers === undefined && !B.combatSur(village) ? "barriere" : "debout"; },
+  });
+  for (const f of faits) {
+    if (f.type === "sortie") { son.jouer("alarme"); journal.ajouter("alerte", tr("Ils sortent de la brume"), tr("Votre escouade les attendait du bon côté.")); continue; }
+    if (f.type === "arretee") { son.jouer("revendication"); journal.ajouter("info", tr("Squelettes arrêtés"), tr("Corvaux a passé la nuit sans perdre personne.")); continue; }
+    for (const b of B.bandes) if (b.cible === village && b.but === "cible") { b.but = "territoire"; b.cible = undefined; }
+    if (jeu.maladie) { const p = (jeu.maladie.pertes ??= {}); p[village] = Math.min(BARRIERE.morts, (p[village] ?? 0) + 1); }
+    son.jouer("alarme");
+    journal.ajouter("alerte", tr("Barrière passée"), tr("Un malade du village est mort. Le village ouvrira plus tard."));
+  }
+}
+type MesureMalade = { type?: string; temoins?: number[]; cachettes?: Cachette[] } | undefined;
+/** Trois témoins, un indice chacun, et une seule région qui convient. */
+function premierMaladeDuJour(m: MesureMalade, B: typeof jeu.bataille, jour: number): void {
+  if (m?.type !== "premier_malade" || !m.temoins || !m.cachettes) return;
+  const id = OBJECTIFS[jeu.objectif]?.id;
+  if (jeu.premierMalade?.objectif !== id) {
+    jeu.premierMalade = maladeNeuf(id, m.cachettes, (r) => map.statuts.get(r) !== "possede" && !ennemiSur(r) && !jeu.escouades.some((e) => e.tuile === r), () => jeu.alea());
+    // la région et tout le chemin depuis la citadelle : une escouade ne marche pas dans le brouillard
+    const venu = new Map<number, number>([[map.citadelle, map.citadelle]]);
+    for (const r of venu.keys()) for (const v of graphe.voisins(r)) if (!venu.has(v)) venu.set(v, r);
+    for (const but of [...m.temoins, ...m.cachettes.map((c) => c.region)]) for (let r = but; r !== map.citadelle; r = venu.get(r) ?? map.citadelle) if (!map.fermees.has(r)) map.setHidden(r, false);
+    journal.ajouter("info", tr("Le premier malade"), tr("Trois témoins savent où il se cache. Envoyez une escouade les écouter."));
+  }
+  const e = jeu.premierMalade;
+  const postees = jeu.escouades.filter((x) => x.vers === undefined && !ennemiSur(x.tuile)).map((x) => x.tuile);
+  for (const f of avancerMalade(e, jour, { temoins: m.temoins, postees, sure: (r) => map.statuts.get(r) === "possede" || r === map.citadelle })) {
+    if (f.type === "indice") { son.jouer("revendication", 0.8); journal.ajouter("info", tr("Un témoin a parlé"), tr(f.indice!)); }
+    else if (f.type === "trouve") { son.jouer("revendication"); journal.ajouter("info", tr("Premier malade retrouvé"), tr("Il est vivant. Il dit qu'aucun voyageur n'était passé à Corvaux avant sa maladie.")); }
+    else if (e.fouillees.length <= MALADE.reveils) {
+      Object.assign(B.ajouterBande("morts", MALADE.cranes, f.region, jour), { butFixe: true, corrompt: false, but: "territoire" });
+      son.jouer("alarme");
+      journal.ajouter("alerte", tr("Ce n'est pas ici"), tr("Votre escouade a réveillé des squelettes."));
+    }
+  }
+}
+/** Les feux de Corvaux et ce que chaque nombre annonce ; les témoins et ce qu'ils ont dit. */
+function dessinerCorvaux(t: number): void {
+  const o = OBJECTIFS[jeu.objectif], m = mesureEnCours() as (MesureFeux & MesureMalade) | undefined;
+  const F = jeu.feux_corvaux, P = jeu.premierMalade;
+  if (F && m?.type === "feux" && F.objectif === o?.id && !feuxFinis(F, m.but ?? 2)) {
+    const [x, y] = map.centreEcran(m.region!, cam), n = F.cote + 1, j = Math.max(0, Math.ceil(F.nuit - horloge.jour));
+    dessinerFeux(ctx, x, y, n, t, F.bande !== undefined ? tr("Ils attaquent") : tr("Nuit dans {n} j").replace("{n}", String(j)),
+      m.cotes!.map((r, i) => { const [a, b] = map.centreEcran(r, cam); return { x: a, y: b, texte: tr(["1 feu : ici", "2 feux : ici", "3 feux : ici"][i]) }; }));
+  }
+  if (P && m?.type === "premier_malade" && P.objectif === o?.id && !P.trouve) dessinerEtiquettes(ctx, m.temoins!.map((r, i) => { const [x, y] = map.centreEcran(r, cam), su = P.entendus.includes(i); return { x, y, texte: su ? `${i + 1}. ${tr(P.indices[i])}` : `${tr("Témoin")} ${i + 1}`, fraiche: !su }; }));
+}
+/** Où mener l'escouade : chez un témoin pas encore entendu ; quand tout est dit depuis longtemps, à la cachette. */
+function temoinsGuide(): number[] {
+  const m = mesureEnCours() as MesureMalade, P = jeu.premierMalade;
+  if (m?.type !== "premier_malade" || !P || P.trouve) return [];
+  const l = m.temoins!.filter((_, i) => !P.entendus.includes(i));
+  return l.length ? l : P.tousA !== undefined && horloge.jour - P.tousA >= MALADE.aide ? [P.cachette] : [];
 }
 type MesureVisions = { type?: string; vraies?: number[][]; visions?: { region: number; vers: number }[][] } | undefined;
 /** Les guetteurs voient quatre bandes ; deux seulement existent, et elles passent par les ponts. */
@@ -5019,7 +5083,9 @@ function combats(): void {
   // la première année, on laisse le joueur en paix (Thomas, 2026-12-16) : rien n'apparaît avant l'an 2
   // D233 : un scénario peut raccourcir cette paix (jours depuis le début du chapitre)
   const pj = (SC as { paix_jours?: number }).paix_jours;
-  const paix = pj === undefined ? horloge.jour < 360 : horloge.jour < jeu.debutPartie + pj;
+  // D441 : pendant les nuits de Corvaux, seules viennent les bandes que les feux annoncent
+  const nuitsCorvaux = !!jeu.feux_corvaux && (mesureEnCours() as MesureFeux)?.type === "feux";
+  const paix = nuitsCorvaux || (pj === undefined ? horloge.jour < 360 : horloge.jour < jeu.debutPartie + pj);
   // corruption v3 : bandes de morts rares, vers les mois 1-2, 3-4 et 9 de chaque année ; l'engeance aux lunes de sang
   const moisAn = Math.floor((((horloge.jour - jeu.debutPartie) % 360) + 360) % 360 / 30);
   // audit 0.0.345 : dès la mission 3 de campagne, la lune de sang a sa propre vague (banderLuneDeSang ou l'attaque
@@ -5131,7 +5197,6 @@ function combats(): void {
       }
       if (a.vise !== undefined) { b.but = "cible"; b.cible = a.vise; }
       if (a.but === "herboristerie") journal.ajouter("alerte", tr("Squelettes vers l'Herboristerie"), tr("S'ils y restent, ils la détruiront. Envoyez l'escouade."));
-      if ((a.but as string) === "barriere") { b.but = "cible"; b.cible = depart; journal.ajouter("alerte", tr("Squelettes devant la barrière"), tr("S'ils la passent, un malade du village mourra. Envoyez l'escouade.")); }
       // campagne 2 : deux bandes de voleurs, une par lande ; chacune repart par `sortie` avec son sac
       if ((a.but as string) === "racine") {
         Object.assign(b, { but: "cible", cible: a.vise, camp: "racine", racine: 0, origine: a.sortie, replisMax: 0 });
@@ -6905,7 +6970,8 @@ function etatGuide(): EtatGuide {
   return {
     pontsVides: (jeu.ponts && !pontsTenus(jeu.ponts) ? jeu.ponts.ponts : []).filter((p) => !p.passe && !jeu.escouades.some((e) => (e.vers ?? e.tuile) === p.region)).map((p) => p.region),
     escorte: escorteGuide(),
-    apparitions: [...(jeu.visions?.objectif === OBJECTIFS[jeu.objectif]?.id ? [...jeu.bataille.bandes.filter((b) => b.pv > 0 && jeu.visions!.vraies.includes(b.id)), ...visionsVues(jeu.visions).map((v) => ({ tuile: v.region, vers: v.vers }))] : [])].map((b) => b.vers ?? b.tuile).filter((r) => !map.hidden.has(r)),
+    temoins: temoinsGuide(), cotes: (mesureEnCours() as MesureFeux)?.cotes ?? [],
+    apparitions: [...(jeu.visions && jeu.visions.objectif === OBJECTIFS[jeu.objectif]?.id ? [...jeu.bataille.bandes.filter((b) => b.pv > 0 && jeu.visions!.vraies.includes(b.id)), ...visionsVues(jeu.visions).map((v) => ({ tuile: v.region, vers: v.vers }))] : [])].map((b) => b.vers ?? b.tuile).filter((r) => !map.hidden.has(r)),
     pousser: jeu.marche && !jeu.marche.finie ? conseils(jeu.marche, contexteMarche()).slice(0, 1) : [],
     familles: enFuite(jeu.familles).map((f) => f.vers ?? f.region), nuitMorts: jeu.nuitMorts?.bandes && jeu.bataille.bandes.filter((b) => b.pv > 0 && jeu.nuitMorts!.bandes!.includes(b.id)).map((b) => b.tuile), voleurs: voleurs(jeu.bataille.bandes).map((b) => b.tuile),
     camps: (jeu.brigands?.camps ?? []).filter((c) => c.etat === "debout").map((c) => c.region),
@@ -7268,7 +7334,7 @@ function etatObjectifs(): EtatObjectif {
     butinEnRoute: jeu.bataille.bandes.some((b) => b.pv > 0 && b.camp !== undefined && !!b.rentre && (b.butin ?? 0) > 0),
     escorte: jeu.escorte && { rang: jeu.escorte.rang, arret: jeu.escorte.arret, perdue: jeu.escorte.repart !== undefined },
     campsVides: campsVides(),
-    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise || f.morte).length, nuitMorts: jeu.nuitMorts && { venue: !!jeu.nuitMorts.bandes, tenue: nuitTenue(jeu.nuitMorts, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)) }, racine: jeu.racine, ponts: jeu.ponts, visionsBattues: vraiesBattues(), marche: jeu.marche, voleurs: voleurs(jeu.bataille.bandes).length,
+    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise || f.morte).length, nuitMorts: jeu.nuitMorts && { venue: !!jeu.nuitMorts.bandes, tenue: nuitTenue(jeu.nuitMorts, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)) }, racine: jeu.racine, ponts: jeu.ponts, visionsBattues: vraiesBattues(), marche: jeu.marche, feux: jeu.feux_corvaux, malade: jeu.premierMalade, voleurs: voleurs(jeu.bataille.bandes).length,
     campDecouvert: (id: string) => { const c = jeu.brigands?.camps.find((x) => x.id === id); return c ? !map.hidden.has(c.region) : campsVides().includes(id); },
     piste: jeu.piste?.derniere !== undefined ? trace(jeu.piste.pas[jeu.piste.derniere]) : undefined,
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),

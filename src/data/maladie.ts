@@ -51,5 +51,9 @@ export const VISIONS = { annonce: 4, marche: 22, sejour: 6, peur: 2, cranes: 2 }
 export const MARCHE = { elan: 1, marche: 5, sejour: 24, remedes: 6 };
 /** Squelettes installés sur une Herboristerie : jours avant qu'elle soit détruite. */
 export const HERBO_TIENT = 20;
-/** Squelettes devant la barrière d'un village fermé : jours avant qu'ils la passent ; le village perd alors un malade et ouvre plus tard. */
-export const BARRIERE = { tient: 40, retard: 25 };
+/** Un village fermé où des squelettes sont passés perd un malade (au plus ce nombre) et ouvre plus tard, de tant de jours. */
+export const BARRIERE = { retard: 25, morts: 2 };
+/** Les feux de Corvaux (chapitre 1) : jours avant la première nuit, jours entre les feux et la nuit ensuite (le temps de venir de la citadelle), crânes de la bande, nuits manquées après lesquelles le village ouvre quand même. */
+export const FEUX = { premiere: 30, soir: 28, cranes: 2, manquees: 3 };
+/** Le premier malade (chapitre 1) : crânes réveillés par une erreur, erreurs qui en réveillent, jours après le dernier indice avant que le guide montre la région. */
+export const MALADE = { cranes: 1, reveils: 3, aide: 60 };
