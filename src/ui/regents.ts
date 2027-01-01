@@ -3,7 +3,11 @@
  * 2026-12-27 18 h 18) et styles du pack de la Boutique v8 (D223). CSS toujours préfixé par .m5 (D49).
  */
 import { tr } from "../i18n/i18n";
-import { PACK_REGENTS, REGENTS } from "../data/regents";
+import { PACK_REGENTS, REGENTS, VERROUS_ACTIFS, type Regent } from "../data/regents";
+import type { ProfilSucces } from "../core/succes";
+import { verrouDe, type VerrouVu } from "../core/verrous";
+import { FILTRE_JETON, jeton, nomDe } from "./succes";
+import { succesVu } from "./menusucces";
 import { PICTO_REGENT } from "../render/sprites/regents_pictos";
 
 export const CSS_REGENTS = `
@@ -52,6 +56,21 @@ export const CSS_REGENTS = `
 .m5 .rc .f>svg{width:64px;height:64px;flex:none}.m5 .rc .f h2{margin:6px 0 4px;font-weight:400;font-size:21px;line-height:1.1;color:#ffd678}
 .m5 .rc .f p{margin:0;font-size:15px;line-height:1.25;color:#f6eedb}.m5 .rc .f p.q{font-size:13.5px;font-style:italic;opacity:.8;margin-bottom:7px}
 .m5 .rc .f .or{margin-top:auto;width:100%;height:42px;border-radius:8px;font-size:17px;flex:none;border:0;background:linear-gradient(#ffe9aa,#dcae4a);color:#2a1e08}
+/* D455 : régents verrouillés (maquette menus/regents_d455) ; au-delà de six, quatre par ligne et la liste défile */
+.m5 .rc .r.v>svg:first-child{filter:grayscale(1) brightness(.72);opacity:.6}
+.m5 .rc .r.v>span{opacity:.72}
+.m5 .rc .cad{position:absolute;width:24px;height:24px;top:78px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 0 3px #080b1a) drop-shadow(0 0 3px #080b1a)}
+.m5 .rc .jg{position:absolute;left:20px;right:20px;bottom:11px}
+.m5 .rc .jg,.m5 .rc .suc .b{height:5px;border-radius:3px;background:rgba(240,230,207,.2);overflow:hidden}.m5 .rc .jg i,.m5 .rc .suc .b i{display:block;height:100%;background:#ffd678}
+.m5 .rc .f.v>svg:first-of-type{width:58px;height:58px;filter:grayscale(.85) brightness(.85)}
+.m5 .rc .suc{margin-top:auto;width:100%;box-sizing:border-box;display:grid;grid-template-columns:62px 1fr 12px;gap:9px;align-items:center;text-align:left;padding:6px 9px 6px 6px;border-radius:9px;border:1px solid rgba(255,214,120,.55);background:rgba(58,82,160,.32);font-size:13.5px;line-height:1.1}
+.m5 .rc .suc b{display:block;font-weight:400;font-size:15px;color:#ffd678}.m5 .rc .suc span{display:block;margin:3px 0 4px}.m5 .rc .suc .b+span{margin-bottom:0}
+.m5 .rc .f.v .or{margin-top:9px}
+.m5 .rc.plus .g{grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-rows:136px;gap:8px;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent);padding-bottom:30px;box-sizing:border-box}
+.m5 .rc.plus .g::-webkit-scrollbar{display:none}
+.m5 .rc.plus .r{font-size:13.5px;gap:6px;padding-top:9px}.m5 .rc.plus .r>svg:first-child{width:66px;height:66px;flex:none}
+.m5 .rc.plus .cad{top:57px;width:21px;height:21px}.m5 .rc.plus .r>span{line-height:1.05;min-height:28px;display:flex;align-items:center}
+.m5 .rc.plus .jg{bottom:9px}
 `;
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "’");
@@ -84,18 +103,30 @@ export function ouvrirFicheRegent(sc: HTMLElement, id: string, acheter: () => vo
   sc.append(voile, f);
 }
 
+const CADENAS = '<svg class="cad" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#ffd678" stroke-width="2.6"/><rect x="4" y="10.5" width="16" height="11.5" rx="2.2" fill="#ffd678"/><circle cx="12" cy="15.4" r="1.7" fill="#2a1e08"/><path d="M12 15.5v3.4" stroke="#2a1e08" stroke-width="1.6"/></svg>';
+const CHEVRON = '<svg viewBox="0 0 12 20" width="12"><path d="M2 2l8 8-8 8" fill="none" stroke="#ffd678" stroke-width="2.4"/></svg>';
+const barre = (v: VerrouVu, classe: string): string => `<div class="${classe}"><i style="width:${(100 * v.fait) / v.seuil}%"></i></div>`;
+
 /**
  * D232 (Thomas, 2026-12-27 18 h 10 et 18 h 18) : page « Choisir son régent » au départ d'une partie.
- * Le Gouverneur garde les règles habituelles. Tous les régents sont ouverts à tous (Thomas, 18 h 23) ;
- * comment les gagner sera décidé plus tard.
+ * Le Gouverneur garde les règles habituelles. D455 : un régent verrouillé montre son cadenas, sa jauge et le succès qui le
+ * fait gagner ; ce succès s'ouvre à la place de « Jouer ».
  */
-export function choixRegentHtml(sel: string, t: (s: string) => string = tr): string {
-  const r = REGENTS.find((x) => x.id === sel) ?? REGENTS[0];
+export function choixRegentHtml(sel: string, t: (s: string) => string, profil: ProfilSucces, actifs = VERROUS_ACTIFS, liste: Regent[] = REGENTS): string {
+  const r = liste.find((x) => x.id === sel) ?? liste[0];
   const nom = (s: string) => esc(t(s));
+  const ferme = verrouDe(r.id, profil, actifs);
+  const carte = (x: Regent) => {
+    const v = verrouDe(x.id, profil, actifs);
+    return `<button class="r${x.id === r.id ? " s" : ""}${v ? " v" : ""}" data-r="${x.id}">${PICTO_REGENT[x.id]}<span>${nom(x.nom)}</span>${v ? CADENAS + barre(v, "jg") : ""}</button>`;
+  };
   return (
-    `<div class="rc"><button class="dos" data-a="retour" aria-label="${nom("Retour")}">‹</button><h1>${nom("Choisir son régent")}</h1>` +
-    `<div class="g">${REGENTS.map((x) => `<button class="r${x.id === r.id ? " s" : ""}" data-r="${x.id}">${PICTO_REGENT[x.id]}<span>${nom(x.nom)}</span></button>`).join("")}</div>` +
-    `<div class="f">${PICTO_REGENT[r.id]}<h2>${nom(r.nom)}</h2><p class="q">${nom(r.qui)}</p><p>${nom(r.atout)}</p>` +
-    `<button class="or" data-a="regentjouer">${nom("Jouer")}</button></div></div>`
+    `<div class="rc${liste.length > 6 ? " plus" : ""}">${ferme ? FILTRE_JETON : ""}<button class="dos" data-a="retour" aria-label="${nom("Retour")}">‹</button><h1>${nom("Choisir son régent")}</h1>` +
+    `<div class="g">${liste.map(carte).join("")}</div>` +
+    `<div class="f${ferme ? " v" : ""}">${PICTO_REGENT[r.id]}<h2>${nom(r.nom)}</h2>${ferme ? "" : `<p class="q">${nom(r.qui)}</p>`}<p>${nom(r.atout)}</p>` +
+    (ferme
+      ? `<button class="suc" data-a="regentsucces">${jeton(succesVu(profil, ferme.succes), 62)}<div><b>${esc(nomDe({ id: ferme.succes }))}</b><span>${nom(ferme.texte)}</span>${barre(ferme, "b")}<span>${ferme.fait} / ${ferme.seuil}</span></div>${CHEVRON}</button><button class="or" data-a="regentsucces">${nom("Voir le succès")}</button>`
+      : `<button class="or" data-a="regentjouer">${nom("Jouer")}</button>`) +
+    "</div></div>"
   );
 }
