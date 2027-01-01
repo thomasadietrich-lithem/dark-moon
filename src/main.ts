@@ -1966,12 +1966,12 @@ function jeuTap(mx: number, my: number): void {
     const [dx, dy] = cam.toMap(...posDeuil());
     if (Math.hypot(mx - dx, my - dy) < 30 / cam.k) { jeu.mortsAlerte = 0; son.jouer("ui_clic"); return; }
   }
-  // D143 : le médaillon de l'âge ouvre la roue de la citadelle, où se lance le passage
+  // D453 (Thomas, 2027-01-01) : le blason de l'âge ouvre l'arbre sur l'âge suivant, fiche dépliée (D143 : la roue de la citadelle)
   if (agePret()) {
     const [ax, ay] = cam.toMap(...posAgePret());
     if (Math.hypot(mx - ax, my - ay) < 30 / cam.k) {
-      const f = map.fiches[map.citadelle];
-      if (f) return jeuTap(f.x, f.y);
+      const as = arbre?.ageSuivant();
+      if (as) { son.jouer("ui_clic"); return arbre!.ouvrirSur(as.t, cam.rx, cam.ry, cam.rw, cam.rh); }
     }
   }
   // losange de l'événement critique au-dessus de la citadelle : le toucher ouvre l'événement
