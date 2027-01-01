@@ -6,7 +6,8 @@
  */
 import type { Compteur } from "./succes";
 
-export type RegentId = "gouverneur" | "marechal" | "fossoyeuse" | "pisteuse" | "arpenteuse" | "chasseur";
+export type RegentId = "gouverneur" | "marechal" | "fossoyeuse" | "pisteuse" | "arpenteuse" | "chasseur"
+  | "batisseur" | "savante" | "capitaine" | "fondateur" | "guetteur";
 
 export interface Regent {
   id: RegentId;
@@ -52,10 +53,53 @@ export const REGENTS: Regent[] = [
     qui: "Il ne demande pas qui était le mort, seulement combien il vaut.",
     atout: "Chaque bande vaincue rapporte de l'or.",
   },
+  // D454 (Thomas, 2027-01-01 17 h 32) : un avantage au départ, sans effet négatif
+  {
+    id: "batisseur",
+    nom: "Le Bâtisseur",
+    qui: "Quand il arrive quelque part, le toit est déjà posé.",
+    atout: "Deux régions de plus dès le départ, déjà bâties.",
+  },
+  {
+    id: "savante",
+    nom: "La Savante",
+    qui: "Elle a lu tous les livres du royaume, même ceux qu'on cache.",
+    atout: "Trois recherches offertes, ou deux si la partie commence à l'âge II ou après.",
+  },
+  {
+    id: "capitaine",
+    nom: "Le Capitaine",
+    qui: "Ses hommes l'ont suivi sans demander où.",
+    atout: "Une escouade dès le premier jour, sans entretien au début.",
+  },
+  {
+    id: "fondateur",
+    nom: "Le Fondateur",
+    qui: "Il a planté ses bornes avant d'avoir des voisins.",
+    atout: "Les cinq premières régions à revendiquer sont offertes.",
+  },
+  {
+    id: "guetteur",
+    nom: "Le Guetteur",
+    qui: "Il dort le jour, et encore, d'un seul œil.",
+    atout: "Une tour de guet et un brasero offerts, à poser où vous voulez.",
+  },
 ];
 
-/** Les cinq régents du pack (sans le Gouverneur). */
-export const PACK_REGENTS = REGENTS.filter((r) => r.id !== "gouverneur");
+/** Les cinq régents du pack de la Boutique. Ceux de D454 n'y sont pas : Thomas n'a pas dit s'ils se vendent. */
+const DANS_LE_PACK: RegentId[] = ["marechal", "fossoyeuse", "pisteuse", "arpenteuse", "chasseur"];
+export const PACK_REGENTS = REGENTS.filter((r) => DANS_LE_PACK.includes(r.id));
+
+/** D454 : ce que chaque régent à avantage de départ apporte (environ 50 or). */
+export const CADEAUX = {
+  prises: 5,
+  recherches: 3,
+  recherchesPlusTard: 2,
+  /** Mois sans entretien pour l'escouade du Capitaine, et au moins jusqu'à l'âge II. */
+  moisSansSolde: 4,
+  /** À partir de cet âge de départ : bâtiments offerts de niveau II, deux tours et deux braseros. */
+  ageAvance: 3,
+};
 
 /** Ce qu'il faut faire pour gagner un régent : atteindre `seuil` au compteur d'un succès qui existe déjà. */
 export interface Verrou {

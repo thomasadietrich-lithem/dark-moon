@@ -1,6 +1,7 @@
 import { noterGagneeC2 } from "./ui/menu_c2";
 import { bilanDeparts, bilanMorts } from "./core/morts";
-import type { RegentId } from "./data/regents";
+import { CADEAUX, type RegentId } from "./data/regents";
+import { offresDe, regionOfferte } from "./core/depart";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN, BANDES_CARTE } from "./data/seuils";
 /**
@@ -1122,6 +1123,7 @@ const mondePatrouille: MondePatrouille = {
  * 1 or de moins tous les 3 jours de présence, jamais moins de 3 or (chiffres d'exemple).
  */
 function prixPrise(id: number): typeof PRIX_PRISE {
+  if (jeu.offert("prise")) return {}; // D454 : le Fondateur
   const friche = map.fiches[id]?.biome === "friche" ? COEF_PRISE_FRICHE : 1;
   const base = Math.max(friche < 1 ? 2 : 0, Math.round((PRIX_PRISE.or ?? 0) * coefDistance(id) * friche));
   // D27 : avec l'Arpenteuse, 1 or de moins par région voisine déjà à soi, jamais moins de 3 or
@@ -1608,7 +1610,7 @@ function choixRegion(id: number): Choix[] {
     // C116 : le passage à l'âge suivant se recherche aussi depuis la citadelle
     const as = dev.actif("arbre") ? arbre?.ageSuivant() : null;
     if (as) ch.push({
-      picto: as.t.picto, style: "couleur", nom: tr(as.t.nom), detail: tr(as.t.desc), duree: dureeRecherche(as.t), prix: as.t.prix, bloque: as.raison, cases: as.cases, action: tr("Rechercher"),
+      picto: as.t.picto, style: "couleur", nom: tr(as.t.nom), detail: tr(as.t.desc), duree: dureeRecherche(as.t), prix: arbre!.prixDe(as.t), bloque: as.raison, cases: as.cases, action: tr("Rechercher"),
       valider: () => { if (arbre?.lancer(as.t)) son.jouer("chantier_lance"); },
     });
     // C381 (Thomas, 2026-12-20 18 h 16 et 18 h 22) : mission 1, Prospecter visible mais grisé, avec un cadenas
@@ -1646,7 +1648,7 @@ function choixRegion(id: number): Choix[] {
   // partir de l'âge associé à la production de pierre, pas avant ») : rien de la tour avant l'âge de Défenses II
   const ageTour = TECHNOS.find((x) => x.ligne === "lumiere" && x.niveau === 2)?.age ?? 3;
   const tourAcquise = !arbre || jeu.infini || niveauLigne(arbre.acquis, "lumiere") >= 2;
-  const tg = tourAcquise || jeu.age >= ageTour ? choixTour(id) : null;
+  const tg = tourAcquise || jeu.offert("tour") || jeu.age >= ageTour ? choixTour(id) : null; // D454 : celle du Guetteur ne demande pas de pierre
   // D181 (Thomas, 21 h 47 : « J'ai deux recherches de braseros, plutôt qu'une de brasero et une tour ») : sans le
   // Brasero, la recherche de la tour remontait à celle qui manque, le Brasero, et la roue le proposait deux fois
   const rt = tg?.gris && niveauLigne(arbre?.acquis ?? new Set<string>(), "lumiere") >= 1 ? choixRecherche("lumiere", 2, tr("Tour de guet"))
@@ -1673,7 +1675,7 @@ function choixTourApresBrasero(): Choix | null {
     picto: tt.picto, style: "couleur", recherche: true,
     nom: tr("Tour de guet"),
     detail: prevue ? tr("Déjà lancée.") : tr("Après le Brasero, qui se lance d'abord."),
-    duree: dureeRecherche(tb) + dureeRecherche(tt), prix: tt.prix, prixPlusTard: true,
+    duree: dureeRecherche(tb) + dureeRecherche(tt), prix: arbre.prixDe(tt), prixPlusTard: true,
     bloque: prevue ? tr("Déjà lancée.") : undefined,
     action: tr("Rechercher"),
     valider: () => {
@@ -1717,7 +1719,7 @@ function choixRecherche(ligne: string | undefined, n: number, quoi: string): Cho
     nom: quoi,
     detail: prevue ? tr("Déjà lancée.") : file ? tr("Passe en file d'attente, payée à son démarrage.") : "",
     // C486 : en file, on montre quand même son prix (payé au démarrage), jamais « Gratuit »
-    duree: dureeRecherche(t), prix: t.prix, prixPlusTard: file,
+    duree: dureeRecherche(t), prix: arbre.prixDe(t), prixPlusTard: file,
     bloque: prevue ? tr("Déjà lancée.") : undefined,
     action: file ? tr("Mettre en file") : tr("Rechercher"),
     valider: () => { if (file) arbre!.mettreEnFile(t); else arbre!.lancer(t); },
@@ -1786,7 +1788,8 @@ const DUREE_BRASERO = 6;
 // D225 (Thomas, carte du 2026-12-28 11 h 35 : « Braseros et Chevaliers ») : le foyer se bâtit en briques, 8 briques
 // et 5 bois, sans or (briques pleines 43 % → 1 % du temps au chapitre 5 sur le robot)
 // D415 (Thomas, 2026-12-31 15 h 37, « Ok ») : un seul prix partout, 10 bois + 5 or (remplace les briques dès l'âge III de D225)
-function prixBrasero(): { bois: number; or?: number; argile?: number } {
+function prixBrasero(): Partial<typeof PRIX_BRASERO> {
+  if (jeu.offert("brasero")) return {}; // D454 : le Guetteur
   return PRIX_BRASERO;
 }
 
@@ -1911,14 +1914,14 @@ function dessinerAbimees(g: CanvasRenderingContext2D, t: number): void {
 function choixTour(id: number): Choix | null {
   // D167 (Thomas, 2026-12-26 18 h 04 : « Non, retire la condition braseros ») : la tour se bâtit sur toute région à nous
   if (map.statuts.get(id) !== "possede" || (jeu.tours ?? []).includes(id) || id === map.citadelle || map.caseDEau(id)) return null;
-  const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 2;
+  const acquis = jeu.infini || !arbre || jeu.offert("tour") || niveauLigne(arbre.acquis, "lumiere") >= 2;
   if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
   return {
     picto: "tour", style: "couleur", nom: tr("Tour de guet"), detail: tr("On voit venir l'ennemi à deux régions."),
-    duree: DUREE_TOUR, prix: PRIX_TOUR,
+    duree: DUREE_TOUR, prix: jeu.offert("tour") ? {} : PRIX_TOUR,
     bloque: acquis ? undefined : tr("À débloquer dans les recherches"),
     gris: !acquis,
-    valider: () => jeu.lancer({ tuile: id, type: "tour", debut: horloge.jour, duree: DUREE_TOUR }, PRIX_TOUR),
+    valider: () => jeu.lancer({ tuile: id, type: "tour", debut: horloge.jour, duree: DUREE_TOUR }, jeu.offert("tour") ? {} : PRIX_TOUR),
   };
 }
 
@@ -1929,7 +1932,7 @@ function choixTour(id: number): Choix | null {
 function choixBrasero(id: number): Choix | null {
   // D169 : jamais de brasero sur une région d'eau (lac, étang)
   if (jeu.braseros.includes(id) || jeu.braserosEteints.includes(id) || id === map.citadelle || map.caseDEau(id)) return null;
-  const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 1;
+  const acquis = jeu.infini || !arbre || jeu.offert("brasero") || niveauLigne(arbre.acquis, "lumiere") >= 1;
   // C278 (Thomas, 2026-12-19 17 h 17) : pas de brasero tant qu'on ne peut pas le chercher (missions 1 et 2 :
   // arbre caché ou onglet militaire fermé) ; il n'apparaît dans la roue qu'une fois cherchable ou acquis
   if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
@@ -8211,6 +8214,45 @@ function centreCase(id: number): [number, number] | undefined {
   return f ? [f.x, f.y] : undefined;
 }
 
+/** D454 : ce que le régent apporte au premier jour (gestes offerts, escouade, régions bâties). */
+function poserAvantageDepart(): void {
+  jeu.offres = offresDe(jeu.regent, jeu.age);
+  if (jeu.regent === "capitaine") {
+    jeu.escouades.push({ id: jeu.prochaineEscouade++, tuile: map.citadelle, offerte: true });
+    jeu.soldeOfferteJusqua = Math.floor(horloge.jour / 30) + CADEAUX.moisSansSolde;
+  }
+  if (jeu.regent !== "batisseur") return;
+  const niveau = jeu.age >= CADEAUX.ageAvance ? 2 : 1;
+  const malades = ((SC as { maladie?: { infectees?: { region: number }[] } }).maladie?.infectees ?? []).map((x) => x.region);
+  const evitees = new Set([...((SC as { foyers?: number[] }).foyers ?? []), ...malades]);
+  const monde = {
+    citadelle: map.citadelle,
+    voisins: (id: number) => map.voisins(id),
+    possede: (id: number) => map.statuts.get(id) === "possede",
+    libre: (id: number) => !evitees.has(id) && !map.grises.has(id) && !map.fermees.has(id) && !map.caseDEau(id) && !ennemiSur(id) && !foyerSur(id),
+    ressource: (id: number) => map.fiches[id]?.ressource ?? undefined,
+  };
+  for (const ressources of [["nourriture", "elevage"], ["bois"]]) {
+    const id = regionOfferte(monde, ressources) ?? regionOfferte(monde, ["nourriture", "elevage", "bois"]);
+    if (id !== undefined) { poserCase(id, map.fiches[id]!.ressource!, niveau); continue; }
+    // aucune région voisine ne convient : un bâtiment déjà à nous gagne un niveau
+    const b = [...jeu.batiments].filter(([k, x]) => k !== map.citadelle && x.niveau >= 1 && x.niveau <= niveau && x.produit !== "or").sort((x, y) => x[1].niveau - y[1].niveau)[0];
+    if (b) { b[1].niveau++; const m = map.batiments.get(b[0]); if (m) m.niveau = b[1].niveau; }
+  }
+}
+
+/** Une région à nous, avec le bâtiment de sa ressource et sa recherche de niveau I. */
+function poserCase(id: number, res: string, niveau: number): void {
+  const bat = BATIMENT_RESSOURCE[res];
+  if (!bat) return;
+  map.setHidden(id, false);
+  map.setStatut(id, "possede");
+  jeu.batiments.set(id, { id: bat.id, niveau, produit: bat.produit as Stock | null });
+  map.batiments.set(id, { picto: res, niveau });
+  const ligne = LIGNE_BATIMENT[bat.id];
+  if (ligne) for (let n = 1; n <= niveau; n++) arbre?.acquis.add(`${ligne}${n}`);
+}
+
 function poserCitadelle(): void {
   if (map.citadelle >= 0) jeu.batiments.set(map.citadelle, { id: CITADELLE.id, niveau: 1, produit: "or" });
 }
@@ -8442,6 +8484,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   majFermees(ecrit);
   poserCitadelle();
   poserCasesDepart();
+  poserAvantageDepart();
   radial?.fermer();
   objectif?.reinitialiser();
   centrer();
@@ -8452,7 +8495,11 @@ function startMap(): void {
   phase = "carte";
   arbre = new ArbreTechno(horloge, {
     stocks: () => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks),
-    payer: (p) => jeu.payer(p, "Recherches"),
+    payer: (p, t) => {
+      if (jeu.offert("recherche") && t.ligne !== "age") { jeu.offres!.recherche!--; return true; } // D454 : la Savante
+      return jeu.payer(p, "Recherches");
+    },
+    offerte: (t) => t.ligne !== "age" && jeu.offert("recherche"),
     cases: () => (jeu.infini ? 999 : jeu.casesPossedees),
     maladie: () => !!jeu.maladie,
   });

@@ -37,7 +37,7 @@ test("D455 : verrous allumés, un régent se gagne au seuil et son succès rempl
 });
 
 test("D455 : au-delà de six régents, la page passe à quatre par ligne", () => {
-  const sept: Regent[] = [...REGENTS, REGENTS[1]];
-  assert.ok(!choixRegentHtml("gouverneur", t, vide).includes('class="rc plus"'));
-  assert.ok(choixRegentHtml("gouverneur", t, vide, false, sept).includes('class="rc plus"'));
+  const six: Regent[] = REGENTS.slice(0, 6);
+  assert.ok(!choixRegentHtml("gouverneur", t, vide, false, six).includes('class="rc plus"'));
+  assert.ok(choixRegentHtml("gouverneur", t, vide).includes('class="rc plus"'));
 });
