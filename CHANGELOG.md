@@ -5,7 +5,6 @@
 - D425 : Campagne 2, chapitre 1 : un camp de brigands vole votre grain, à reprendre avant qu'il y arrive ; un objectif se remplit de deux façons (NARRATION)
 - D432 : Campagne 2, chapitre 2 : escortez la charrette du duc avec votre escouade (NARRATION)
 - D373 : les habitants qui fuient ont leur image dans les notifications et leur ligne dans l'onglet Population (NARRATION)
-- D379 : une deuxième carte dans les parties libres, la plaine, avec dix places de départ (STORY TELLING, CARTE, BÂTIMENTS)
 - D428 : plus de bois au centre de la plaine de la Campagne 2 (CARTE, BÂTIMENTS)
 - D422, D430 : arbre des recherches plus lisible au téléphone, menus sans durées (menus)
 - D424, D423 : ressources manquantes en nombres entiers ; la roue de construction n'est plus gênée par les chantiers voisins (menus)
