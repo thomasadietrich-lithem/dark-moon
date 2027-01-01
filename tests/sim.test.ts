@@ -1940,3 +1940,4 @@ test("D378 : Deuxième pisteur 20 or, Deuxième artisan 30 or + 10 briques, Sold
 import "./population.test";
 import "./manque.test";
 import "./durees_menus.test";
+import "./mission6.test";

@@ -89,6 +89,8 @@ test("objectifs → animations : tant qu'il reste un geste à faire, quelque cho
     // déjà rempli dans ce petit monde : plus rien à montrer
     const m = o.m!;
     if (m.type === "escouades" && e.escouadesPrevues || m.type === "age" && e.age >= (m.but ?? 1) || m.type === "recherche" && e.acquis(technoDe(m)!.id)) continue;
+    // objectif « au choix » : déjà rempli dès qu'une de ses recherches est acquise
+    if (m.voies && m.voies.filter((v) => v.mesure.type === "recherche" && e.acquis(technoDe(v.mesure)!.id)).length >= (m.but ?? 1)) continue;
     // une escouade est déjà sur une case à ressource
     if (m.type === "escouade_postee" && e.escouades.length) continue;
     // sans bande en vue, une escouade prête attend

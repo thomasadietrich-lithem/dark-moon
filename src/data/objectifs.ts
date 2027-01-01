@@ -121,7 +121,7 @@ export interface Objectif {
   reste?: boolean;
   /** D178 : les jours sont passés mais il reste une chose à faire : ce texte remplace le titre et le compteur. */
   encore?: (e: EtatObjectif) => string | null;
-  /** D432 : objectif au choix, les voies possibles ; une seule suffit. */
+  /** D432 : objectif au choix, les voies possibles ; une seule suffit, sauf si `but` en demande plus (D441). */
   voies?: Objectif[];
   /** Mesure écrite, pour les éléments animés et les pictos (src/core/guide.ts). */
   guide?: MesureGuide;
@@ -205,7 +205,10 @@ export function chargerObjectifs(sc: Scenario): void {
   const construire = (o: Scenario["objectifs"][number]): Objectif => {
     // D432 : { type: "au_choix", voies: [{ texte, mesure }] } = une seule voie remplie suffit
     const voies = (o.mesure as { voies?: { texte: string; mesure: unknown }[] } | undefined)?.voies?.map((v, k) => construire({ id: `${o.id}_${k}`, texte: v.texte, mesure: v.mesure } as Scenario["objectifs"][number]));
-    if (voies) return { id: o.id, titre: o.texte, guide: mesureDe(o), voies, but: 1, mesure: (e) => (voies.some((v) => v.mesure(e) >= v.but) ? 1 : 0) };
+    if (voies) {
+      const but = (o.mesure as { but?: number }).but ?? 1;
+      return { id: o.id, titre: o.texte, guide: mesureDe(o), voies, but, mesure: (e) => Math.min(but, voies.filter((v) => v.mesure(e) >= v.but).length) };
+    }
     const m = o.mesure;
     const lieu = m?.type === "lieu" && (m.region !== undefined || (m.x !== undefined && m.y !== undefined)) ? { but: 1, mesure: (e: EtatObjectif) => (e.lieuVu?.(m.x ?? 0, m.y ?? 0, m.region) ? 1 : 0) } : undefined;
     const mo = m as { type?: string; id?: string; niveau?: number } | undefined;

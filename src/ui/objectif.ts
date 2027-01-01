@@ -597,6 +597,13 @@ export class WidgetObjectif {
       // un niveau à atteindre n'est pas un compte : « 1 / 2 » ferait croire à une moitié déjà faite
       em.textContent = n >= x.but ? "✓" : x.but > 1 && x.guide?.type !== "batiment" && x.guide?.type !== "recherche" ? `${n} / ${x.but}` : "";
       c.append(...pictosMesure(x.guide).slice(0, 1).map((q) => icone(q, 20)), t, em);
+      // D441 : « deux sur trois » se dit devant les voies ; « ou » ne sert qu'au choix d'une seule
+      if (o.but > 1) {
+        if (k) return [c];
+        const q = document.createElement("i");
+        q.textContent = `${v} / ${o.but}`;
+        return [q, c];
+      }
       if (!k) return [c];
       const ou = document.createElement("i");
       ou.textContent = tr("ou");
