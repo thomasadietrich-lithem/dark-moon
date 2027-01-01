@@ -62,7 +62,7 @@ export class Mal {
     if (m.type === "remedes") return this.cueillir(2);
     if (m.type === "sains") return [this.d.maisons(true), this.d.annexerUne(true) ?? this.d.explorerUne(true), ...this.cueillir(2)];
     if (m.type === "soigner_villages") return (m.regions ?? []).flatMap((r) => this.soigner(r));
-    if (m.type === "soigner_rechutes") return e.rechutees.flatMap((r) => this.soigner(r));
+    if (m.type === "soigner_rechutes" || m.type === "nuit_morts") return e.rechutees.flatMap((r) => this.soigner(r));
     if (m.type === "maison_soins") return [this.d.possede(m.region!) ? this.maison()[0] ?? null : this.d.versCase(m.region!, true, true)];
     if (m.type === "sort_village") return this.aBruler(m.region!) ? [this.geste(this.bouton(m.region!, "Brûler"), `brûler ${m.region}`)] : this.soigner(m.region!);
     return null;

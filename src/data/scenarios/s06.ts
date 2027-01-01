@@ -4,10 +4,10 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 
 const CORVAUX = 14;
 /** Corvaux soigné : le village est à vous, et les morts marchent dessus par deux côtés. */
-const DEFENDRE = { texte: "Défendre Corvaux et la citadelle contre les squelettes", mesure: { type: "attaque_detruite", attaques: ["corvaux_1", "corvaux_2", "corvaux_3"] }, action: "combat" };
+const DEFENDRE = { texte: "Défendre Corvaux et la citadelle contre les squelettes", mesure: { type: "attaque_detruite", attaques: ["corvaux_1", "corvaux_2", "corvaux_3", "corvaux_4"] }, action: "combat" };
 
 export const S06: Scenario = {
-  id: "s06", revision: 6, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
+  id: "s06", revision: 7, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
   titre: "Le dernier village",
   tuile: "Arrêtez le mal des ardents avant qu'il ne vide la vallée de Corvaux.",
   recit: "Vos charrettes de seigle vous ont précédé dans la vallée de Corvaux, où la récolte a manqué. Le duc vous y envoie à votre tour, et personne ne sort du village pour vous accueillir.",
@@ -51,7 +51,7 @@ export const S06: Scenario = {
   fin_selon: {
     region: CORVAUX, soignee: DEFENDRE,
     // trois familles malades ont fui le feu, vers l'ouest, le sud et l'est
-    brulee: { texte: "Rattraper les trois familles malades enfuies de Corvaux", mesure: { type: "familles", but: 3, departs: [32, 34, 37] }, action: "deplacement" },
+    brulee: { texte: "Rattraper les trois familles malades enfuies de Corvaux", mesure: { type: "familles", but: 3, departs: [32, 34, 37], poursuivie: 34 }, action: "deplacement" },
   },
   attaques: [
     { id: "pillards_lande", quand: "objectif", objectif: "herboristerie", delai_jours: 12, famille: "morts", cranes: 1, tuile: 8, but: "territoire" },
@@ -61,6 +61,8 @@ export const S06: Scenario = {
     { id: "corvaux_2", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 3, tuile: 13, vise: CORVAUX, but: "cible", prioritaire: true },
     // la même nuit, une autre bande marche sur la citadelle : l'escouade ne peut pas être partout
     { id: "corvaux_3", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 2, tuile: 19, but: "citadelle", prioritaire: true },
+    // et une petite bande va sur l'Herboristerie : installée trop longtemps, elle la détruit
+    { id: "corvaux_4", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 1, tuile: 6, vise: 8, but: "herboristerie", prioritaire: true },
   ] as Scenario["attaques"],
   evenements_cles: [
     { id: "c2_charrettes", mois: 1, priorite: 1 },

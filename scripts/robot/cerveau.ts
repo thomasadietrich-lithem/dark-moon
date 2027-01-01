@@ -190,7 +190,7 @@ class Cerveau {
   private attendre = false;
   private viser(): void {
     const { id, m } = this.mesure();
-    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "garder_landes", "reprendre_racine", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "garder_landes", "reprendre_racine", "nuit_morts", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
     this.attendre = !!this.profil.immobile && (id === "tenir" || id === "reserve80" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || id === "reserve80" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];

@@ -19,7 +19,7 @@ export interface MesureGuide {
   /** D441 : camp de brigands visé, par son nom. */
   camp?: string;
   /** Campagne 2 : régions d'où partent les familles enfuies ; d'où partent les voleurs de racine, et par où ils sortent. */
-  departs?: number[]; sorties?: number[];
+  departs?: number[]; sorties?: number[]; /** Départ de la famille que des squelettes poursuivent. */ poursuivie?: number;
   /** D441 : « piege » : région où attendre la bande. */
   depuis?: number;
   /** D432 : « au_choix » : les voies possibles, une seule suffit. */
@@ -75,6 +75,8 @@ export interface EtatGuide {
   camps?: number[];
   /** Campagne 2 : où sont (ou vont) les familles enfuies et les voleurs de racine. */
   familles?: number[];
+  /** La nuit des morts : absente tant qu'elle n'est pas venue, sinon où sont ses bandes. */
+  nuitMorts?: number[];
   voleurs?: number[];
   /** D441 : région de ce camp, tant qu'il est debout. */
   regionCamp?: (id: string) => number | undefined;
@@ -384,6 +386,12 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     const pas = l.map((r) => premierPas(r, e, false)).filter((r): r is number => r !== undefined);
     return { ...rien(), cases: pas.length ? pas : l };
   },
+  // avant la nuit : les régions encore malades, à soigner ou à garder ; ensuite, les bandes
+  nuit_morts: (_, e) => {
+    if (e.nuitMorts) return mener(e.nuitMorts, e);
+    const l = (e.mal?.rechutees ?? []).filter((r) => e.mal!.infectees.includes(r) && !e.mal!.soignee(r));
+    return l.some((r) => e.mal!.assez(r)) ? soigner(l, e) : mener(l.length ? l : [e.citadelle], e);
+  },
   garder_landes: (m, e) => mener((m.attaques ?? []).map((a) => e.bande(a)).filter((r): r is number => r !== undefined), e),
   reprendre_racine: (_, e) => mener(e.voleurs ?? [], e),
   piste: (m, e) => { const l = (m.regions ?? []).filter((r) => e.explorable(r)); return { ...rien(), cases: l.length ? l : explorables(e) }; },
@@ -445,6 +453,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "escorte": return ["drapeau"];
     case "au_choix": return [...new Set((m.voies ?? []).flatMap((v) => pictosMesure(v.mesure)))];
     case "familles": return ["population"];
+    case "nuit_morts": return ["#lune"];
     case "garder_landes": case "reprendre_racine": return ["herboristerie"];
     case "raids_chasses": case "piege": case "camp_vide": case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
     case "lune": return ["#lune"];

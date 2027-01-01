@@ -1,13 +1,14 @@
 // D441 : suites des chapitres « Le dernier village » et « Le jour des rechutes » (campagne 2).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avancerFamilles, enFuite, famillesNeuves, type ContexteFamilles } from "../src/core/familles";
+import { avancerFamilles, enFuite, famillesNeuves, poursuivre, type ContexteFamilles } from "../src/core/familles";
 import { arracher, landesReglees, lireLandes, racineNeuve, toutVole } from "../src/core/racine";
 import { scenarioSelon } from "../src/core/fin_selon";
 import { guider, type EtatGuide } from "../src/core/guide";
 import { chargerObjectifs, OBJECTIFS } from "../src/data/objectifs";
 import { avancerMaladie, maladieNeuve, rechuter, type ContexteMaladie } from "../src/core/maladie";
-import { FAMILLES } from "../src/data/maladie";
+import { nuitNeuve, nuitTenue, sortiesNuit } from "../src/core/nuit_morts";
+import { FAMILLES, NUIT_MORTS, POURSUITE } from "../src/data/maladie";
 import { RACINE } from "../src/data/brigands";
 import { S06 } from "../src/data/scenarios/s06";
 import { S08 } from "../src/data/scenarios/s08";
@@ -72,7 +73,7 @@ test("le sac se reprend pendant l'objectif : un sac d'avant ne le remplit pas", 
 });
 test("jour des rechutes : trois régions sauvées sur cinq suffisent, et le mal y tue plus vite", () => {
   chargerObjectifs(S08);
-  const fin = OBJECTIFS[OBJECTIFS.length - 1], e = (n: number, tot = 5) => ({ mal: { rechutes: tot, rechutesSoignees: n } }) as never;
+  const fin = OBJECTIFS.find((o) => o.id === "sauver")!, e = (n: number, tot = 5) => ({ mal: { rechutes: tot, rechutesSoignees: n } }) as never;
   assert.deepEqual([0, 2, 3, 5].map((n) => fin.mesure(e(n))), [0, 2, 3, 3]);
   assert.equal(fin.mesure(e(1, 1)), 3, "moins de régions que prévu : toutes soignées, c'est gagné");
   const m = maladieNeuve({ landes: [] }, 0), c: ContexteMaladie = { aNous: () => true, voisins: () => [], citadelle: 0, exclue: () => false, occupee: () => false, alea: () => 0.5, candidates: () => [], rythme: { mort: 105, contagion: 0 } };
@@ -85,4 +86,30 @@ test("familles : le guide montre celle qu'on voit, sinon ses traces dans la brum
   const e = (familles: number[]) => ({ familles, cachee: (r: number) => r > 5, explorable: (r: number) => r > 5, acces: (r: number) => [r - 1], possede: () => false, cases: [], citadelle: 0, escouades: [{ id: 1, tuile: 2, enMarche: false }], choisie: 1, fermee: () => false, bandes: [] }) as unknown as EtatGuide;
   assert.ok(guider({ type: "familles" }, e([4, 7])).cases.includes(4));
   assert.deepEqual(guider({ type: "familles" }, e([7])).cases, [7]);
+});
+
+test("nuit des morts : une bande par région malade, une de moins si les corps sont réglés, toujours celles des landes", () => {
+  const d = (r: number): number => r, l = (n: number[], regle = false): number[] => sortiesNuit(n, regle, d, [16]).map((x) => x.region);
+  assert.deepEqual(l([5, 3]), [3, 5, 16]);
+  assert.deepEqual(l([5, 3], true), [3, 16]);
+  assert.deepEqual(l([5, 3, 4, 2]), [2, 3, 4, 16], "trois au plus, les plus proches de la citadelle");
+  assert.deepEqual(l([], true), [16]);
+});
+test("nuit des morts : un mois et demi après les rechutes, jamais sans délai, et tenue seulement une fois venue", () => {
+  assert.equal(nuitNeuve(110, 100).jour, 100 + NUIT_MORTS.delai);
+  assert.equal(nuitNeuve(300, 100).jour, 300 + NUIT_MORTS.mini);
+  const e = nuitNeuve(0);
+  assert.ok(!nuitTenue(e, () => false), "pas encore venue");
+  e.bandes = [1, 2];
+  assert.ok(!nuitTenue(e, (id) => id === 2));
+  assert.ok(nuitTenue(e, () => false));
+});
+test("la famille poursuivie meurt si les squelettes restent près d'elle sans combat", () => {
+  const [f] = famillesNeuves([5], 0).liste;
+  assert.deepEqual(poursuivre(f, { tuile: 7, marche: true }, false, 1), { cible: 5 });
+  poursuivre(f, { tuile: 5, marche: false }, false, 10);
+  poursuivre(f, { tuile: 5, marche: false }, true, 12);
+  assert.ok(!poursuivre(f, { tuile: 5, marche: false }, false, 17).morte, "le combat la protège");
+  assert.ok(poursuivre(f, { tuile: 5, marche: false }, false, 17 + POURSUITE.jours).morte);
+  assert.equal(enFuite({ liste: [f] }).length, 0);
 });

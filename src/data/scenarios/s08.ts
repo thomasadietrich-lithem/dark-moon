@@ -6,7 +6,7 @@ import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 const VILLAGES = [17, 21];
 
 export const S08: Scenario = {
-  id: "s08", revision: 6, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 7, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous ramène dans la plaine du duc, où deux landes sont intactes.",
@@ -35,10 +35,12 @@ export const S08: Scenario = {
     // D441 (Thomas, 1/1, « Oui, les deux ») : les hommes payés du récit reviennent, puis les remèdes ne suffisent plus pour tous
     { id: "garder", texte: "Garder les deux Herboristeries la même nuit", categorie: "mil", mesure: { type: "garder_landes", attaques: ["racine_ouest", "racine_est"] }, action_attendue: "combat" },
     { id: "racine", texte: "Reprendre deux sacs de racine avant que les voleurs quittent la plaine", categorie: "mil", mesure: { type: "reprendre_racine", but: 2, departs: [33, 16], sorties: [2, 40] }, action_attendue: "combat" },
+    { id: "sauver", texte: "Sauver trois des régions retombées malades", categorie: "eco", mesure: { type: "soigner_rechutes", but: 3 }, action_attendue: "construction" },
   ],
-  objectif_final: "Sauver trois des régions retombées malades",
-  objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
-  objectif_final_action: "construction",
+  // D441 (Thomas, 1/1, « Ok ») : les régions laissées de côté redeviennent un danger
+  objectif_final: "Tenir la nuit des morts",
+  objectif_final_mesure: { type: "nuit_morts", regions: [16, 33] },
+  objectif_final_action: "combat",
   attaques: [
     { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 43, but: "territoire" },
     { id: "lande_est", quand: "objectif", objectif: "champs2", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
@@ -50,8 +52,9 @@ export const S08: Scenario = {
     { id: "c2_greniers", mois: 1 },
     { id: "c2_bonne_dose", objectif: "villages", moment: "debut", delai_jours: 35 },
     { id: "c2_sacs", objectif: "villages", moment: "debut", delai_jours: 75 },
-    { id: "c2_rechutes", objectif: "racine", moment: "fin", obligatoire_avant: "_fin" },
-    { id: "c2_mort_grange", objectif: "_fin", moment: "debut", delai_jours: 15 },
+    { id: "c2_rechutes", objectif: "racine", moment: "fin", obligatoire_avant: "sauver" },
+    // avant la nuit des morts : brûler ou enterrer les corps retire une bande
+    { id: "c2_mort_grange", objectif: "sauver", moment: "debut", delai_jours: 12, obligatoire_avant: "_fin" },
   ],
   evenements: [
     {
@@ -86,7 +89,7 @@ export const S08: Scenario = {
     {
       id: "c2_rechutes", t: "Le jour des rechutes", th: "peuple", ty: "K", gravure: "lie_cimetiere",
       tx: "Ce matin, tous les malades que vous aviez soignés sont retombés. La guérisseuse Hersende comprend que la racine endort le mal sans le guérir.",
-      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 5, mort: 45 } } }]],
+      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 6, mort: 45 } } }]],
     },
     {
       // D419 (Thomas, 31/12) : chaque choix fait monter une faction

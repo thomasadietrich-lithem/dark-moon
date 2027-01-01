@@ -41,6 +41,8 @@ export interface EtatMaladie {
   pertes?: Record<number, number>;
   /** Jours entre deux morts dans une région rechutée, si le chapitre le fixe. */
   mortRechute?: number;
+  /** Jour des rechutes. */
+  jourRechute?: number;
   /** Régions du jour des rechutes (chapitre 3). */
   rechutees: number[];
   /** Villages à barrière qui ont déjà rejoint le royaume : perdus ensuite, ils se reprennent comme une autre région. */
@@ -262,4 +264,5 @@ export function rechuter(m: EtatMaladie, regions: number[], jour: number, duree:
     delete m.sorts[id];
   }
   m.rechutees = [...regions];
+  m.jourRechute = jour;
 }

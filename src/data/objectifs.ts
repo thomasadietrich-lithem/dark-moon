@@ -57,6 +57,8 @@ export interface EtatObjectif {
   piste?: "fraiche" | "ancienne" | "aucune";
   /** Campagne 2 : familles enfuies déjà rattrapées ; landes et sacs de racine, et un voleur en route. */
   famillesPrises?: number;
+  /** La nuit des morts : venue, et toutes ses bandes battues. */
+  nuitMorts?: { venue: boolean; tenue: boolean };
   racine?: EtatRacine;
   voleurs?: number;
   /** D432 : régions parcourues par la charrette escortée, et ce qui l'arrête. */
@@ -189,6 +191,7 @@ function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: 
   if (m?.type === "piste") return { but: 1, mesure: (e) => (e.campDecouvert?.(m.camp ?? "") ? 1 : 0), encore: (e) => (e.piste ? ENCORE_PISTE[e.piste] : null) };
   // campagne 2 : { type: "familles", departs, but }, { type: "garder_landes", attaques }, { type: "reprendre_racine", departs, sorties, but }
   if (m?.type === "familles") { const but = m.but ?? 3; return { but, mesure: (e) => Math.min(but, e.famillesPrises ?? 0) }; }
+  if (m?.type === "nuit_morts") return { but: 1, mesure: (e) => (e.nuitMorts?.tenue ? 1 : 0), encore: (e) => (e.nuitMorts?.venue ? null : "La nuit des morts approche : soigner encore, ou placer les escouades") };
   if (m?.type === "garder_landes") { const l = m.attaques ?? []; return { but: l.length, mesure: (e) => landesReglees(e.racine, l) }; }
   if (m?.type === "reprendre_racine") { const but = m.but ?? 1; return { but, mesure: (e) => Math.min(but, e.racine?.reprisDebut === undefined ? 0 : e.racine.repris - e.racine.reprisDebut), encore: (e) => (e.voleurs ? null : "Attendre le retour des voleurs près des landes") }; }
   if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (vide(e) ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }

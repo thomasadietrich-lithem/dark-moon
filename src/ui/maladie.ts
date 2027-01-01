@@ -307,7 +307,9 @@ export class Maladie {
     if (e.rechute) {
       // les régions soignées d'abord (elles étaient à la même table), puis des régions bâties
       const soignees = Object.keys(m.soignees).map(Number).filter((id) => this.aNous(id));
-      const tri = [...new Set([...soignees, ...this.peuplees()])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
+      // D441 : puis vos autres régions, même sans bâtiment : il y a plus de malades que de remèdes
+      const autres = [...this.o.carte.statuts.keys()].filter((id) => id !== this.contexte().citadelle && this.aNous(id) && !(id in m.landes));
+      const tri = [...new Set([...soignees, ...this.peuplees(), ...autres])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
       // D314 : la dernière région de nourriture ou de bois ne retombe que s'il n'y en a pas d'autre
       const choisies = new Set<number>();
       for (const id of tri) if (choisies.size < e.rechute.regions && !this.vitale(id, choisies)) choisies.add(id);

@@ -3,9 +3,9 @@
  * région vers vos terres ; là où l'une reste trop longtemps, la région tombe malade. Une escouade sur place la rattrape.
  * Rien ici ne dessine, et le hasard est celui de la partie.
  */
-import { FAMILLES } from "../data/maladie";
+import { FAMILLES, POURSUITE } from "../data/maladie";
 
-export interface Famille { region: number; depuis: number; avant?: number; vers?: number; depart?: number; arrivee?: number; prise?: boolean; /** Étapes déjà faites : à bout de forces, elle ne repart plus. */ etapes?: number }
+export interface Famille { region: number; depuis: number; avant?: number; vers?: number; depart?: number; arrivee?: number; prise?: boolean; /** Étapes déjà faites : à bout de forces, elle ne repart plus. */ etapes?: number; /** Rejointe par les squelettes. */ morte?: boolean; /** Bande qui la poursuit, et jour où elle l'a rejointe. */ poursuite?: number; rejointe?: number }
 export interface EtatFamilles { liste: Famille[] }
 export interface ContexteFamilles {
   voisins(id: number): number[];
@@ -19,10 +19,10 @@ export interface ContexteFamilles {
   terres: number[];
   alea(): number;
 }
-export interface FaitFamille { type: "prise" | "malade"; region: number }
+export interface FaitFamille { type: "prise" | "malade" | "morte"; region: number }
 
 export const famillesNeuves = (departs: number[], jour: number): EtatFamilles => ({ liste: departs.map((region) => ({ region, depuis: jour })) });
-export const enFuite = (e: EtatFamilles | undefined): Famille[] => (e?.liste ?? []).filter((f) => !f.prise);
+export const enFuite = (e: EtatFamilles | undefined): Famille[] => (e?.liste ?? []).filter((f) => !f.prise && !f.morte);
 
 export function avancerFamilles(e: EtatFamilles, jour: number, c: ContexteFamilles): FaitFamille[] {
   const faits: FaitFamille[] = [];
@@ -40,4 +40,13 @@ export function avancerFamilles(e: EtatFamilles, jour: number, c: ContexteFamill
     Object.assign(f, { vers: l[Math.floor(c.alea() * l.length)], depart: jour, arrivee: jour + FAMILLES.marche });
   }
   return faits;
+}
+
+/** Les squelettes suivent leur famille ; restés près d'elle sans combat, ils la tuent. Rend la région que vise la bande, ou rien quand c'est fini. */
+export function poursuivre(f: Famille, bande: { tuile: number; marche: boolean } | undefined, combat: boolean, jour: number): { cible?: number; morte?: boolean } {
+  if (!bande || f.prise || f.morte) return {};
+  const la = !bande.marche && f.vers === undefined && bande.tuile === f.region;
+  if (!la || combat) f.rejointe = undefined;
+  else if (jour - (f.rejointe ??= jour) >= POURSUITE.jours) { f.morte = true; return { morte: true }; }
+  return { cible: f.vers ?? f.region };
 }

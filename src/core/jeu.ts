@@ -8,6 +8,7 @@ import type { EtatEscorte } from "./escorte";
 import type { EnvoiEscouade } from "./envoi";
 import type { EtatPiste } from "./piste";
 import type { EtatFamilles } from "./familles";
+import type { EtatNuit } from "./nuit_morts";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
@@ -419,6 +420,9 @@ export class Jeu {
   barriere?: number;
   /** Campagne 2, « Le jour des rechutes » : landes gardées ou volées, sacs repris. */
   racine?: EtatRacine;
+  /** La nuit des morts, et les squelettes installés sur une Herboristerie. */
+  nuitMorts?: EtatNuit;
+  herboPrise?: Record<number, number>;
   /** D432 : la charrette escortée, son chemin et ses sacs. */
   escorte?: EtatEscorte;
   /** C540 : foyers d'ennemis (brief troupes §14) et secteur de la dernière attaque. */
