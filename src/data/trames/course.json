@@ -157,6 +157,18 @@
     "but": 4
    },
    "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
+   "id": "av_croisee",
+   "texte": "Détruire la bande arrivée la première aux Trois-Routes",
+   "categorie": "mil",
+   "difficulte": 3,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "av_o3"
+   },
+   "action_attendue": "combat",
    "ampleur": "etape",
    "gain": {
     "or": 60
@@ -172,18 +184,6 @@
     "but": 5
    },
    "action_attendue": "recherche",
-   "ampleur": "etape"
-  },
-  {
-   "id": "av_croisee",
-   "texte": "Détruire la bande arrivée la première aux Trois-Routes",
-   "categorie": "mil",
-   "difficulte": 3,
-   "mesure": {
-    "type": "attaque_detruite",
-    "attaque": "av_o3"
-   },
-   "action_attendue": "combat",
    "ampleur": "etape"
   },
   {

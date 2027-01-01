@@ -62,7 +62,7 @@ export const TEMPS_LIBRE: Record<string, Temps> = {
   pa_borne: [25, 35, 50], pa_reserve: [55, 80, 115], pa_regions: [230, 325, 475], pa_age: [125, 175, 260], pa_pillards: [45, 65, 95], pa_taxe: [25, 35, 50], "partage:final": [85, 120, 175],
   tb_ble: [45, 65, 95], tb_reserve: [55, 80, 115], tb_camp: [25, 35, 50], tb_age: [160, 225, 330], tb_pop: [100, 140, 205], tb_garder: [70, 100, 145], "bouches:final": [90, 125, 185],
   pp_armes: [25, 35, 50], pp_ferme: [25, 35, 50], pp_village: [75, 105, 155], pp_feux: [60, 85, 125], pp_age: [240, 340, 495], pp_bourg: [40, 55, 85], "pays_perdu:final": [95, 135, 195],
-  av_ferme: [25, 35, 50], av_puits: [45, 65, 95], av_feux: [60, 85, 125], av_age: [395, 555, 820], av_croisee: [30, 40, 60], av_bourg: [25, 35, 50], "course:final": [75, 105, 155],
+  av_ferme: [25, 35, 50], av_puits: [45, 65, 95], av_feux: [60, 85, 125], av_age: [210, 295, 435], av_croisee: [40, 55, 85], av_bourg: [25, 35, 50], "course:final": [75, 105, 155],
   nc_filon: [55, 80, 115], nc_forge: [100, 140, 205], nc_garder: [70, 100, 145], nc_age: [135, 190, 280], nc_chevaliers: [250, 350, 520], "nouvelle_capitale:final": [60, 85, 125],
   fm_champs: [140, 195, 290], fm_feux: [60, 85, 125], fm_pop: [65, 90, 135], fm_age: [175, 245, 360], fm_chevaliers: [230, 325, 475], "fer_morts:final": [60, 85, 125],
 };
@@ -77,7 +77,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
 export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 410, 7: 380, 8: 340, 11: 475, 12: 420 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 495, pays_perdu: 510, insomnie: 430, course: 605, partage: 615, tour: 670, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 740, nouvelle_capitale: 735 };
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 495, pays_perdu: 510, insomnie: 430, course: 490, partage: 615, tour: 670, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 740, nouvelle_capitale: 735 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /** D412 (Thomas, 2026-12-31) : la durée retire 2 étoiles au plus, et ne s'ajoute pas aux sabliers écoulés. */
