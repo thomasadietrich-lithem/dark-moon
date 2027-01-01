@@ -19,8 +19,8 @@
 "id": 2,
 "biome": "pre",
 "ressource": "elevage",
-"x": 797,
-"y": 76,
+"x": 800,
+"y": 77,
 "cachee": false
 },
 {
@@ -60,7 +60,7 @@
 "biome": "lac",
 "ressource": "peche",
 "x": 337,
-"y": 173,
+"y": 174,
 "cachee": false
 },
 {
@@ -91,8 +91,8 @@
 "id": 11,
 "biome": "lac",
 "ressource": "peche",
-"x": 883,
-"y": 146,
+"x": 887,
+"y": 147,
 "cachee": false
 },
 {
@@ -267,8 +267,8 @@
 "id": 33,
 "biome": "landes",
 "ressource": null,
-"x": 821,
-"y": 430,
+"x": 820,
+"y": 429,
 "cachee": false
 },
 {
