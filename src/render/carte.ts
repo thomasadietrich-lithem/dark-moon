@@ -55,6 +55,7 @@ import "./pictos_extra";
 import { Meteo } from "./meteo";
 import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
 import { REGARD } from "../data/regard";
+import { relierRive } from "./rive";
 
 /** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
@@ -1309,8 +1310,7 @@ export class AnimatedMap {
       for (const k of bord) ok[k] = 0;
     }
     const start = Math.round(y0 / S) * GW + Math.round(x0 / S), goal = Math.round(y1 / S) * GW + Math.round(x1 / S);
-    ok[start] = 1;
-    ok[goal] = 1;
+    for (const m of [start, goal]) relierRive(ok, GW, m);
     const dist = new Float32Array(GW * GH).fill(Infinity), prev = new Int32Array(GW * GH).fill(-1);
     // tas binaire minimal
     const heap: number[] = [], hk: number[] = [];

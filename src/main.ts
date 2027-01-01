@@ -688,6 +688,8 @@ function choixDissoudre(id: number): Choix | null {
 function distanceMarche(x0: number, y0: number, x1: number, y1: number, a?: number, b?: number): number {
   // audit 23/12 (constat 15) : la durée suit le vrai chemin (ponts, détours), plus la ligne droite
   if (a !== undefined && b !== undefined && a !== b) {
+    // un ordre a toujours droit à sa recherche : budget de l'image épuisé, un détour de 980 px se faisait au temps de la ligne droite (D444)
+    map.budgetChemin = Math.max(map.budgetChemin, 2);
     const ch = map.chemin(x0, y0, x1, y1, a, b, true);
     let d = 0;
     for (let i = 1; i < ch.pts.length; i++) d += distanceDroite(ch.pts[i - 1][0], ch.pts[i - 1][1], ch.pts[i][0], ch.pts[i][1]);
