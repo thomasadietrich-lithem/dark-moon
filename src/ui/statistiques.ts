@@ -4,7 +4,6 @@
  */
 import { type Point } from "../core/releves";
 import type { Moralite } from "../core/moralite";
-import type { Place } from "../core/score";
 import { getLang, tr } from "../i18n/i18n";
 import { htmlPictos } from "./pictostexte";
 
@@ -192,7 +191,7 @@ function legende(s: StatsPartie, quoi: Serie): string {
   return l.map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
 }
 
-export function statsFinHtml(s: StatsPartie, cause: string | null, place: Place | null): string {
+export function statsFinHtml(s: StatsPartie, cause: string | null): string {
   const l = series(s, cause);
   const chf: [string, string][] = [
     [`${Math.max(1, Math.round(s.secondes / 60))} min`, "de jeu"], [nb(s.jours), "jours"], [nb(s.terres), "terres tenues"],
@@ -202,7 +201,7 @@ export function statsFinHtml(s: StatsPartie, cause: string | null, place: Place 
   const rec = Object.keys(PICTO).filter((k) => (s.produit[k] ?? 0) > 0).map((k) => `<div><span data-pt="${PICTO[k]}"></span>${nb(s.produit[k])}</div>`);
   return `<div class="stf"><div class="bl crb"><div class="pil">${l.map((k, i) => `<button data-serie="${k}"${i ? "" : ' class="on"'}>${tr(NOM[k])}</button>`).join("")}<span class="leg">${legende(s, l[0])}</span></div><div class="gr">${graphe(s, l[0], cause === "faction")}</div></div>
 <div class="bl chf">${chf.map(([a, b]) => `<div><b>${a}</b><span>${tr(b)}</span></div>`).join("")}</div>
-<div class="bl prd"><div class="tit">${tr("Production totale")}${place ? `<span>${tr("Top")} ${place.top} %${place.joueurs ? ` · ${tr("Comparé aux autres joueurs")}` : ""}</span>` : ""}</div><div class="rec">${rec.join("")}</div></div></div>`;
+<div class="bl prd"><div class="tit">${tr("Production totale")}</div><div class="rec">${rec.join("")}</div></div></div>`;
 }
 
 export function brancherStats(fin: HTMLElement, s: StatsPartie, cause: string | null): void {
