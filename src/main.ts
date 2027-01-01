@@ -129,6 +129,7 @@ import { statsBande, ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, chiffreSpecial, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
+import { armesGardees } from "./core/armes";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { placesDeuxBandes } from "./render/deux_bandes";
@@ -5423,7 +5424,7 @@ function combats(): void {
   // D261 : au début d'un combat, les escouades prennent leurs armes dans la réserve
   B.renfortArmes = ARMES_COMBAT.renfort;
   B.prendreArmes ??= (n: number) => {
-    const k = Math.min(Math.floor(jeu.stocks.fer), n * ARMES_COMBAT.parEscouade);
+    const k = Math.max(0, Math.min(Math.floor(jeu.stocks.fer) - armesGardees(SC.objectifs, jeu.age), n * ARMES_COMBAT.parEscouade));
     if (k > 0) jeu.payer({ fer: k }, "Armes des escouades");
     return k;
   };

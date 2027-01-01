@@ -52,18 +52,19 @@ export const TEMPS_LIBRE: Record<string, Temps> = {
   // D243 (2026-12-28) : toutes les trames remesurées au robot moyen, 6 à 8 parties chacune
   rg_audiences: [195, 275, 405], rg_taxe: [25, 35, 50], rg_age: [145, 205, 300], rg_coffre: [105, 150, 220], rg_garenne: [70, 100, 150], "regence:final": [80, 110, 165],
   dm_route: [160, 225, 330], dm_embuscade: [65, 95, 140], dm_feux: [65, 95, 135], dm_champ: [40, 55, 80], dm_maisons: [35, 50, 75], "deux_moities:final": [65, 95, 140],
-  tb_ble: [25, 35, 50], tb_reserve: [120, 175, 255], tb_camp: [30, 40, 60], tb_pop: [60, 90, 130], tb_garder: [80, 115, 170], "bouches:final": [110, 155, 230],
-  pp_armes: [25, 35, 50], pp_ferme: [30, 40, 60], pp_village: [70, 100, 150], pp_feux: [195, 280, 410], pp_bourg: [65, 95, 135], "pays_perdu:final": [145, 205, 300],
   in_cabane: [25, 35, 55], in_peur: [140, 200, 290], in_nids: [90, 130, 190], in_taxe: [25, 35, 50], in_bois: [75, 110, 160], "insomnie:final": [95, 135, 195],
-  av_ferme: [35, 55, 80], av_puits: [50, 70, 105], av_feux: [145, 210, 305], av_croisee: [35, 50, 70], av_bourg: [40, 55, 80], "course:final": [110, 160, 235],
-  pa_borne: [25, 35, 50], pa_reserve: [85, 120, 175], pa_regions: [120, 175, 255], pa_pillards: [105, 150, 220], pa_taxe: [25, 35, 50], "partage:final": [115, 160, 240],
-  to_prise: [50, 75, 110], to_reserve: [50, 70, 100], to_maisons: [65, 90, 135], to_etages: [165, 235, 350], to_feu: [75, 110, 160], "tour:final": [120, 170, 250],
   de_reserve: [75, 105, 155], de_taxe: [80, 115, 170], de_sacs: [195, 280, 410], de_moulin: [30, 45, 65], de_garder: [75, 105, 160], "dette:final": [120, 170, 250],
   vi_borne: [25, 35, 55], vi_suiveurs: [40, 60, 85], vi_relais: [55, 80, 115], vi_orsange: [30, 40, 60], vi_retour: [30, 45, 65], "village:final": [90, 125, 185],
   ct_armes: [25, 35, 50], ct_reserve: [65, 95, 140], ct_feux: [210, 300, 440], ct_reprendre: [30, 45, 65], ct_siege: [120, 175, 255], "cordeau:final": [80, 115, 170],
   qp_loge: [35, 50, 75], qp_n1: [160, 230, 335], qp_tombe: [80, 115, 165], qp_cle: [50, 75, 110], qp_n2: [45, 60, 90], "porte:final": [150, 210, 310],
-  // D241 (2026-12-28) : robot moyen, 8 parties
-  fm_champs: [115, 165, 245], fm_feux: [40, 60, 90], fm_pop: [65, 90, 135], fm_age: [125, 180, 265], fm_chevaliers: [230, 330, 485], "fer_morts:final": [95, 135, 195],
+  // D465 (2027-01-01) : histoires jusqu'à l'Âge V, robot moyen, 5 à 10 parties chacune ; braseros et réserves plus larges, car le robot les fait d'avance
+  to_prise: [40, 55, 85], to_reserve: [55, 80, 115], to_etages: [150, 210, 310], to_age: [230, 325, 475], to_escouades: [50, 70, 105], to_feu: [70, 100, 145], "tour:final": [70, 100, 145],
+  pa_borne: [25, 35, 50], pa_reserve: [55, 80, 115], pa_regions: [230, 325, 475], pa_age: [125, 175, 260], pa_pillards: [45, 65, 95], pa_taxe: [25, 35, 50], "partage:final": [85, 120, 175],
+  tb_ble: [45, 65, 95], tb_reserve: [55, 80, 115], tb_camp: [25, 35, 50], tb_age: [160, 225, 330], tb_pop: [100, 140, 205], tb_garder: [70, 100, 145], "bouches:final": [90, 125, 185],
+  pp_armes: [25, 35, 50], pp_ferme: [25, 35, 50], pp_village: [75, 105, 155], pp_feux: [60, 85, 125], pp_age: [240, 340, 495], pp_bourg: [40, 55, 85], "pays_perdu:final": [95, 135, 195],
+  av_ferme: [25, 35, 50], av_puits: [45, 65, 95], av_feux: [60, 85, 125], av_age: [210, 295, 435], av_croisee: [40, 55, 85], av_bourg: [25, 35, 50], "course:final": [75, 105, 155],
+  nc_filon: [55, 80, 115], nc_forge: [100, 140, 205], nc_garder: [70, 100, 145], nc_age: [135, 190, 280], nc_chevaliers: [250, 350, 520], "nouvelle_capitale:final": [60, 85, 125],
+  fm_champs: [140, 195, 290], fm_feux: [60, 85, 125], fm_pop: [65, 90, 135], fm_age: [175, 245, 360], fm_chevaliers: [230, 325, 475], "fer_morts:final": [60, 85, 125],
 };
 /** Trames pas encore mesurées par le robot : pas de sablier tant qu'EQUILIBRAGE n'a pas donné leurs temps. */
 export const TRAMES_A_MESURER = new Set<string>([]);
@@ -76,7 +77,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
 export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 590, 7: 515, 8: 575, 11: 475, 12: 420 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 495, pays_perdu: 510, insomnie: 430, course: 490, partage: 615, tour: 670, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 740, nouvelle_capitale: 735 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /** D412 (Thomas, 2026-12-31) : la durée retire 2 étoiles au plus, et ne s'ajoute pas aux sabliers écoulés. */

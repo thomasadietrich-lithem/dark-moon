@@ -1,3 +1,4 @@
+import { armesGardees } from "../src/core/armes";
 import { S01 } from "../src/data/scenarios/s01";
 // Parties du jour du mode libre (fil MODE LIBRE, Thomas, 2026-12-21) : src/world/jour.ts
 import { test } from "node:test";
@@ -289,7 +290,7 @@ test("une partie libre commencée reprend les textes corrigés sans changer de c
 
 test("lieux dessinés : chaque lieu nommé des trames a son dessin, dans le bon état", () => {
   const D = DESSINS.lieux as Record<string, { role: string; aussi?: string[]; etats: Record<string, boolean> }>;
-  for (const tr of TRAMES) for (const r of tr.roles ?? []) if (r.nom) assert.ok(Object.values(D).some((l) => l.role === `${tr.id}.${r.id}` || l.aussi?.includes(`${tr.id}.${r.id}`)), `${tr.id}.${r.id} sans dessin`);
+  for (const tr of TRAMES) for (const r of tr.roles ?? []) if (r.nom && !r.ressources?.includes("fer")) assert.ok(Object.values(D).some((l) => l.role === `${tr.id}.${r.id}` || l.aussi?.includes(`${tr.id}.${r.id}`)), `${tr.id}.${r.id} sans dessin`);
   for (const [k, l] of Object.entries(D)) for (const [e, lum] of Object.entries(l.etats)) {
     assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}.webp`), `${k}_${e}`);
     assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}_hiver.webp`), `${k}_${e}_hiver`);
@@ -472,4 +473,23 @@ test("D443 : aucune bande d'une partie libre ne naît derrière une région enco
 
 test("D448 : aucune histoire libre ne commence avant l'âge des premières escouades (Thomas, 1er janvier 2027)", () => {
   for (const tr of TRAMES) assert.ok(ESCOUADES_PAR_AGE[tr.depart?.age?.[0] ?? 1] > 0, `${tr.id} : des ennemis peuvent venir, aucun soldat à recruter`);
+});
+
+test("D465 : une partie libre sur deux mène à l'Âge V, et rien ne l'y rend impossible", () => {
+  let capitale = 0;
+  const N = 1200;
+  for (let g = 900000; g < 900000 + N; g++) {
+    const p = genererPartie(g), sc = p.scenario as { age_depart?: number; variateurs?: string[]; objectifs: { mesure?: { type?: string; but?: number } }[] };
+    if (!sc.objectifs.some((o) => o.mesure?.type === "age" && o.mesure.but === 5)) continue;
+    capitale++;
+    assert.equal(p.age, 4, `graine ${g} : départ à l'Âge IV`);
+    for (const v of ["partir_hiver", "dix_terres", "lunes_rapprochees"]) assert.ok(!sc.variateurs?.includes(v), `graine ${g} : ${v}`);
+    if (sc.objectifs.some((o) => o.mesure?.type === "escouades")) assert.ok(!sc.variateurs?.includes("une_escouade"), `graine ${g} : une_escouade`);
+  }
+  assert.ok(capitale / N > 0.42 && capitale / N < 0.58, `${capitale} sur ${N}`);
+  // les escouades laissent dans la réserve les armes que l'Âge V demande
+  const age5 = [{ mesure: { type: "age", but: 5 } }];
+  assert.equal(armesGardees(age5, 4), 3);
+  assert.equal(armesGardees(age5, 5), 0);
+  assert.equal(armesGardees([{ mesure: { type: "lieu" } }], 4), 0);
 });

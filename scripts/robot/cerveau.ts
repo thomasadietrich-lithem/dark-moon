@@ -331,7 +331,7 @@ class Cerveau {
     if (t === "explore_ressource" && m.ressource) return [d.reperer(m.ressource as Stock, true)];
     if (t === "construit" && (m.id === "pecheurs" || m.id === "elevage")) return [d.produire("nourriture", true, [m.id === "pecheurs" ? "peche" : "elevage"])];
     if (t === "batiment" && m.id === "maisons") return [d.maisons(true)];
-    if (id === "escouade") return [d.escouade(true)];
+    if (id === "escouade" || t === "escouades") return [d.escouade(true)];
     if (t === "impots_leves") return [d.taxe()];
     if (t === "etages" && m.region !== undefined) {
       if (!d.possede(m.region)) return [d.versCase(m.region, true, true)];
