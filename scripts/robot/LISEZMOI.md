@@ -54,7 +54,8 @@ Gagner ne prouve pas qu'un chapitre est agréable. `frustration.ts` relève à c
 mort, les morts dont la cause n'est pas écrite à l'écran, celles qui arrivent avant qu'on puisse soigner, la courbe du mal mois par
 mois, le nombre de choix et la longueur de leurs textes, les nouveautés des dix premiers jours et celles que rien n'explique, les
 objectifs réussis derrière une fenêtre, l'attente sans geste, les ressources montrées avant l'âge qui les exploite. Chaque point
-sort sur une ligne « FRUSTRANT ». Les seuils (`SEUILS_FRUSTRATION`) sont des hypothèses.
+sort sur une ligne « FRUSTRANT ». Trois règles bloquent (D444, `graves`) : mort sans cause écrite à l'écran, mort du mal avant qu'on
+puisse soigner, objectif réussi dès qu'il s'affiche ou derrière une fenêtre. Les seuils (`SEUILS_FRUSTRATION`) sont des hypothèses.
 
 Le robot ne voit ni la laideur ni les collisions peintes sur la carte (étiquettes, ponts, couleur des routes, vitesse d'une
 animation) : `telephone.mjs` photographie la partie au format téléphone, et quelqu'un doit regarder ces images.
