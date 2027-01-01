@@ -73,6 +73,8 @@ export interface Bande {
   but?: "citadelle" | "territoire" | "errance" | "cible" | "annexer";
   /** s05 (but « case_ressource ») : la case visée quand but = « cible ». */
   cible?: number;
+  /** D432 : elle vise la charrette escortée ; sa cible la suit. */
+  suitCharrette?: boolean;
   /** But écrit par le scénario : la bande le suit au lieu d'errer en corrompant (mission 5, 2026-12-19). */
   butFixe?: boolean;
   /** C540 (audit 0.0.345) : bande d'une sortie ordinaire des foyers, comptée dans le plafond des bandes au hasard. */

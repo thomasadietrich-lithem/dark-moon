@@ -17,6 +17,7 @@ import { TELEPHONE } from "./data/interface";
 import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
+import { couperChemin, type EscorteDessinee } from "./render/escorte";
 import { controleBarques, dessinerBarquesPeche, oublierBarques } from "./render/barques_peche";
 import { BARQUES_PECHE, type SchemaBarques } from "./data/barques_peche";
 import { dessinerBrulages, incendierRegion } from "./render/brulage";
@@ -101,6 +102,8 @@ import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { appliquerFactions, pointsPeur } from "./core/fleches";
 import { campSur, campVide, changerCamp, etatVide, jourDesCamps, poserCamp, rendreCamp } from "./core/brigands";
 import { BRIGANDS, type CampEcrit } from "./data/brigands";
+import { avancerEscorte, departEscorte, escortee, regionCharrette, regionDevant } from "./core/escorte";
+import { ESCORTE } from "./data/escorte";
 import { statsBande, ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, chiffreSpecial, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
@@ -2918,6 +2921,7 @@ function draw(): void {
     for (const r of jeu.retours.splice(0)) map.gains.push({ picto: PICTO_STOCK[r.stock], quantite: r.gain, t0: t });
     poserCaisses();
     map.caisses = jeu.caisses;
+    map.escorte = escorteDessinee();
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
     // D333 : le lien de la longue-vue part de l'escouade touchée, telle qu'elle est dessinée
     const touchee = escouadeChoisie === null ? undefined : jeu.escouades.find((x) => x.id === escouadeChoisie && x.vers === undefined);
@@ -4050,6 +4054,52 @@ function brigandsDuJour(): void {
   if (r.rentres.length) journal.ajouter("alerte", tr("Raid réussi"), tr("Les brigands rentrent au camp avec votre nourriture."));
   if (r.detruits.length) journal.ajouter("info", tr("Camp détruit"), tr("Plus aucun raid ne partira de cette région."));
 }
+/** D432 : la charrette de l'objectif en cours part, roule, s'arrête ou se fait piller. */
+function escorteDuJour(): void {
+  const m = mesureEnCours() as { type?: string; regions?: number[] } | undefined, id = OBJECTIFS[jeu.objectif]?.id;
+  if (m?.type === "escorte" && m.regions && jeu.escorte?.objectif !== id) {
+    jeu.escorte = departEscorte(id, m.regions, horloge.jour);
+    journal.ajouter("info", tr("La charrette part"), tr("Gardez l'escouade avec elle, ou une région devant."));
+  }
+  const e = jeu.escorte;
+  if (!e || e.finie) return;
+  const avant = e.arret;
+  for (const n of avancerEscorte(e, horloge.jour, { escouades: jeu.escouades, bandes: jeu.bataille.bandes })) {
+    if (n === "sac") journal.ajouter("alerte", tr("Un sac volé"), e.sacs > 1 ? tr("Il reste {n} sacs dans la charrette.").replace("{n}", String(e.sacs)) : tr("Il reste un seul sac dans la charrette."));
+    if (n === "perdue") journal.ajouter("alerte", tr("Charrette perdue"), tr("Tous les sacs sont volés. Une autre charrette partira du grenier."));
+    if (n === "repart") journal.ajouter("info", tr("La charrette part"), tr("Gardez l'escouade avec elle, ou une région devant."));
+    if (n === "arrivee") journal.ajouter("info", tr("Charrette arrivée"), tr("Le seigle du duc est au bout de la route."));
+  }
+  if (e.arret === "pillage" && avant !== "pillage") journal.ajouter("alerte", tr("Charrette attaquée"), tr("Une bande pille la charrette. Envoyez l'escouade."));
+  // une bande écrite « escorte » suit la charrette
+  for (const b of jeu.bataille.bandes) if (b.suitCharrette && b.pv > 0) {
+    if (e.finie || e.repart !== undefined) { b.suitCharrette = undefined; b.but = "territoire"; b.cible = undefined; }
+    else { b.but = "cible"; b.cible = regionCharrette(e); }
+  }
+}
+/** Ce que la carte dessine : le chemin passe par les ponts, et la charrette glisse entre deux calculs. */
+let cheminEscorte: { cle: string; pts: [number, number][][] } = { cle: "", pts: [] };
+function escorteDessinee(): EscorteDessinee | null {
+  const e = jeu.escorte;
+  if (!e || e.finie) return null;
+  const cle = `${jeu.graine}:${e.route.join()}:${map.hidden.size}`;
+  if (cheminEscorte.cle !== cle) {
+    let complet = true;
+    const pts = e.route.slice(1).map((b, i): [number, number][] => {
+      const A = map.fiches[e.route[i]], B = map.fiches[b], [ax, ay] = map.terreProche(A.x, A.y + 14, A.id), [bx, by] = map.terreProche(B.x, B.y + 14, B.id);
+      const ch = map.chemin(ax, ay, bx, by, A.id, B.id).pts, bout = ch[ch.length - 1];
+      // trop de chemins cherchés à cette image : tout droit, et on recommence à la suivante
+      if (ch.length > 1 && Math.hypot(bout[0] - bx, bout[1] - by) < 3) return ch;
+      complet = false;
+      return [[ax, ay], [bx, by]];
+    });
+    cheminEscorte = { cle: complet ? cle : "", pts };
+  }
+  const long = cheminEscorte.pts.map((p) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0)), tout = long.reduce((a, b) => a + b, 0) || 1;
+  const roule = !e.arret && e.repart === undefined;
+  const part = Math.min(1, e.part + (roule ? (horloge.jour - e.vu) / ESCORTE.joursParRegion : 0));
+  return { pts: cheminEscorte.pts.flat(), part: (long.slice(0, e.rang).reduce((a, b) => a + b, 0) + part * (long[e.rang] ?? 0)) / tout, sacs: e.sacs, sacsMax: ESCORTE.sacs, roule: roule && !horloge.enPause, absente: e.repart !== undefined };
+}
 function verifierPurifications(): void {
   const B = jeu.bataille;
   // C567 (Thomas, 2026-12-22 11 h 21) : une escouade qui quitte la case ou tombe avant le dernier gardien fait échouer la
@@ -4586,6 +4636,11 @@ function combats(): void {
       }
     }
     let depart = (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
+    // D432 : l'embuscade sort d'une région voisine de la charrette, ou de celle d'après, pas encore à vous ; sinon de sa lande
+    if ((a.but as string) === "escorte" && jeu.escorte) {
+      const libre = (r: number): boolean => !map.statuts.get(r) && !map.fermees.has(r) && map.fiches[r].biome !== "lac" && !B.bandes.some((b) => b.pv > 0 && b.tuile === r);
+      depart = [regionCharrette(jeu.escorte), regionDevant(jeu.escorte)].flatMap((r) => map.voisinsTerre(r)).find(libre) ?? depart;
+    }
     if (map.fermees.has(depart)) depart = landeProche() ?? caseApparition() ?? depart;
     depart = horsTerritoire(depart, (a as { interieur?: boolean }).interieur);
     const b = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), depart, horloge.jour);
@@ -4595,6 +4650,8 @@ function combats(): void {
       b.corrompt = false;
       b.but = a.but as typeof b.but;
       if (a.but === "annexer") b.cible = depart;
+      // D432 : la bande vise la charrette escortée, où qu'elle soit
+      if ((a.but as string) === "escorte") { b.but = "cible"; b.suitCharrette = true; b.cible = jeu.escorte ? regionCharrette(jeu.escorte) : depart; }
       // s05 rév. 1 : « case_ressource » = la case à vous, avec un bâtiment, la plus proche de la sortie de la bande
       if (a.but === "case_ressource") {
         const vise = caseRessourceProche(a.tuile);
@@ -4757,6 +4814,7 @@ function combats(): void {
   hordeIntrouvable();
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   brigandsDuJour();
+  escorteDuJour();
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
   if (jeu.escouades.some((e) => e.demiTour)) {
     const pos = positions();
@@ -6335,6 +6393,14 @@ function bandeVisee(a: string): number | undefined {
   return jeu.mode === "libre" ? jeu.bataille.bandes.find((b) => b.pv > 0 && b.id === jeu.bandesEcrites?.[a])?.tuile : undefined;
 }
 
+/** D432 : la charrette, pour le guide de l'objectif. */
+function escorteGuide(): EtatGuide["escorte"] {
+  const e = jeu.escorte;
+  if (!e || e.finie || e.repart !== undefined) return undefined;
+  const ici = regionCharrette(e), devant = regionDevant(e), la = (r: number): boolean => jeu.bataille.bandes.some((b) => b.pv > 0 && b.tuile === r && b.vers === undefined);
+  return { ici, devant, seule: !escortee(e, { escouades: jeu.escouades, bandes: [] }), bande: la(ici) ? ici : la(devant) ? devant : undefined };
+}
+
 /** Ce que le guide de l'objectif a besoin de savoir (src/core/guide.ts). */
 function etatGuide(): EtatGuide {
   const cc = carteCible();
@@ -6342,6 +6408,7 @@ function etatGuide(): EtatGuide {
   const vues = jeu.bataille.bandes.filter((b) => b.pv > 0 && (!map.hidden.has(b.tuile) || map.voisins(b.tuile).some((v) => map.statuts.get(v) === "possede"))).map((b) => b.tuile);
   const ii = jeu.incendieVise;
   return {
+    escorte: escorteGuide(),
     camps: (jeu.brigands?.camps ?? []).filter((c) => c.etat === "debout").map((c) => c.region),
     citadelle: map.citadelle, cases: map.fiches,
     possede: (id) => map.statuts.get(id) === "possede", cachee: (id) => map.hidden.has(id), fermee: (id) => map.fermees.has(id),
@@ -6438,7 +6505,8 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     // C3 (Thomas, 2026-12-18) : à l'écran, le chevron flotte au-dessus de la case avec son ombre au sol ; hors du cadre,
     // la flèche au bord de l'écran, orientée vers l'objectif
     let s = 1.5 * (1 + 0.15 * a);
-    if (dedans) {
+    if (dedans && (lf as { discret?: boolean }).discret) s = 0;
+    else if (dedans) {
       const c = Math.sin(((t % 1.4) / 1.4) * Math.PI * 2); // −1 → 1, cycle de 1,4 s
       const q = 0.5 + 0.5 * c;                            // 0 en bas, 1 en haut
       // au sol : ombre ovale qui rétrécit quand le chevron monte, et fine ellipse or qui respire
@@ -6606,6 +6674,11 @@ function cibleDirection(fleche?: number): { x: number; y: number } | undefined {
       rc = garde ?? (ecrite?.quand === "lune_sang" ? undefined : ecrite?.tuile);
     }
   }
+  // D432 : la charrette se voit déjà (ses sacs, son chemin) : la flèche ne la montre qu'au bord de l'écran
+  if (m?.type === "escorte" && map.escorte) {
+    const p = couperChemin(map.escorte.pts, map.escorte.absente ? 0 : map.escorte.part).apres[0];
+    return { x: p[0] / 0.8, y: p[1] / 0.8, discret: true } as { x: number; y: number };
+  }
   // C449 : l'objectif « reprendre » montre la case qui brûle (flèche et chevron)
   if (rc === undefined && m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise))) rc = jeu.incendieVise;
   // s04 « Rouvrir la route » : la bande qui la coupe, sinon la case à reprendre (jamais montrée avant le 2026-12-23)
@@ -6691,6 +6764,7 @@ function etatObjectifs(): EtatObjectif {
     attaquesDetruites: Object.entries(jeu.bandesEcrites ?? {}).filter(([, bid]) => !jeu.bataille.bandes.some((b) => b.id === bid)).map(([k]) => k),
     raidsChasses: jeu.brigands?.raidsChasses ?? 0,
     butinEnRoute: jeu.bataille.bandes.some((b) => b.pv > 0 && b.camp !== undefined && !!b.rentre && (b.butin ?? 0) > 0),
+    escorte: jeu.escorte && { rang: jeu.escorte.rang, arret: jeu.escorte.arret, perdue: jeu.escorte.repart !== undefined },
     campVide: !!jeu.brigands?.camps.length && ((SC as { camps?: CampEcrit[] }).camps ?? []).every((c) => campVide(jeu.brigands, jeu.bataille, c.id)),
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
     partiesCochees: (id: string) => {

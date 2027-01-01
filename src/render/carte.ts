@@ -1,4 +1,5 @@
 declare const __PIECE_OR__: string;
+import { dessinerEscorte, type EscorteDessinee } from "./escorte";
 import { modeTelephone } from "../ui/ecran";
 import { calquesFoyer, dessinerFoyer, FONDU_PURIFIE, type FoyerVu } from "./foyer_os";
 /**
@@ -148,6 +149,8 @@ export class AnimatedMap {
   /** Chantiers qui viennent de finir : poussière et reflet (lot 2 de l'audit de l'expérience du joueur). */
   fins: FinChantier[] = [];
   /** Caisses de prospection à ramasser (C219), en coordonnées de carte. */
+  /** D432 : la charrette escortée. */
+  escorte: EscorteDessinee | null = null;
   caisses: { stock: string; x: number; y: number; clignote?: boolean }[] = [];
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
@@ -3521,6 +3524,7 @@ export class AnimatedMap {
       }
       g.restore();
     }
+    if (this.escorte) dessinerEscorte(g, this.escorte, t, px);
     // C219 : caisses de prospection ; K4 (Thomas, 2026-12-19 12 h 01, fil PICTOS) : pile de 3 caisses, flaque de lumière
     // dorée au sol et liseré clair autour de la silhouette, pour bien les voir sur la carte
     for (const C of this.caisses) {

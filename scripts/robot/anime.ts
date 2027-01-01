@@ -8,9 +8,9 @@ import { BATIMENT_RESSOURCE } from "../../src/data/batiments";
 import { LIGNE_BATIMENT, TECHNOS } from "../../src/data/technologies";
 import type { MesureGuide } from "../../src/core/guide";
 
-export interface Case { id: number; ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
+export interface Case { id: number; ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** D432 : la charrette y est, ou y va. */ charrette?: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
 
-const COMBAT = ["purifier", "attaque_detruite", "raids_chasses", "camp_vide", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
+const COMBAT = ["purifier", "attaque_detruite", "raids_chasses", "camp_vide", "escorte", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
 /** Objectifs de la campagne 2 : ils passent par l'Herboristerie, les landes et les remèdes. */
 const MAL = ["sains", "remedes", "cueillettes", "soigner_villages", "soigner_rechutes", "sort_village"];
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
@@ -101,6 +101,7 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   if (t === "escouade_postee") return c.escouade || (c.aNous && !!c.ressource && c.ressource !== "friche") ? null : "ni escouade, ni case à ressource";
   if (m.relier !== undefined) return c.id === m.relier ? null : "le chemin est au choix du joueur";
   if (t === "purifier") return c.escouade || m.regions?.includes(c.id) ? null : "ni région infestée, ni escouade";
+  if (t === "escorte" && (c.charrette || m.regions?.includes(c.id))) return null;
   if (COMBAT.includes(t)) return c.escouade || c.ennemi || c.feu || (t === "aucune_case_isolee" && !c.aNous) ? null : "ni escouade, ni ennemi, ni feu";
   if (t === "possede_tous") return c.escouade || (m.regions?.includes(c.id) && !c.aNous) ? null : "ni lieu à revendiquer, ni escouade";
   if (t === "possede") return !c.aNous || c.escouade ? null : "case déjà à vous";

@@ -4,6 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import type { EtatBrigands } from "./brigands";
+import type { EtatEscorte } from "./escorte";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
 import type { SuiviHautes } from "./reserves_hautes";
@@ -406,6 +407,8 @@ export class Jeu {
   reprises: number[] = [];
   /** D427 : camps de brigands, régions qu'ils ont prises, raids chassés ou rentrés. */
   brigands?: EtatBrigands;
+  /** D432 : la charrette escortée, son chemin et ses sacs. */
+  escorte?: EtatEscorte;
   /** C540 : foyers d'ennemis (brief troupes §14) et secteur de la dernière attaque. */
   foyers?: { tuile: number; force: number; depuis: number; eteint?: boolean }[];
   dernierSecteur?: number;
