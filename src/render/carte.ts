@@ -2045,6 +2045,36 @@ export class AnimatedMap {
     }
   }
 
+  /**
+   * D443 (Thomas, 2027-01-01 : « quand la frontière est dessus c'est peu lisible ») : la frontière de vos terres se pose
+   * sur la rive, pas au milieu du fleuve. Un pixel de fleuve d'une de vos cases sort du tracé quand la rive d'en face,
+   * à quelques pixels, n'est pas à vous ; un fleuve entre deux de vos cases reste plein. Les lacs ne sont pas touchés.
+   */
+  private frontiereSurLaRive(a: Uint8ClampedArray): void {
+    const eau = this.eau;
+    if (!eau) return;
+    const R = 10, dirs = [[R, 0], [-R, 0], [0, R], [0, -R], [7, 7], [-7, 7], [7, -7], [-7, -7]];
+    const pris = new Uint8Array(MW * MH);
+    for (let i = 0; i < MW * MH; i++) if (a[i * 4 + 3]) pris[i] = 1;
+    const lac = new Map<number, boolean>();
+    for (let y = 0; y < MH; y++) {
+      for (let x = 0; x < MW; x++) {
+        const i = y * MW + x;
+        if (!pris[i] || !eau[i]) continue;
+        const id = this.ids[i] - 1;
+        let l = lac.get(id);
+        if (l === undefined) { l = this.caseDEau(id); lac.set(id, l); }
+        if (l) continue;
+        for (const [dx, dy] of dirs) {
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= MW || yy >= MH) continue;
+          const j = yy * MW + xx;
+          if (!eau[j] && !pris[j] && this.ids[j] > 0) { a[i * 4 + 3] = 0; break; }
+        }
+      }
+    }
+  }
+
   private refaireTerritoire(): void {
     // C523 : une case isolée sort du trait plein de vos terres ; elle n'a que ses pointillés verts tout autour
     const iso = new Set(this.isolees);
@@ -2083,6 +2113,7 @@ export class AnimatedMap {
         }
       }
     }
+    this.frontiereSurLaRive(img.data);
     mg.putImageData(img, 0, 0);
     g.filter = "blur(6px)";
     g.drawImage(m, 0, 0);
