@@ -6,7 +6,7 @@
 import { tr } from "../i18n/i18n";
 import { CAMPAGNE_2 } from "../data/missions";
 import { AVANT, chapitreOuvert, gagneesC2, ORDRE_C2 } from "../data/campagne2";
-import { PARTICULARITE } from "../data/cartes";
+import { PARTICULARITE, PLAINE } from "../data/cartes";
 import { srcPicto } from "../render/pictos";
 import { vignetteIle } from "../render/ile";
 import PTS from "../../art/menus/points_c2.json";
@@ -21,7 +21,7 @@ const POINTS = PTS.map(([x, y]) => [x + CX, y + CY]);
 const LIENS: [number, number, number][] = [[0, 1, -1], [1, 2, -1], [2, 3, -1], [3, 4, -1], [4, 5, -1], [5, 6, -1], [6, 7, 0], [6, 8, 1], [7, 9, 0], [8, 9, 1]];
 /** Place du nom, au-dessus ou au-dessous du point, à l'écart du chemin. */
 const NOMS = [34, -25, 34, -23, 34, -25, -25, 34, -25, 34];
-const VALLEE = "Vallée de Corvaux", PLAINE = "Plaine aux greniers";
+const VALLEE = "Vallée de Corvaux";
 const FICHES: { carte: string; atouts: string[] }[] = [
   { carte: PLAINE, atouts: ["nourriture", "bois", "argile"] }, { carte: PLAINE, atouts: ["pierre", "bois", "elevage"] },
   { carte: VALLEE, atouts: ["nourriture", "bois", "argile"] }, { carte: VALLEE, atouts: ["mandragore", "bois", "elevage"] },
