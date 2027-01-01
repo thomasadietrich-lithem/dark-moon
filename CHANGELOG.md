@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.473
+- D379 : une deuxième carte dans les parties libres, la plaine, avec dix places de départ (STORY TELLING, CARTE, BÂTIMENTS)
+- Texte plus clair quand le compte à rebours d'un objectif « Garder » s'arrête (Textes)
+
 ## 0.0.472
 - D426, D427, D431 : trois niveaux de brigands (affamés, brigands, pillards) : ils volent, reculent, puis fuient en lâchant une caisse ; une région qu'on leur laisse devient leur camp, d'où partent des raids ; les squelettes ne mettent plus le feu (TROUPES)
 - D425 : Campagne 2, chapitre 1 : un camp de brigands vole votre grain, à reprendre avant qu'il y arrive ; un objectif se remplit de deux façons (NARRATION)
