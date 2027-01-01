@@ -54,6 +54,8 @@ export interface Prises {
   escouades(): Map<number, { x: number; y: number; vers?: [number, number] }>;
   /** Intrigue tirée par une graine de partie libre. */
   trameDe(graine: number): string;
+  /** D379 : île de la campagne 2 où se joue cette partie libre, « » pour Avalune. */
+  ileDe(graine: number): string;
 }
 
 /** Une façon de jouer. Le futur banc d'essai pourra en ajouter ; « habile » est celle qui sert de référence. */

@@ -13,13 +13,19 @@ from PIL import Image
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPORT = os.path.join(RACINE, "art", "export")
-ids = np.array(Image.open(os.path.join(EXPORT, "regions.png"))).astype(int)
-H, W = ids.shape
+# D379 (Thomas, 2026-12-31) : îles des parties libres (art/export/iles) ; plaine_3_libre = la plaine de la campagne 2, huit régions changées
+ILES_LIBRES = ["plaine_3_libre"]
+
+
+def charger(regions):
+    global ids, H, W, paires
+    ids = np.array(Image.open(regions)).astype(int)
+    H, W = ids.shape
+    paires = [(ids[:, :-1], ids[:, 1:]), (ids[:-1, :], ids[1:, :])]
+
 
 # frontières entre cases : toutes (voisinage, rive d'un lac) et par paires de points
-paires = []
-for a, c in [(ids[:, :-1], ids[:, 1:]), (ids[:-1, :], ids[1:, :])]:
-    paires.append((a, c))
+charger(os.path.join(EXPORT, "regions.png"))
 
 
 def voisines(n, ponts, eau, lacs):
@@ -57,7 +63,9 @@ def voisines(n, ponts, eau, lacs):
     return [sorted(x) for x in v]
 
 
-def terrain(dossier, cle):
+def terrain(dossier, cle, ile=False):
+    regions = os.path.join(dossier if ile else EXPORT, "regions.png")
+    charger(regions)
     fiches = json.load(open(os.path.join(dossier, "regions.json")))
     p = os.path.join(dossier, "ponts.json")
     ponts = json.load(open(p if os.path.exists(p) else os.path.join(EXPORT, "ponts.json")))
@@ -66,10 +74,11 @@ def terrain(dossier, cle):
     lacs = {i for i, f in enumerate(fiches) if f["biome"] == "lac"}
     # empreinte des fichiers lus : le test « terrains » vérifie qu'on a relancé ce script après un changement de carte
     h = hashlib.sha1()
-    for f in (os.path.join(EXPORT, "regions.png"), os.path.join(dossier, "regions.json"), p if os.path.exists(p) else os.path.join(EXPORT, "ponts.json"), e if os.path.exists(e) else os.path.join(EXPORT, "carte_eau.png")):
+    for f in (regions, os.path.join(dossier, "regions.json"), p if os.path.exists(p) else os.path.join(EXPORT, "ponts.json"), e if os.path.exists(e) else os.path.join(EXPORT, "carte_eau.png")):
         h.update(open(f, "rb").read())
     return {
         "cle": cle,
+        **({"ile": cle} if ile else {}),
         "empreinte": h.hexdigest()[:16],
         "cases": [{"b": f["biome"], "r": f["ressource"], "x": round(f["x"]), "y": round(f["y"])} for f in fiches],
         "voisins": voisines(len(fiches), ponts, eau, lacs),
@@ -79,6 +88,8 @@ def terrain(dossier, cle):
 sortie = {"_note": "Généré par scripts/terrains.py depuis art/export ; ne pas modifier à la main.", "terrains": [terrain(EXPORT, "avalune_0")]}
 for nom in sorted(os.listdir(os.path.join(EXPORT, "cartes"))):
     sortie["terrains"].append(terrain(os.path.join(EXPORT, "cartes", nom), nom))
+for nom in ILES_LIBRES:
+    sortie["terrains"].append(terrain(os.path.join(EXPORT, "iles", nom), nom, True))
 with open(os.path.join(RACINE, "src", "data", "terrains.json"), "w") as f:
     json.dump(sortie, f, ensure_ascii=False, separators=(",", ":"))
 print("terrains :", [t["cle"] for t in sortie["terrains"]])
