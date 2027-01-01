@@ -48,6 +48,8 @@ export interface EtatCamp {
   charrettes: number;
   /** Jour où chaque bande s'est arrêtée en chemin. */
   arrets?: Record<number, number>;
+  /** D446 : la bande qui passe au travers d'une autre, et la région d'où elle part. */
+  passe?: { id: number; de: number };
   pillage: number;
   vu: number;
   /** Tout est perdu : jour où d'autres charrettes arrivent. */
@@ -80,15 +82,32 @@ export function avancerCamp(e: EtatCamp, jour: number, bandes: Camp["bandes"], o
   e.repart = jour + NUIT_CHARRETTES.relance;
   return { sortir, nouvelle: "perdu" };
 }
-/** Une bande du camp arrêtée depuis trop longtemps derrière une autre (un gardien ne bouge jamais) : elle passera au travers. */
+/**
+ * Une bande du camp arrêtée depuis trop longtemps derrière une autre (un gardien ne bouge jamais) : elle passera au travers.
+ * D446 : une seule à la fois. Deux bandes qui passent au travers s'arrêtaient dans la même région, l'une sur l'autre.
+ */
 export function coincees(e: EtatCamp, jour: number, bandes: { id: number; tuile: number; vers?: number; pv: number }[], auCombat: (r: number) => boolean): number[] {
   const l: number[] = [], vu = (e.arrets ??= {});
+  let passe = e.passe !== undefined;
   for (const b of bandes) {
     if (!e.bandes.includes(b.id) || b.pv <= 0) continue;
     if (b.vers !== undefined || b.tuile === e.region || auCombat(b.tuile)) { delete vu[b.id]; continue; }
-    if (jour - (vu[b.id] ??= jour) >= NUIT_CHARRETTES.coincee) l.push(b.id);
+    if (jour - (vu[b.id] ??= jour) < NUIT_CHARRETTES.coincee || passe) continue;
+    passe = true;
+    e.passe = { id: b.id, de: b.tuile };
+    l.push(b.id);
   }
   return l;
+}
+/** La bande qui passait au travers est seule plus loin, au camp, ou battue : elle redevient une bande ordinaire. Rend son numéro. */
+export function passee(e: EtatCamp, bandes: { id: number; tuile: number; vers?: number; pv: number }[]): number | undefined {
+  if (!e.passe) return undefined;
+  const { id, de } = e.passe, b = bandes.find((q) => q.id === id && q.pv > 0);
+  const seule = b && b.vers === undefined && b.tuile !== de && !bandes.some((o) => o !== b && o.pv > 0 && o.vers === undefined && o.tuile === b.tuile);
+  if (b && !seule && !(b.vers === undefined && b.tuile === e.region)) return undefined;
+  e.passe = undefined;
+  if (e.arrets) delete e.arrets[id];
+  return id;
 }
 /** Le matin : toutes les bandes sont sorties et battues, et il reste une charrette. */
 export const nuitFinie = (e: EtatCamp | undefined, n: number, vivante: (id: number) => boolean): boolean => !!e && e.repart === undefined && e.charrettes > 0 && n > 0 && e.sorties >= n && !e.bandes.some(vivante);

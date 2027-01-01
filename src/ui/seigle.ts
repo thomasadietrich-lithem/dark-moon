@@ -4,7 +4,7 @@
  */
 import { tr } from "../i18n/i18n";
 import { NUIT_CHARRETTES, PARTAGE, type Camp, type Hameau } from "../data/seigle";
-import { accueil, affamesQuiSortent, avancerCamp, bandesDuCamp, campNeuf, coincees, hameauAtteint, harceler, nourri, oublier, partageNeuf, peutDonner, sacsRestants } from "../core/seigle";
+import { accueil, affamesQuiSortent, avancerCamp, bandesDuCamp, campNeuf, coincees, hameauAtteint, harceler, nourri, oublier, partageNeuf, passee, peutDonner, sacsRestants } from "../core/seigle";
 import { dessinerCharrettes } from "../render/escorte";
 import { dessinerPiste } from "../render/piste";
 import type { Jeu } from "../core/jeu";
@@ -135,6 +135,8 @@ export class Seigle {
     const pille = c !== undefined && j.bataille.bandes.some((b) => b.pv > 0 && b.tuile === c.region && b.vers === undefined) && !j.escouades.some((q) => q.tuile === c.region && q.vers === undefined && (q.pv ?? 1) > 0);
     const r = avancerCamp(e, jour, c ? bandesDuCamp(c, j.partage) : [], { lune: this.o.lune(), pille });
     for (const b of r.sortir) e.bandes.push(this.o.sortir(b.de, b.cranes, "morts", b.vise === "camp" ? c!.region : "champs"));
+    const libre = passee(e, j.bataille.bandes), ancienne = j.bataille.bandes.find((q) => q.id === libre);
+    if (ancienne) ancienne.assaut = undefined;
     for (const id of coincees(e, jour, j.bataille.bandes, (q) => !!j.bataille.combatSur(q))) { const b = j.bataille.bandes.find((q) => q.id === id)!; b.assaut = true; }
     if (r.sortir.length) { this.o.sonner("alarme"); this.o.notifier("alerte", tr("Ils viennent pour le seigle"), tr(r.sortir.some((b) => b.vise === "camp") ? "Une bande marche vers les charrettes." : "Une bande marche vers vos champs.")); }
     if (r.nouvelle === "charrette") this.o.notifier("alerte", tr("Une charrette perdue"), tr("Il en reste {n}. Chassez la bande qui les pille.").replace("{n}", String(e.charrettes)));

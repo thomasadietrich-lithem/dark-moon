@@ -1,7 +1,7 @@
 /** D441, « La route du seigle » : le partage des sacs, puis la nuit des charrettes. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accueil, affamesQuiSortent, avancerCamp, bandesDuCamp, campNeuf, hameauAtteint, harceler, nuitFinie, oublier, partageNeuf, peutDonner, sacsRestants } from "../src/core/seigle";
+import { accueil, affamesQuiSortent, avancerCamp, bandesDuCamp, campNeuf, hameauAtteint, harceler, nuitFinie, oublier, partageNeuf, peutDonner, sacsRestants, coincees, passee } from "../src/core/seigle";
 import { NUIT_CHARRETTES, PARTAGE, type Camp, type Hameau } from "../src/data/seigle";
 import { S12 } from "../src/data/scenarios/s12";
 
@@ -54,4 +54,21 @@ test("nuit des charrettes : chaque lieu finit, et tout perdre redonne le choix",
   assert.deepEqual(dit, [...Array(NUIT_CHARRETTES.charrettes - 1).fill("charrette"), "perdu", "repart"]);
   assert.equal(e.region, undefined);
   assert.equal(e.charrettes, NUIT_CHARRETTES.charrettes);
+});
+
+test("D446 : la nuit des charrettes, une seule bande à la fois passe au travers des autres", () => {
+  const e = campNeuf("nuit", 0), paix = (): boolean => false;
+  e.region = 44; e.bandes.push(1, 2);
+  const a = { id: 1, tuile: 47, pv: 9 } as { id: number; tuile: number; vers?: number; pv: number }, b = { id: 2, tuile: 47, pv: 9 }, garde = { id: 3, tuile: 46, pv: 9 };
+  const L = [a, b, garde];
+  coincees(e, 0, L, paix);
+  assert.deepEqual(coincees(e, 100, L, paix), [1]);
+  assert.deepEqual(coincees(e, 101, L, paix), [], "la seconde attend son tour");
+  a.tuile = 46;
+  assert.equal(passee(e, L), undefined, "elle est encore sur l'autre bande");
+  a.tuile = 45;
+  assert.equal(passee(e, L), 1, "seule plus loin, elle redevient ordinaire");
+  assert.deepEqual(coincees(e, 102, L, paix), [2]);
+  b.pv = 0;
+  assert.equal(passee(e, L), 2, "battue, elle laisse la place");
 });
