@@ -45,6 +45,10 @@ export const POURSUITE = { cranes: 2, jours: 6, peur: 4 };
 export const NUIT_MORTS = { delai: 26, mini: 12, bandes: 3, cranes: 2, landes: [3, 2] };
 /** Deux ponts à tenir (chapitre 3) : jours à tenir, jours sans escouade avant que les malades passent, jours avant d'autres malades si les deux ponts sont passés. */
 export const PONTS_GARDES = { jours: 45, patience: 20, retour: 12 };
+/** Les visions (chapitre 3) : jours de flèche et de marche (ceux d'une vraie bande de squelettes), jours sur vos terres avant de s'effacer, Peur alors ; crânes des vraies bandes. */
+export const VISIONS = { annonce: 4, marche: 22, sejour: 6, peur: 2, cranes: 2 };
+/** La marche des malades (chapitre 3) : jours entre l'arrivée des soldats et le départ du groupe, jours de marche, jours sur une région avant qu'elle tombe malade, remèdes que la guérisseuse leur donne à l'arrivée. */
+export const MARCHE = { elan: 1, marche: 5, sejour: 24, remedes: 6 };
 /** Squelettes installés sur une Herboristerie : jours avant qu'elle soit détruite. */
 export const HERBO_TIENT = 20;
 /** Squelettes devant la barrière d'un village fermé : jours avant qu'ils la passent ; le village perd alors un malade et ouvre plus tard. */

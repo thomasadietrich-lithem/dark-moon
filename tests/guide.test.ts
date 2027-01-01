@@ -46,7 +46,7 @@ function monde(o: { age?: number; tout?: boolean; terres?: boolean; escouade?: b
     acquis: (t) => { const x = TECHNOS.find((y) => y.id === t)!; return x.ligne === "age" ? x.niveau <= age : !!o.tout && x.age <= age; },
     prevue: () => false, assezDeCases: () => terres, stock: () => 0,
     escouades: o.escouade ? [{ id: 1, tuile: 3, enMarche: false }] : [], escouadesPrevues: o.escouade ? 1 : 0, escouadesMax: age >= 2 ? 1 : 0,
-    choisie: o.choisie ? 1 : null, bande: () => o.bandes?.[0], bandes: o.bandes ?? [], attaqueDeLune: () => false, incendie: o.incendie, maillon: 9, familles: [9, 16], pontsVides: [19], voleurs: o.bandes ?? [],
+    choisie: o.choisie ? 1 : null, bande: () => o.bandes?.[0], bandes: o.bandes ?? [], attaqueDeLune: () => false, incendie: o.incendie, maillon: 9, familles: [9, 16], pontsVides: [19], apparitions: [9, 16], pousser: [9], voleurs: o.bandes ?? [],
     eclaireurEnRoute: false, taxePrete: true, escorte: { ici: 2, devant: 4, seule: true },
     // campagne 2 : 9 est la lande à mandragore
     mal: { infectees: MALADES, aPortee: () => true, assez: () => !!o.tout, rechutees: [8], soignee: () => false, landes: [{ id: 9, cueillette: false, prete: true }] },

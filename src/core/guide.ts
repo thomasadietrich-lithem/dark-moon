@@ -22,6 +22,8 @@ export interface MesureGuide {
   departs?: number[]; sorties?: number[]; /** Départ de la famille que des squelettes poursuivent. */ poursuivie?: number;
   /** Campagne 2, « tenir_ponts » : région où poster l'escouade, région où les malades attendent. */
   ponts?: { region: number; dehors: number }[];
+  /** « visions » : d'où elles partent (un départ par groupe) et d'où sortent les vraies bandes ; « marche » : départ et but. */
+  visions?: { region: number; vers: number }[][]; vraies?: number[][]; depart?: number; vers?: number;
   /** D441 : « piege » : région où attendre la bande. */
   depuis?: number;
   /** D432 : « au_choix » : les voies possibles, une seule suffit. */
@@ -82,6 +84,10 @@ export interface EtatGuide {
   voleurs?: number[];
   /** Les deux ponts à tenir : ceux que personne ne garde. */
   pontsVides?: number[];
+  /** Toutes les bandes que voient les guetteurs, vraies ou non : le guide ne dit pas lesquelles. */
+  apparitions?: number[];
+  /** La marche des malades : où poster les soldats pour qu'elle avance vers son but. */
+  pousser?: number[];
   /** D441 : région de ce camp, tant qu'il est debout. */
   regionCamp?: (id: string) => number | undefined;
   /** D432 : régions de la charrette escortée et de la suivante ; `seule` : l'escouade n'est pas avec elle ; `bande` : région à libérer. */
@@ -402,6 +408,8 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     if (!l.length) return rien();
     return e.choisie !== null ? { ...rien(), cases: l } : e.escouades.length ? { ...rien(), cases: libres.length ? l : [] } : mener(l, e);
   },
+  visions: (_, e) => mener(e.apparitions ?? [], e),
+  marche: (_, e) => mener(e.pousser ?? [], e),
   garder_landes: (m, e) => mener((m.attaques ?? []).map((a) => e.bande(a)).filter((r): r is number => r !== undefined), e),
   reprendre_racine: (_, e) => mener(e.voleurs ?? [], e),
   piste: (m, e) => { const l = (m.regions ?? []).filter((r) => e.explorable(r)); return { ...rien(), cases: l.length ? l : explorables(e) }; },
@@ -462,7 +470,8 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "peur_sous": return ["braseros"];
     case "escorte": return ["drapeau"];
     case "au_choix": return [...new Set((m.voies ?? []).flatMap((v) => pictosMesure(v.mesure)))];
-    case "familles": return ["population"];
+    case "familles": case "marche": return ["population"];
+    case "visions": return ["#crane"];
     case "nuit_morts": return ["#lune"];
     case "tenir_ponts": return ["milice"];
     case "garder_landes": case "reprendre_racine": return ["herboristerie"];

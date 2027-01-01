@@ -62,6 +62,9 @@ export interface EtatObjectif {
   /** La nuit des morts : venue, et toutes ses bandes battues. */
   nuitMorts?: { venue: boolean; tenue: boolean };
   racine?: EtatRacine;
+  /** Campagne 2 : vraies bandes battues parmi les visions ; la marche des malades. */
+  visionsBattues?: number;
+  marche?: { finie?: boolean };
   /** Campagne 2 : les deux ponts à tenir. */
   ponts?: EtatPonts;
   voleurs?: number;
@@ -198,6 +201,8 @@ function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: 
   if (m?.type === "familles") { const but = m.but ?? 3; return { but, mesure: (e) => Math.min(but, e.famillesPrises ?? 0) }; }
   if (m?.type === "nuit_morts") return { but: 1, mesure: (e) => (e.nuitMorts?.tenue ? 1 : 0), encore: (e) => (e.nuitMorts?.venue ? null : "La nuit des morts approche : soigner encore, ou placer les escouades") };
   if (m?.type === "tenir_ponts") return { but: PONTS_GARDES.jours, reste: true, mesure: (e) => Math.floor(Math.min(PONTS_GARDES.jours, e.ponts?.jours ?? 0)), encore: (e) => (e.ponts?.reprend !== undefined ? "Les deux ponts sont passés : d'autres malades arrivent" : null) };
+  if (m?.type === "visions") { const but = m.but ?? 2; return { but, mesure: (e) => Math.min(but, e.visionsBattues ?? 0) }; }
+  if (m?.type === "marche") return { but: 1, mesure: (e) => (e.marche?.finie ? 1 : 0) };
   if (m?.type === "garder_landes") { const l = m.attaques ?? []; return { but: l.length, mesure: (e) => landesReglees(e.racine, l) }; }
   if (m?.type === "reprendre_racine") { const but = m.but ?? 1; return { but, mesure: (e) => Math.min(but, e.racine?.reprisDebut === undefined ? 0 : e.racine.repris - e.racine.reprisDebut), encore: (e) => (e.voleurs ? null : "Attendre le retour des voleurs près des landes") }; }
   if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (vide(e) ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }

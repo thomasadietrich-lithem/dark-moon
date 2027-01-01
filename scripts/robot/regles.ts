@@ -443,7 +443,7 @@ export class Controle {
     const map = this.p.map();
     if (map.gele) { this.places.clear(); return; }
     const vues = new Map<string, [number, number]>();
-    for (const [id, e] of ecran.bandes) if (!e.ombre && e.a >= 0.05) vues.set(`bande ${id}`, [e.x, e.y]);
+    for (const [id, e] of ecran.bandes) if (id < 1e6 /* D441 : une vision traverse le fleuve, c'est son seul indice */ && !e.ombre && e.a >= 0.05) vues.set(`bande ${id}`, [e.x, e.y]);
     if (!map.barques) for (const [id, e] of this.p.escouades()) vues.set(`escouade ${id}`, [e.x, e.y]);
     for (const [qui, [x, y]] of vues) {
       this.eau(qui, x, y);

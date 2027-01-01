@@ -222,6 +222,10 @@ export class AnimatedMap {
   voisinsTerre(id: number): number[] {
     return [...(this.relies[id] ?? [])];
   }
+  /** Régions qui se touchent, même séparées par le fleuve. */
+  voisinsEau(id: number): number[] {
+    return [...(this.reliesEau[id] ?? [])];
+  }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   /** D237 : relèves des morts de la Fossoyeuse en cours (âge en secondes). */
   releves: { x: number; y: number; n: number; age: number; graine: number }[] = [];

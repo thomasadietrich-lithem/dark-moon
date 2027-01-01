@@ -111,7 +111,10 @@ import { lireLandes, racineNeuve, toutVole, voleurs } from "./core/racine";
 import { scenarioSelon } from "./core/fin_selon";
 import { avancerPonts, pontsNeufs, pontsTenus, resteAuPont } from "./core/ponts_gardes";
 import { dessinerFamilles } from "./render/familles";
-import { BARRIERE, HERBO_TIENT, POURSUITE } from "./data/maladie";
+import { dessinerMarche } from "./render/marche";
+import { avancerVisions, choisirDeparts, visionsNeuves, visionsVues } from "./core/visions";
+import { avancerMarche, conseils, fuite, marcheNeuve, type ContexteMarche } from "./core/marche";
+import { BARRIERE, HERBO_TIENT, MARCHE, POURSUITE, VISIONS } from "./data/maladie";
 import { RACINE } from "./data/brigands";
 import { BRIGANDS, type CampEcrit } from "./data/brigands";
 import { avancerEscorte, departEscorte, escortee, regionCharrette, regionDevant } from "./core/escorte";
@@ -3485,6 +3488,7 @@ function draw(): void {
     if (jeu.piste && OBJECTIFS[jeu.objectif]?.id === jeu.piste.objectif) dessinerPiste(ctx, Object.entries(jeu.piste.pas).map(([r, pas]) => { const [x, y] = map.centreEcran(Number(r), cam), q = trace(pas); return { x, y, texte: tr(TEXTES_PISTE[q][0]), fraiche: q === "fraiche" }; }));
     dessinerFuyards(t);
     dessinerAuxPonts(t);
+    dessinerMalades(t);
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
@@ -4280,6 +4284,8 @@ function campagne2DuJour(): void {
   }
   racineDuJour(m, B, jour);
   pontsDuJour(m as { type?: string; ponts?: { region: number; dehors: number }[] } | undefined, jour);
+  visionsDuJour(m as MesureVisions, B, jour);
+  marcheDuJour(m as { type?: string; depart?: number; vers?: number } | undefined, jour);
   nuitDesMorts(m, B, jour);
   herboristeriesPrises(B, jour);
 }
@@ -4313,6 +4319,72 @@ function dessinerAuxPonts(t: number): void {
     const a = map.centreEcran(p.dehors, cam), b = map.centreEcran(p.region, cam), garde = escouadePosee(p.region), n = resteAuPont(p);
     return { x: a[0] + (b[0] - a[0]) * 0.32, y: a[1] + (b[1] - a[1]) * 0.32, cachee: false, gauche: b[0] < a[0], marche: false, texte: garde ? tr("Malades retenus") : tr("Pont vide : {n} j").replace("{n}", String(n)) };
   }), t, cam.zoom);
+}
+type MesureVisions = { type?: string; vraies?: number[][]; visions?: { region: number; vers: number }[][] } | undefined;
+/** Les guetteurs voient quatre bandes ; deux seulement existent, et elles passent par les ponts. */
+function visionsDuJour(m: MesureVisions, B: typeof jeu.bataille, jour: number): void {
+  const id = OBJECTIFS[jeu.objectif]?.id;
+  if (m?.type === "visions" && jeu.visions?.objectif !== id) {
+    const libre = (r: number): boolean => map.statuts.get(r) !== "possede" && !map.fermees.has(r) && !ennemiSur(r) && !jeu.escouades.some((e) => (e.vers ?? e.tuile) === r);
+    // la première région libre de chaque groupe, toujours de l'autre côté d'un pont
+    const vraies = (m.vraies ?? []).map((g) => g.find(libre) ?? horsTerritoire(g[0])).map((depart) => {
+      const b = B.ajouterBande("morts", VISIONS.cranes, depart, jour), vise = caseRessourceProche(depart);
+      map.setHidden(depart, false);
+      return Object.assign(b, { butFixe: true, corrompt: false, incendie: vise !== null, but: vise !== null ? "cible" : "citadelle", cible: vise ?? undefined, repos: jour }).id;
+    });
+    const departs = choisirDeparts(m.visions ?? [], (x) => libre(x.region), () => jeu.alea());
+    for (const d of departs) for (const r of [d.region, d.vers]) if (!map.fermees.has(r)) map.setHidden(r, false);
+    jeu.visions = visionsNeuves(id, departs, vraies, jour);
+    son.jouer("alarme");
+    journal.ajouter("alerte", tr("Des bandes de tous les côtés"), tr("Certaines n'existent pas. Les vraies passent par les ponts, et elles viennent brûler vos champs."));
+  }
+  if (!jeu.visions) return;
+  for (const v of avancerVisions(jeu.visions, jour, { autour: (r) => map.voisins(r).concat(map.voisinsEau(r)).filter((x) => !map.caseDEau(x)), distance: graphe.distance, aNous: graphe.possede, gardee: escouadePosee, citadelle: map.citadelle })) {
+    if (v.finie === "dissipee") { son.jouer("revendication", 0.8); journal.ajouter("info", tr("C'était une vision"), tr("Vos soldats n'ont trouvé personne. Une vraie bande serait passée par un pont.")); }
+    else { jeu.effrayer(VISIONS.peur, "Événements"); journal.ajouter("info", tr("La vision s'efface"), tr("Elle n'a rien touché, mais vos gens ont eu peur.")); }
+  }
+}
+const vraiesBattues = (): number => (jeu.visions?.vraies ?? []).filter((id) => !jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)).length;
+/** Les visions, sous la forme de bandes : elles se dessinent exactement comme les vraies. */
+const visionsEnBandes = (): Bande[] => visionsVues(jeu.visions).map((v, i) => ({ id: VISION_ID + i + 10 * v.region, famille: "morts", cranes: VISIONS.cranes, tuile: v.region, vers: v.vers, depart: v.depart, arrivee: v.arrivee, ne: jeu.objDebut[jeu.visions!.objectif], pv: 1, pvMax: 1, but: "territoire", repos: 0 }) as Bande);
+const VISION_ID = 1e6;
+
+const contexteMarche = (): ContexteMarche => ({
+  voisins: graphe.voisins, position: (id) => [map.fiches[id].x, map.fiches[id].y],
+  evitee: (id) => id === map.citadelle || map.fermees.has(id) || map.caseDEau(id) || ennemiSur(id) || !!jeu.marche?.evite?.includes(id),
+});
+const postesSoldats = (): number[] => jeu.escouades.filter((e) => e.vers === undefined).map((e) => e.tuile);
+/** La marche des malades : ils s'éloignent des soldats ; là où ils restent, la région tombe malade. */
+function marcheDuJour(m: { type?: string; depart?: number; vers?: number; evite?: number[] } | undefined, jour: number): void {
+  const id = OBJECTIFS[jeu.objectif]?.id;
+  if (m?.type === "marche" && jeu.marche?.objectif !== id) {
+    jeu.marche = marcheNeuve(id, m.depart!, m.vers!, jour, m.evite);
+    for (const r of [m.depart!, m.vers!]) if (!map.fermees.has(r)) map.setHidden(r, false);
+    journal.ajouter("alerte", tr("Les malades partent en dansant"), tr("Ils s'éloignent de vos soldats. Placez une escouade d'un côté, et ils partent de l'autre."));
+  }
+  const e = jeu.marche;
+  if (!e || e.finie) return;
+  for (const f of avancerMarche(e, jour, postesSoldats(), contexteMarche())) {
+    if (f === "arrivee") { const n = Math.min(MARCHE.remedes, Math.floor(jeu.maladie?.remedes ?? 0)); maladie.appliquer({ remedes: -n }); son.jouer("revendication"); journal.ajouter("info", tr("Les malades sont arrivés"), tr("La guérisseuse Hersende leur donne {n} remèdes. Ils ne dansent plus.").replace("{n}", String(n))); }
+    else if (f === "malade" && graphe.possede(e.region) && !maladie.infectee(e.region)) { maladie.infecterRegion(e.region); journal.ajouter("alerte", tr("Une région tombe malade"), tr("Les malades y dansent depuis trop longtemps.")); }
+  }
+  if (e.vers !== undefined && map.hidden.has(e.vers)) map.setHidden(e.vers, false);
+}
+function dessinerMalades(t: number): void {
+  const e = jeu.marche;
+  if (!e || e.finie) return;
+  const a = map.centreEcran(e.region, cam);
+  if (e.vers !== undefined) {
+    const de = map.fiches[e.region], vers = map.fiches[e.vers], ch = map.chemin(de.x, de.y, vers.x, vers.y, e.region, e.vers);
+    const [x, y] = map.pointSur(ch, Math.min(1, Math.max(0, (horloge.jour - e.depart!) / (e.arrivee! - e.depart!)))), b = map.centreEcran(e.vers, cam);
+    const [sx, sy] = [a[0] + (x - de.x) * cam.k, a[1] + (y - de.y) * cam.k];
+    dessinerMarche(ctx, sx, sy, t, cam.zoom, tr("Ils s'éloignent des soldats"), b);
+    return;
+  }
+  // la flèche montre où ils vont, avec les soldats déjà en place
+  const v = fuite(e.region, postesSoldats(), contexteMarche());
+  const reste = Math.ceil(MARCHE.sejour - (horloge.jour - e.depuis));
+  dessinerMarche(ctx, a[0], a[1], t, cam.zoom, v === undefined && !e.malade && graphe.possede(e.region) ? tr("Région malade dans {n} j").replace("{n}", String(Math.max(0, reste))) : tr("Malades qui dansent"), v === undefined ? undefined : map.centreEcran(v, cam));
 }
 /** La nuit des morts : annoncée, puis une bande par région encore malade, et une venue de chaque lande. */
 function nuitDesMorts(m: { type?: string; regions?: number[] } | undefined, B: typeof jeu.bataille, jour: number): void {
@@ -6833,6 +6905,8 @@ function etatGuide(): EtatGuide {
   return {
     pontsVides: (jeu.ponts && !pontsTenus(jeu.ponts) ? jeu.ponts.ponts : []).filter((p) => !p.passe && !jeu.escouades.some((e) => (e.vers ?? e.tuile) === p.region)).map((p) => p.region),
     escorte: escorteGuide(),
+    apparitions: [...(jeu.visions?.objectif === OBJECTIFS[jeu.objectif]?.id ? [...jeu.bataille.bandes.filter((b) => b.pv > 0 && jeu.visions!.vraies.includes(b.id)), ...visionsVues(jeu.visions).map((v) => ({ tuile: v.region, vers: v.vers }))] : [])].map((b) => b.vers ?? b.tuile).filter((r) => !map.hidden.has(r)),
+    pousser: jeu.marche && !jeu.marche.finie ? conseils(jeu.marche, contexteMarche()).slice(0, 1) : [],
     familles: enFuite(jeu.familles).map((f) => f.vers ?? f.region), nuitMorts: jeu.nuitMorts?.bandes && jeu.bataille.bandes.filter((b) => b.pv > 0 && jeu.nuitMorts!.bandes!.includes(b.id)).map((b) => b.tuile), voleurs: voleurs(jeu.bataille.bandes).map((b) => b.tuile),
     camps: (jeu.brigands?.camps ?? []).filter((c) => c.etat === "debout").map((c) => c.region),
     regionCamp: (id) => jeu.brigands?.camps.find((c) => c.id === id && c.etat === "debout")?.region,
@@ -7194,7 +7268,7 @@ function etatObjectifs(): EtatObjectif {
     butinEnRoute: jeu.bataille.bandes.some((b) => b.pv > 0 && b.camp !== undefined && !!b.rentre && (b.butin ?? 0) > 0),
     escorte: jeu.escorte && { rang: jeu.escorte.rang, arret: jeu.escorte.arret, perdue: jeu.escorte.repart !== undefined },
     campsVides: campsVides(),
-    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise || f.morte).length, nuitMorts: jeu.nuitMorts && { venue: !!jeu.nuitMorts.bandes, tenue: nuitTenue(jeu.nuitMorts, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)) }, racine: jeu.racine, ponts: jeu.ponts, voleurs: voleurs(jeu.bataille.bandes).length,
+    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise || f.morte).length, nuitMorts: jeu.nuitMorts && { venue: !!jeu.nuitMorts.bandes, tenue: nuitTenue(jeu.nuitMorts, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)) }, racine: jeu.racine, ponts: jeu.ponts, visionsBattues: vraiesBattues(), marche: jeu.marche, voleurs: voleurs(jeu.bataille.bandes).length,
     campDecouvert: (id: string) => { const c = jeu.brigands?.camps.find((x) => x.id === id); return c ? !map.hidden.has(c.region) : campsVides().includes(id); },
     piste: jeu.piste?.derniere !== undefined ? trace(jeu.piste.pas[jeu.piste.derniere]) : undefined,
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
@@ -7767,7 +7841,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     for (const c of chiffresSpeciaux) chiffreSpecial(g, c[0], c[1], c[2], c[3], c[4], c[5], px);
     return;
   }
-  const libres = B.bandes.filter((b) => !(B.combatSur(b.tuile) && b.vers === undefined));
+  const libres = [...B.bandes.filter((b) => !(B.combatSur(b.tuile) && b.vers === undefined)), ...visionsEnBandes()];
   const parCase = new Map<number, number[]>();
   for (const b of libres) {
     const c = b.vers ?? b.tuile;
@@ -7875,7 +7949,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const [x1, y1] = place(b, b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));
       map.geleTrajet = geleMarche(b.depart, b.arrivee);
-      const ch = map.chemin(x, y, x1, y1, b.tuile, b.vers);
+      // une vision va tout droit, même sur le fleuve : c'est le seul indice
+      const ch = b.id >= VISION_ID ? { pts: [[x, y], [x1, y1]] as [number, number][], cum: [0, Math.hypot(x1 - x, y1 - y)] } : map.chemin(x, y, x1, y1, b.tuile, b.vers);
       map.geleTrajet = null;
       const [nx, ny] = map.pointSur(ch, Math.min(1, p + 0.03));
       [x, y] = map.pointSur(ch, p);

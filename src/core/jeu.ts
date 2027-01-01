@@ -10,6 +10,8 @@ import type { EtatPiste } from "./piste";
 import type { EtatFamilles } from "./familles";
 import type { EtatNuit } from "./nuit_morts";
 import type { EtatPonts } from "./ponts_gardes";
+import type { EtatVisions } from "./visions";
+import type { EtatMarche } from "./marche";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
@@ -428,6 +430,8 @@ export class Jeu {
   /** Campagne 2, « Le jour des rechutes » : landes gardées ou volées, sacs repris. */
   racine?: EtatRacine;
   ponts?: EtatPonts;
+  visions?: EtatVisions;
+  marche?: EtatMarche;
   /** La nuit des morts, et les squelettes installés sur une Herboristerie. */
   nuitMorts?: EtatNuit;
   herboPrise?: Record<number, number>;

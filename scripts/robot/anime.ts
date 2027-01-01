@@ -10,7 +10,7 @@ import type { MesureGuide } from "../../src/core/guide";
 
 export interface Case { id: number; ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** D432 : la charrette y est, ou y va. */ charrette?: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
 
-const COMBAT = ["purifier", "attaque_detruite", "raids_chasses", "camp_vide", "piege", "garder_landes", "reprendre_racine", "tenir_ponts", "familles", "nuit_morts", "escorte", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
+const COMBAT = ["purifier", "attaque_detruite", "raids_chasses", "camp_vide", "piege", "garder_landes", "reprendre_racine", "tenir_ponts", "visions", "marche", "familles", "nuit_morts", "escorte", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
 /** Objectifs de la campagne 2 : ils passent par l'Herboristerie, les landes et les remèdes. */
 const MAL = ["sains", "remedes", "cueillettes", "soigner_villages", "soigner_rechutes", "sort_village", "nuit_morts"];
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
@@ -104,6 +104,7 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   if (t === "escorte" && (c.charrette || m.regions?.includes(c.id))) return null;
   if (t === "piege" && c.id === m.depuis) return null;
   if (t === "tenir_ponts" && m.ponts?.some((p) => p.region === c.id)) return null;
+  if (t === "visions" || t === "marche") return null; // quatre bandes sans dire lesquelles ; où poster les soldats : tests/visions_marche.test.ts
   if (t === "familles" || t === "nuit_morts") return null; // la famille ou ses traces, les régions encore malades : vérifié dans tests/missions8_10.test.ts
   if (COMBAT.includes(t)) return c.escouade || c.ennemi || c.feu || (t === "aucune_case_isolee" && !c.aNous) ? null : "ni escouade, ni ennemi, ni feu";
   if (t === "possede_tous") return c.escouade || (m.regions?.includes(c.id) && !c.aNous) ? null : "ni lieu à revendiquer, ni escouade";
