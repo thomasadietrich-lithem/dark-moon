@@ -2399,7 +2399,8 @@ function routesLibres(): RouteAffichee[] {
     if (!p || p.length < 5) return [];
     return [{ regions: [p[0], p[1]], entiere: false }, { regions: [p[p.length - 1], p[p.length - 2]], entiere: false }];
   }
-  // « Le village » : la vieille route citadelle, relais, Orsange, montrée jusqu'à la première région encore dans la brume
+  // « Le village » : la vieille route citadelle, relais, Orsange, montrée jusqu'à la première région encore dans la brume,
+  // abîmée jusqu'à ce qu'Orsange soit revendiqué
   const R = region("vi_relais"), O = region("vi_orsange");
   if (R !== undefined && O !== undefined && cit >= 0) {
     if (!routeLibre.village) {
@@ -2409,7 +2410,8 @@ function routesLibres(): RouteAffichee[] {
     const v = routeLibre.village;
     const k = v.findIndex((r) => map.hidden.has(r));
     const vus = k < 0 ? v : v.slice(0, k);
-    return vus.length >= 2 ? [{ regions: vus, entiere: false }] : [];
+    // entière une fois Orsange revendiqué (objectif vi_retour), comme les routes des chapitres
+    return vus.length >= 2 ? [{ regions: vus, entiere: map.statuts.get(O) === "possede" }] : [];
   }
   return [];
 }
