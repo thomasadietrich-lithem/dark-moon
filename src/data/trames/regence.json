@@ -7,7 +7,7 @@
  "regle": "Le danger est dans les murs. Deux factions partent près de la rupture. Des audiences reviennent tous les 20 jours ; presque chaque choix calme un camp et en fâche un autre, et l'or sert à acheter la paix au lieu de bâtir. Peu de combats.",
  "depart": {
   "age": [
-   1,
+   2,
    2
   ],
   "stocks": {
