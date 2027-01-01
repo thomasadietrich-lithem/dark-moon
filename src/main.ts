@@ -120,6 +120,8 @@ import { avancerMalade, maladeNeuf, type Cachette } from "./core/premier_malade"
 import { avancerVisions, choisirDeparts, visionsNeuves, visionsVues } from "./core/visions";
 import { avancerMarche, conseils, fuite, marcheNeuve, type ContexteMarche } from "./core/marche";
 import { Racine, type MesureRacine } from "./ui/racine";
+import { Seigle, type MesureSeigle } from "./ui/seigle";
+import { aVisiter, nuitFinie } from "./core/seigle";
 import { BARRIERE, FEUX, HERBO_TIENT, MALADE, MARCHE, POURSUITE, VISIONS } from "./data/maladie";
 import { RACINE } from "./data/brigands";
 import { BRIGANDS, type CampEcrit } from "./data/brigands";
@@ -1551,6 +1553,39 @@ const racine = new Racine({
   effrayer: (n) => jeu.effrayer(n, "Le mal des ardents"), mourir: () => mourirDuMal(1, map.citadelle),
   notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte), sonner: (nom) => son.jouer(nom),
 });
+/** Campagne 2, « La route du seigle » (D441) : le partage des sacs, puis la nuit des charrettes. */
+const mesuresSeigle = (type: string): MesureSeigle => SC.objectifs.map((o) => o.mesure as MesureSeigle).find((m) => m?.type === type);
+const seigle = new Seigle({
+  jeu: () => jeu, jour: () => horloge.jour, cam: () => cam, centre: (r) => map.centreEcran(r, cam), fiche: (r) => map.fiches[r],
+  objectif: () => { const o = OBJECTIFS[jeu.objectif]; return o && { id: o.id, mesure: mesureEnCours() as MesureSeigle }; },
+  hameaux: () => mesuresSeigle("partage")?.hameaux ?? [],
+  lune: () => !!map.sang || jeu.lunesSang > 0,
+  prise: () => fenetrePrise() || !!objectif?.bloque() || !!objectif?.annonceEnCours || !!radial?.ouvert,
+  bloquer: (oui) => horloge.bloquer("seigle", oui),
+  degager: (l) => degagerVers(l), ennemi: (r) => ennemiSur(r),
+  sortir: (de, cranes, famille, vise) => {
+    const B = jeu.bataille, champ = vise === "champs" ? caseRessourceProche(de) : null;
+    const b = B.ajouterBande(famille, cranes, sortieQuiMene(de, typeof vise === "number" ? vise : map.citadelle), horloge.jour);
+    Object.assign(b, { butFixe: true, corrompt: false, dort: false, but: vise === "champs" && champ === null ? "territoire" : "cible", cible: vise === "charrette" ? regionCharrette(jeu.escorte!) : vise === "champs" ? champ ?? undefined : vise });
+    if (vise === "charrette") b.suitCharrette = true;
+    return b.id;
+  },
+  effrayer: (n) => jeu.effrayer(n, "Événements"), notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte), sonner: (nom) => son.jouer(nom),
+});
+/** La région libre la plus proche de `de` d'où l'on rejoint `vers` à pied, sans lac ni glace : une bande sortie ailleurs attendrait l'hiver. */
+function sortieQuiMene(de: number, vers: number): number {
+  const relie = new Set([vers]);
+  for (const r of relie) for (const v of map.voisinsTerre(r)) if (!map.caseDEau(v) && !map.fermees.has(v)) relie.add(v);
+  const prise = (r: number): boolean => graphe.possede(r) || jeu.bataille.bandes.some((b) => b.pv > 0 && (b.tuile === r || b.vers === r)) || jeu.escouades.some((e) => e.tuile === r);
+  const loin = (r: number): number => Math.hypot(map.fiches[r].x - map.fiches[de].x, map.fiches[r].y - map.fiches[de].y);
+  return [...relie].filter((r) => r !== vers && !prise(r)).sort((a, b) => loin(a) - loin(b))[0] ?? sortieLibre(horsTerritoire(de));
+}
+/** Dissipe la brume sur ces régions et sur tout le chemin depuis la citadelle : une escouade ne marche pas dans le brouillard. */
+function degagerVers(l: number[]): void {
+  const venu = new Map<number, number>([[map.citadelle, map.citadelle]]);
+  for (const r of venu.keys()) for (const v of graphe.voisins(r)) if (!venu.has(v)) venu.set(v, r);
+  for (const but of l) for (let r = but; r !== map.citadelle; r = venu.get(r) ?? map.citadelle) if (!map.fermees.has(r)) map.setHidden(r, false);
+}
 function choixPour(id: number): Choix[] {
   // D233 : une région infectée ne propose que ses remèdes ; une lande à mandragore, son Herboristerie
   const mal = maladie.choixRegion(id);
@@ -3517,6 +3552,7 @@ function draw(): void {
     dessinerMalades(t);
     dessinerCorvaux(t);
     racine.dessiner(ctx, t);
+    seigle.dessiner(ctx, t);
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
@@ -4023,7 +4059,7 @@ function partager(total: number, k: number): number[] {
 }
 
 function banderLuneDeSang(rang: number): void {
-  if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques") || silenceFinal()) return;
+  if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques") || silenceFinal() || seigle.calme()) return;
   if ((SC.attaques ?? []).some((a) => a.quand === "lune_sang" && ((a as { rang?: number }).rang ?? 1) === rang)) return;
   const annee = anneeDu(horloge.jour);
   // C540 : la lune de sang sort de 2 ou 3 foyers à la fois, sur des fronts différents
@@ -4321,6 +4357,7 @@ function campagne2DuJour(): void {
   feuxDuJour(m as MesureFeux, B, jour);
   premierMaladeDuJour(m as MesureMalade, B, jour);
   racine.jourJour();
+  seigle.jourJour();
   nuitDesMorts(m, B, jour);
   herboristeriesPrises(B, jour);
 }
@@ -4385,10 +4422,7 @@ function premierMaladeDuJour(m: MesureMalade, B: typeof jeu.bataille, jour: numb
   const id = OBJECTIFS[jeu.objectif]?.id;
   if (jeu.premierMalade?.objectif !== id) {
     jeu.premierMalade = maladeNeuf(id, m.cachettes, (r) => map.statuts.get(r) !== "possede" && !ennemiSur(r) && !jeu.escouades.some((e) => e.tuile === r), () => jeu.alea());
-    // la région et tout le chemin depuis la citadelle : une escouade ne marche pas dans le brouillard
-    const venu = new Map<number, number>([[map.citadelle, map.citadelle]]);
-    for (const r of venu.keys()) for (const v of graphe.voisins(r)) if (!venu.has(v)) venu.set(v, r);
-    for (const but of [...m.temoins, ...m.cachettes.map((c) => c.region)]) for (let r = but; r !== map.citadelle; r = venu.get(r) ?? map.citadelle) if (!map.fermees.has(r)) map.setHidden(r, false);
+    degagerVers([...m.temoins, ...m.cachettes.map((c) => c.region)]);
     journal.ajouter("info", tr("Le premier malade"), tr("Trois témoins savent où il se cache. Envoyez une escouade les écouter."));
   }
   const e = jeu.premierMalade;
@@ -4802,7 +4836,7 @@ function casesFront(depart: number): CaseFront[] {
  * l'attaque d'avant). Rend les bandes créées ; [] s'il n'y a aucun foyer actif.
  */
 function vagueFoyers(famille: Famille, cranes: (force: number) => number, n: number, lune = false): Bande[] {
-  if (!foyersEnJeu()) return [];
+  if (!foyersEnJeu() || seigle.calme()) return [];
   majFoyersJeu();
   const B = jeu.bataille;
   const actifs = foyersActifs((jeu.foyers ?? []) as Foyer[], (id) => map.statuts.get(id) === "possede");
@@ -5122,7 +5156,7 @@ function combats(): void {
   const pj = (SC as { paix_jours?: number }).paix_jours;
   // D441 : pendant les nuits de Corvaux, seules viennent les bandes que les feux annoncent
   const nuitsCorvaux = !!jeu.feux_corvaux && (mesureEnCours() as MesureFeux)?.type === "feux";
-  const paix = nuitsCorvaux || racine.calme() || (pj === undefined ? horloge.jour < 360 : horloge.jour < jeu.debutPartie + pj);
+  const paix = nuitsCorvaux || racine.calme() || seigle.calme() || (pj === undefined ? horloge.jour < 360 : horloge.jour < jeu.debutPartie + pj);
   // corruption v3 : bandes de morts rares, vers les mois 1-2, 3-4 et 9 de chaque année ; l'engeance aux lunes de sang
   const moisAn = Math.floor((((horloge.jour - jeu.debutPartie) % 360) + 360) % 360 / 30);
   // audit 0.0.345 : dès la mission 3 de campagne, la lune de sang a sa propre vague (banderLuneDeSang ou l'attaque
@@ -5856,7 +5890,7 @@ const evtTard = new Set<string>(); // D300 : attente de 4 s écoulée, la fenêt
  * Une fenêtre différée ne s'ouvre ni pendant la fête, ni par-dessus une autre fenêtre : celle du dessous disparaissait, son
  * choix ne revenait jamais et le temps restait arrêté (C2 ch. 1, graine 66, jour 158 : « La barrière » et « Le grain des réserves »).
  */
-const fenetrePrise = (): boolean => !!objectif?.enFete() || !!evenement?.ouvert || racine.nuit();
+const fenetrePrise = (): boolean => !!objectif?.enFete() || !!evenement?.ouvert || racine.nuit() || seigle.ouverte();
 /** D300 : une fenêtre attend la fête de l'objectif, mais jamais plus de 4 s (une annonce retenue ne doit rien bloquer). */
 const ATTENTE_FETE_MS = 4000;
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
@@ -6997,6 +7031,14 @@ function bandeVisee(a: string): number | undefined {
 }
 
 /** D432 : la charrette, pour le guide de l'objectif. */
+const seigleHameaux = (): NonNullable<NonNullable<MesureSeigle>["hameaux"]> => mesuresSeigle("partage")?.hameaux ?? [];
+/** La nuit des charrettes, pour l'objectif final du chapitre 2 de la campagne 2. */
+function nuitCharrettes(): { finie: boolean; venue: boolean; perdu: boolean; pille: boolean } | undefined {
+  const e = jeu.camp, m = mesureEnCours() as MesureSeigle;
+  if (!e) return undefined;
+  const n = m?.camps?.find((c) => c.region === e.region)?.bandes.length ?? 0;
+  return { finie: nuitFinie(e, n, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)), venue: e.sorties > 0, perdu: e.repart !== undefined, pille: e.pillage > 0 };
+}
 function escorteGuide(): EtatGuide["escorte"] {
   const e = jeu.escorte;
   if (!e || e.finie || e.repart !== undefined) return undefined;
@@ -7014,6 +7056,7 @@ function etatGuide(): EtatGuide {
     pontsVides: (jeu.ponts && !pontsTenus(jeu.ponts) ? jeu.ponts.ponts : []).filter((p) => !p.passe && !jeu.escouades.some((e) => (e.vers ?? e.tuile) === p.region)).map((p) => p.region),
     escorte: escorteGuide(),
     tetesMal: jeu.routesMal?.finie ? [] : (jeu.routesMal?.tetes ?? []).map((t) => t.region), aRendre: jeu.sacrifice ? [] : racine.eligibles(), rendue: jeu.sacrifice?.finie ? jeu.sacrifice.region : undefined,
+    hameaux: aVisiter(jeu.partage, seigleHameaux()).map((h) => h.region), camp: jeu.camp && { region: jeu.camp.repart === undefined ? jeu.camp.region : undefined, bandes: jeu.bataille.bandes.filter((b) => b.pv > 0 && jeu.camp!.bandes.includes(b.id)).map((b) => b.tuile) },
     temoins: temoinsGuide(), cotes: (mesureEnCours() as MesureFeux)?.cotes ?? [],
     apparitions: [...(jeu.visions && jeu.visions.objectif === OBJECTIFS[jeu.objectif]?.id ? [...jeu.bataille.bandes.filter((b) => b.pv > 0 && jeu.visions!.vraies.includes(b.id)), ...visionsVues(jeu.visions).map((v) => ({ tuile: v.region, vers: v.vers }))] : [])].map((b) => b.vers ?? b.tuile).filter((r) => !map.hidden.has(r)),
     pousser: jeu.marche && !jeu.marche.finie ? conseils(jeu.marche, contexteMarche()).slice(0, 1) : [],
@@ -7378,7 +7421,7 @@ function etatObjectifs(): EtatObjectif {
     butinEnRoute: jeu.bataille.bandes.some((b) => b.pv > 0 && b.camp !== undefined && !!b.rentre && (b.butin ?? 0) > 0),
     escorte: jeu.escorte && { rang: jeu.escorte.rang, arret: jeu.escorte.arret, perdue: jeu.escorte.repart !== undefined },
     campsVides: campsVides(),
-    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise || f.morte).length, nuitMorts: jeu.nuitMorts && { venue: !!jeu.nuitMorts.bandes, tenue: nuitTenue(jeu.nuitMorts, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)) }, racine: jeu.racine, ponts: jeu.ponts, visionsBattues: vraiesBattues(), marche: jeu.marche, feux: jeu.feux_corvaux, malade: jeu.premierMalade, racine4: racine.etat(), voleurs: voleurs(jeu.bataille.bandes).length,
+    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise || f.morte).length, nuitMorts: jeu.nuitMorts && { venue: !!jeu.nuitMorts.bandes, tenue: nuitTenue(jeu.nuitMorts, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)) }, racine: jeu.racine, ponts: jeu.ponts, visionsBattues: vraiesBattues(), marche: jeu.marche, feux: jeu.feux_corvaux, malade: jeu.premierMalade, racine4: racine.etat(), hameauxVus: Object.keys(jeu.partage?.dons ?? {}).length, nuitCharrettes: nuitCharrettes(), voleurs: voleurs(jeu.bataille.bandes).length,
     campDecouvert: (id: string) => { const c = jeu.brigands?.camps.find((x) => x.id === id); return c ? !map.hidden.has(c.region) : campsVides().includes(id); },
     piste: jeu.piste?.derniere !== undefined ? trace(jeu.piste.pas[jeu.piste.derniere]) : undefined,
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),

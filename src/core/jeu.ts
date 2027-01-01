@@ -15,6 +15,7 @@ import type { EtatMarche } from "./marche";
 import type { EtatFeux } from "./feux";
 import type { EtatMalade } from "./premier_malade";
 import type { EtatRecolte } from "./recolte";
+import type { EtatCamp, EtatPartage } from "./seigle";
 import type { EtatRoutes } from "./routes_mal";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
@@ -437,6 +438,9 @@ export class Jeu {
   marche?: EtatMarche;
   feux_corvaux?: EtatFeux;
   premierMalade?: EtatMalade;
+  /** Campagne 2, « La route du seigle » : sacs donnés aux hameaux, et charrettes rangées pour la nuit. */
+  partage?: EtatPartage;
+  camp?: EtatCamp;
   /** Campagne 2, « La racine » : récolte de nuit, routes du mal, région rendue à la lande. */
   recolte?: EtatRecolte;
   routesMal?: EtatRoutes;

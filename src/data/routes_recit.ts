@@ -16,7 +16,7 @@ export type RouteRecit = {
 export const ROUTES_RECIT: Record<string, RouteRecit> = {
   // « La route du seigle » : citadelle 29, pont 31-42, grenier du duc 42, puis les trois régions des squelettes
   s12: {
-    regions: [29, 31, 42, 43, 44, 46], objectif: "route",
+    regions: [29, 31, 42, 43, 44, 46], objectif: "purifier_route",
     passages: [[447, 508], [505, 522], [548, 548], [561, 566], [561, 577], [561, 590], [578, 622], [625, 640], [680, 626], [735, 585], [790, 560], [850, 566], [905, 595], [948, 612], [985, 622]],
   },
   // « Rouvrir la route de la tour » : citadelle 37, puis 29, jusqu'à la tour de Malbuisson (6)

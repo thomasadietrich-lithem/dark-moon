@@ -36,11 +36,19 @@ export interface OutilsRacine {
   sonner: (nom: "alarme" | "revendication" | "ui_clic" | "action_impossible") => void;
 }
 
+/** Le panneau du bas, partagé avec « La route du seigle ». */
+export function poserStylePanneau(): void {
+  if (document.getElementById("rec-css")) return;
+  const s = document.createElement("style");
+  s.id = "rec-css"; s.textContent = CSS;
+  document.head.append(s);
+}
 const CSS = `.rec{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:24;box-sizing:border-box;width:min(620px,calc(100vw - 24px));padding:12px 16px 14px;background:rgba(30,22,14,.95);border:2px solid #c9a24a;border-radius:10px;color:#f3ead2;font-family:Georgia,serif;font-size:17px}
 .rec .ti{display:flex;justify-content:space-between;gap:12px;font-size:19px}.rec .no{margin:2px 0 8px;color:#d8cba8;font-size:16px}
 .rec .ca{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #c9a24a}.rec .ca div{padding:6px 2px;text-align:center;border-left:1px solid #c9a24a}.rec .ca div:first-child{border-left:0}
 .rec .ca b{display:block;font-size:22px}.rec .ca span{font-size:15px;color:#d8cba8}.rec .ca .cr{color:#ff9c7c}.rec .ca .fa{background:#6b5426}.rec .ca .ici{box-shadow:inset 0 0 0 3px #ffe08a}
-.rec .bo{display:flex;gap:12px;margin-top:10px}.rec button{flex:1;min-height:48px;border:2px solid #c9a24a;border-radius:8px;background:#3a2c18;color:#f8f0da;font:inherit;cursor:pointer}.rec button:disabled{opacity:.5;cursor:default}`;
+.rec .bo{display:flex;gap:12px;margin-top:10px}.rec button{flex:1;min-height:48px;border:2px solid #c9a24a;border-radius:8px;background:#3a2c18;color:#f8f0da;font:inherit;cursor:pointer}.rec button:disabled{opacity:.5;cursor:default}
+.sgl .bo{align-items:stretch}.sgl button{padding:8px 10px}.sgl button b{display:block;font-size:18px}.sgl button span{display:block;margin-top:3px;font-size:15px;line-height:1.25;color:#d8cba8}`;
 
 export class Racine {
   private panneau: HTMLDivElement | null = null;
@@ -72,7 +80,7 @@ export class Racine {
     if (e.ouverte && !this.panneau && !this.o.prise()) this.ouvrir();
   }
   private ouvrir(): void {
-    if (!document.getElementById("rec-css")) { const s = document.createElement("style"); s.id = "rec-css"; s.textContent = CSS; document.head.append(s); }
+    poserStylePanneau();
     this.panneau = document.createElement("div");
     this.panneau.className = "rec";
     document.body.append(this.panneau);

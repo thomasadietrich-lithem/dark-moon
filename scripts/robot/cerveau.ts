@@ -191,6 +191,7 @@ class Cerveau {
   private viser(): void {
     const { id, m } = this.mesure();
     this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "garder_landes", "reprendre_racine", "nuit_morts", "visions", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    if (m.type === "camp_nuit" && !this.p.jeu().bataille.bandes.some((b) => b.pv > 0 && b.cible !== undefined && b.cible === this.p.jeu().camp?.region)) this.armee.chasser = true;
     this.attendre = !!this.profil.immobile && (id === "tenir" || id === "reserve80" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || id === "reserve80" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
@@ -198,7 +199,10 @@ class Cerveau {
     this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
     this.armee.ponts = m.type === "tenir_ponts" ? (this.p.jeu().ponts?.ponts ?? []).filter((x) => !x.passe).map((x) => x.region) : [];
     const J = this.p.jeu(), F = J.feux_corvaux, P = J.premierMalade;
+    this.armee.insister = m.type === "partage";
     this.armee.pousser = m.type === "marche" ? (this.p.animes().etat.pousser ?? []).slice(0, 1) : m.type === "feux" && F && m.cotes ? [m.cotes[F.cote]]
+      : m.type === "partage" ? (this.p.animes().etat.hameaux ?? []).slice(0, 1)
+      : m.type === "camp_nuit" && J.camp?.region !== undefined && !(J.camp.sorties > 0 && !J.bataille.bandes.some((b) => b.pv > 0 && J.camp!.bandes.includes(b.id) && b.cible === J.camp!.region)) ? [J.camp.region]
       : m.type === "sacrifice" && J.sacrifice?.finie ? [J.sacrifice.region]
       : m.type === "premier_malade" && P && !P.trouve ? (P.entendus.length < 3 ? m.temoins!.filter((_, i) => !P.entendus.includes(i)) : [P.cachette]) : [];
     this.armee.familles = m.type === "familles" ? (this.p.animes().etat.familles ?? []) : [];

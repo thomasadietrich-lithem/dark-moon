@@ -35,6 +35,8 @@ export class Armee {
   ponts: number[] = [];
   /** D441 : où se placer pour pousser la marche des malades ; régions à laisser libres. */
   pousser: number[] = [];
+  /** D441, le partage du seigle : aller au hameau passe avant les foyers à purifier. */
+  insister = false;
   /** Cases qui portent un foyer allumé. */
   private foyers(): number[] {
     return ((this.p.jeu().foyers ?? []) as { tuile: number; eteint?: boolean }[]).filter((f) => !f.eteint).map((f) => f.tuile);
@@ -132,7 +134,7 @@ export class Armee {
     }
     // D432 : avec la charrette, une région devant ; une bande sur nos terres passe avant, et la charrette attend
     if (this.escorter !== null && !out.some((c) => c.tuile === this.escorter)) out.push({ tuile: this.escorter, bandes: [], poids: 7.5, quoi: "escorter" });
-    for (const id of this.pousser) if (!out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: 7.4, quoi: "pousser la marche" });
+    for (const id of this.pousser) if (!out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: this.insister ? 14 : 7.4, quoi: "pousser la marche" });
     for (const id of this.ponts) if (!out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: 7.6, quoi: "tenir le pont" });
     for (const id of this.familles) if (!map.hidden.has(id) && !out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: 6.5, quoi: "rattraper une famille" });
     // campagne 2, chapitre 5 : une escouade trouve les malades cachés de la région où elle va
