@@ -132,6 +132,7 @@ import { FEUX_PEUR } from "./data/feux_peur";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
 import { REGARD } from "./data/regard";
+import { orPrise, prixBaisseEncore } from "./core/escouade_prix";
 import { PICTO_SOURCE, IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
@@ -1056,6 +1057,8 @@ function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
  */
 function cibleRegard(e: { tuile: number; vers?: number }): number | null {
   if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) return null;
+  // D464 : d'abord le prix de sa région ; la longue-vue ensuite
+  if (regionAPrix(e.tuile) && prixBaisseEncore(...basePrise(e.tuile))) return null;
   const f = map.fiches[e.tuile];
   if (!f) return null;
   // D340 (Thomas, 30/12 : « Quand une exploration est en cours, ça doit interrompre la lentille d'exploration automatique
@@ -1078,7 +1081,7 @@ function cibleRegard(e: { tuile: number; vers?: number }): number | null {
   const ouvertes = proches.length ? proches : toutes;
   if (avant && c.includes(avant.v) && baisse(avant.v) && (jour < avant.jusqu || ouvertes.length < 2)) return avant.v;
   if (!ouvertes.length) { regardPrec.delete(e.tuile); return null; }
-  const h = (n: number) => { let x = (Math.imul(e.tuile + 1, 2654435761) ^ Math.imul(Math.floor(jour) + 7, 40503) ^ n) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x / 4294967296; };
+  const h = (n: number) => { let x = (Math.imul(e.tuile + 1, 2654435761) ^ Math.imul(Math.floor(jour) + 7, 40503) ^ n) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; }; // « >>> 0 » : sans lui, le tirage était négatif une fois sur deux et l'escouade ne regardait rien
   const choix = ouvertes.length > 1 && avant ? ouvertes.filter((x) => x !== avant.v) : ouvertes;
   const v = choix.sort((a, b) => d(a) - d(b))[Math.floor(h(1) * choix.length)];
   const [mini, maxi] = REGARD.joursParRegion;
@@ -1122,14 +1125,20 @@ const mondePatrouille: MondePatrouille = {
  * 1 or de moins tous les 3 jours de présence, jamais moins de 3 or (chiffres d'exemple).
  */
 function prixPrise(id: number): typeof PRIX_PRISE {
+  const or = orPrise(...basePrise(id));
+  // C346 (Thomas, 2026-12-20 10 h 09) : reprendre une case perdue coûte 50 % de plus
+  return { ...PRIX_PRISE, or: jeu.perdues?.includes(id) ? Math.round(or * 1.5) : or };
+}
+/** Prix de base d'une région à revendiquer, remise de l'Arpenteuse, jours de présence d'une escouade. */
+function basePrise(id: number): [base: number, remise: number, presence: number] {
   const friche = map.fiches[id]?.biome === "friche" ? COEF_PRISE_FRICHE : 1;
   const base = Math.max(friche < 1 ? 2 : 0, Math.round((PRIX_PRISE.or ?? 0) * coefDistance(id) * friche));
   // D27 : avec l'Arpenteuse, 1 or de moins par région voisine déjà à soi, jamais moins de 3 or
   const vois = jeu.regent === "arpenteuse" ? map.voisins(id).filter((v) => map.statuts.get(v) === "possede").length : 0;
-  const or = Math.max(Math.min(3, base), base - vois - Math.floor((jeu.presence?.[id] ?? 0) / 3));
-  // C346 (Thomas, 2026-12-20 10 h 09) : reprendre une case perdue coûte 50 % de plus
-  return { ...PRIX_PRISE, or: jeu.perdues?.includes(id) ? Math.round(or * 1.5) : or };
+  return [base, vois, jeu.presence?.[id] ?? 0];
 }
+/** Une escouade au repos peut-elle agir sur le prix de cette région ? (D276 : jamais une lande maudite, ni une région déjà prise) */
+const regionAPrix = (id: number): boolean => !map.statuts.get(id) && map.fiches[id]?.biome !== "landes";
 
 /** D218 : le lac est-il gelé du départ à l'arrivée d'une marche ? (même règle que map.gele, au jour de chaque bout) */
 function geleMarche(depart: number, arrivee: number): boolean {
@@ -1168,7 +1177,7 @@ function majAnnoncesPrix(): void {
   map.prixAnnonce.clear();
   const jps = horloge.enPause ? 0 : horloge.vitesse * horloge.ralenti;
   for (const e of jeu.escouades) {
-    if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e) || map.statuts.get(e.tuile) || map.fiches[e.tuile]?.biome === "landes") continue;
+    if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e) || !regionAPrix(e.tuile)) continue;
     if (map.prixAnnonce.has(e.tuile)) continue;
     const p = jeu.presence?.[e.tuile] ?? 0;
     const or = prixPrise(e.tuile).or ?? 0;
@@ -5470,7 +5479,7 @@ function combats(): void {
     // C552 (Thomas, 2026-12-22 10 h 10) : une escouade qui combat ou soutient un combat voisin ne fait rien produire
     if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) continue;
     // D276 (Thomas, 29/12) : pas de baisse du prix sur une lande maudite, qui ne se revendique jamais
-    if (!map.statuts.get(e.tuile) && map.fiches[e.tuile]?.biome !== "landes") {
+    if (regionAPrix(e.tuile)) {
       jeu.presence ??= {};
       const avant = prixPrise(e.tuile).or ?? 0;
       jeu.presence[e.tuile] = (jeu.presence[e.tuile] ?? 0) + dj;
@@ -5478,7 +5487,7 @@ function combats(): void {
       // D215 : le prix baisse, une pièce saute par or perdu (dessin dans la carte)
       if (apres < avant) map.baisses.set(e.tuile, [performance.now() / 1000, avant - apres, apres]);
     }
-    // D329 : elle regarde aussi la région cachée voisine ; son exploration coûte de moins en moins
+    // D329 : sinon (D464) elle regarde la région cachée voisine ; son exploration coûte de moins en moins
     const vue = cibleRegard(e);
     if (vue !== null) {
       jeu.regards ??= {};

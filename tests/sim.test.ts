@@ -34,6 +34,7 @@ import "./moralite.test";
 import "./place_lieu.test";
 import "./entree_melee.test";
 import "./chevauche.test";
+import "./escouade_prix.test";
 import "./brigands.test";
 import "./au_choix.test";
 import "./escorte.test";
