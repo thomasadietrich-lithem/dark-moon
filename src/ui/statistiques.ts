@@ -2,6 +2,7 @@
  * Onglet « Statistiques » de l'écran de fin (maquette v2 validée par Thomas, 2026-12-22) : courbe au choix, chiffres de
  * la partie, production totale. Jamais de nombre de joueurs, de classement ni de mention du robot (Thomas, 2026-12-23).
  */
+import { EMBLEME } from "./factions";
 import { type Point } from "../core/releves";
 import type { Moralite } from "../core/moralite";
 import { getLang, tr } from "../i18n/i18n";
@@ -52,8 +53,8 @@ export const CSS_FIN_STATS = `
 .m5 .fin.chx>*:not(.st-og):not(.tet):not(.chf2):not(.act){display:none!important}
 .m5 .chf2{display:flex;flex-direction:column;gap:6px;color:#2a1f16}
 .m5 .chf2 .jm{display:flex;align-items:center;justify-content:center;gap:12px;font:15px 'IM Fell English SC',Georgia,serif;color:#5b4327;padding:2px 0 3px}
-.m5 .chf2 .jm i{position:relative;width:240px;height:5px;border-radius:3px;background:linear-gradient(90deg,#8e2219,#c9b28a 50%,#3f6b3a)}
-.m5 .chf2 .jm b{position:absolute;top:-5px;width:15px;height:15px;margin-left:-7px;box-sizing:border-box;border-radius:50%;background:#3a2a1a;border:2px solid #f3e6c8}
+.m5 .chf2 .jm i{position:relative;width:240px;height:8px;border-radius:4px;background:rgba(90,60,30,.2)}
+.m5 .chf2 .jm b{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%}
 .m5 .chf2 .lc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:center;min-height:52px;box-sizing:border-box;background:rgba(255,250,236,.55);border-left:3px solid #8e2219;padding:5px 14px;font:16px/1.22 'IM Fell English',Georgia,serif;text-align:left}
 .m5 .chf2 .lc.j{border-left-color:#4d7a45}
 .m5 .chf2 .lc small{display:block;font:13px/1.2 'IM Fell English SC',Georgia,serif;color:#6b5133}
@@ -74,20 +75,6 @@ export const CSS_FIN_STATS = `
 .m5 .fin.parch .recit div.grav{flex-basis:104px;height:84px}
 .m5 .fin.parch .recit .grav canvas.grav{width:84px;height:84px}
 }
-.m5 .chb{display:grid;grid-template-columns:108px 176px 1fr;height:42px;box-sizing:border-box;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px;color:#2a1f16}
-.m5 .fin.ecrit .chb{display:none}
-.m5 .chb>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-left:1px solid rgba(90,60,30,.22);line-height:1;white-space:nowrap}
-.m5 .chb>div:first-child{border:0}
-.m5 .chb .l{font:14px/1 'IM Fell English SC',Georgia,serif;color:#5a4128}
-.m5 .chb .v{font-size:17px;display:flex;align-items:center;gap:5px}
-.m5 .chb .v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;color:#8e2219}
-.m5 .chb small{font-size:14px;color:#5a4128}
-.m5 .chb .gris{opacity:.55}
-.m5 .chb .f{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 10px;gap:12px}
-.m5 .chb .f>div{text-align:center;font-size:14px}
-.m5 .chb .f b{font-weight:normal;font-size:16px}
-.m5 .chb .f i{display:block;height:5px;margin-top:4px;border-radius:3px;background:rgba(90,60,30,.2);overflow:hidden}
-.m5 .chb .f i u{display:block;height:100%;border-radius:3px}
 .m5 .stf{display:flex;flex-direction:column;gap:6px;color:#3a2a1a}
 .m5 .stf .bl{background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px}
 .m5 .stf .crb{padding:6px 10px 3px}
@@ -120,26 +107,32 @@ export function ongletsHtml(choix = false): string {
 
 /** D413 (Thomas, 2026-12-31) : la même jauge dès la première page, victoire ou défaite ; la toucher ouvre « Vos choix ». */
 export function jaugeFinHtml(m: Moralite | null): string {
-  return m ? `<button class="jm1" data-st="chx"><span>${tr("Impitoyable")}</span><i><b style="left:${m.score}%"></b></i><span>${tr("Juste")}</span></button>` : "";
+  return m ? `<button class="jm1" data-st="chx"><span>${tr("Impitoyable")}</span>${barreChoix(m.score)}<span>${tr("Juste")}</span></button>` : "";
 }
 
 /** D339 : la jauge et les trois choix les plus marquants, avec ce qu'ils ont causé ; aucun mot qui juge le joueur. */
 export function choixFinHtml(m: Moralite | null): string {
   if (!m) return "";
   const lignes = m.marquants.map((c) => `<div class="lc${c.v > 0 ? " j" : ""}"><div><small>${tr(c.titre)}</small>${htmlPictos(tr(c.option))}</div><span>${c.texte ? htmlPictos(tr(c.texte)) : ""}</span></div>`);
-  return `<div class="chf2"><div class="jm"><span>${tr("Impitoyable")}</span><i><b style="left:${m.score}%"></b></i><span>${tr("Juste")}</span></div>${lignes.join("")}</div>`;
+  return `<div class="chf2"><div class="jm"><span>${tr("Impitoyable")}</span>${barreChoix(m.score)}<span>${tr("Juste")}</span></div>${lignes.join("")}</div>`;
 }
 
-/** Les chiffres de base sous le récit : durée, Peur et influences (D250 ; grisé si pas encore en jeu dans le chapitre, C154). */
+/** D450 : la pastille des choix, sur la même barre que les influences ; sa couleur dit de quel côté elle penche. */
+function barreChoix(score: number): string {
+  const c = score < 50 ? "#8e2219" : score > 50 ? "#3f6b3a" : "#5a4128";
+  return `<i><b style="left:${score}%;background:${c}"></b></i>`;
+}
+
+/** D452 (Thomas, 2027-01-01, « B ») : durée et Peur en grands chiffres, influences en trois jauges debout (grisé si pas encore en jeu, C154). */
 export function chiffresHtml(s: StatsPartie): string {
   const absent = (nom: string) => `<div class="gris"><span class="l">${tr(nom)}</span><small>${tr("pas encore en jeu")}</small></div>`;
   const fac = (["a", "m", "c"] as const).map((k, i) => {
-    const v = Math.min(100, Math.round(s.factions[i]));
-    return `<div>${tr(NOM[k])} <b>${v} %</b><i><u style="width:${v}%;background:${TRAIT[k]}"></u></i></div>`;
+    const v = Math.min(100, Math.round(s.factions[i])), e = EMBLEME[(["aristocrates", "miliciens", "clerge"] as const)[i]];
+    return `<p title="${tr(NOM[k])}">${v} %<em><u style="height:${v}%;background:${TRAIT[k]}"></u></em><span style="color:${TRAIT[k]}">${e}</span></p>`;
   });
-  return `<div class="chb"><div><span class="l">${tr("Durée")}</span><span class="v">${nb(s.jours)} ${tr("jours")}</span></div>
-${s.peurActive ? `<div><span class="l">${tr("Peur")}</span><span class="v">${CRANE}${Math.round(s.peur)} % <small>${tr("au pire :")} ${Math.round(s.peurMax)} %</small></span></div>` : absent("Peur")}
-${s.influenceActive ? `<div class="f">${fac.join("")}</div>` : absent("Influence des factions")}</div>`;
+  return `<div class="chg"><div><span class="l">${tr("Durée")}</span><span class="v">${nb(s.jours)}</span><small>${tr("jours")}</small></div>
+${s.peurActive ? `<div><span class="l">${tr("Peur")}</span><span class="v">${CRANE}${Math.round(s.peur)} %</span><small>${tr("au pire :")} ${Math.round(s.peurMax)} %</small></div>` : absent("Peur")}
+${s.influenceActive ? `<div class="f">${fac.join("")}</div>` : absent("Influence")}</div>`;
 }
 
 /** Courbe montrée d'abord : ce qui a fait perdre, sinon la Peur, sinon les habitants. */

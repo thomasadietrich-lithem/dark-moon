@@ -1487,7 +1487,6 @@ export const EN: Record<string, string> = {
   "Aider à améliorer le jeu ?": "Help improve the game?",
   "Moon Crown peut envoyer à LTH Studio quelques chiffres sur vos parties : chapitres joués, victoires, défaites et choix des événements.": "Moon Crown can send LTH Studio a few numbers about your games: chapters played, victories, defeats and event choices.",
   "Ils servent aussi à situer votre niveau parmi les joueurs, sans dire qui vous êtes.": "They also help show how you compare with other players, without saying who you are.",
-  "Top": "Top",
   "pas encore en jeu": "not in play yet",
   "Un numéro tiré au hasard remplace votre nom. Aucune adresse, aucun contact, aucune publicité.": "A random number replaces your name. No address, no contact details, no advertising.",
   "Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.": "You can change your mind at any time in Settings > Game.",
