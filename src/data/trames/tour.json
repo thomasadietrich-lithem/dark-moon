@@ -1,6 +1,6 @@
 {
  "id": "tour",
- "revision": 4,
+ "revision": 5,
  "famille": "batir",
  "rythme": "grand_projet",
  "titre": "La tour de trop",
@@ -8,36 +8,63 @@
  "regle": "Bâtir. Le joueur élève la tour lui-même, étage par étage, à son rythme. Chaque étage fini appelle un choix où quelqu'un paie. Le choix cruel donne de quoi bâtir le suivant plus vite.",
  "depart": {
   "age": [
-   2,
-   3
+   4,
+   4
   ],
+  "exigences": 2,
   "stocks": {
-   "or": 40,
+   "or": 60,
    "bois": 25,
-   "nourriture": 30
+   "nourriture": 30,
+   "argile": 10,
+   "pierre": 5,
+   "fer": 3
   },
+  "habitants": 25,
   "influence": {
    "a": 25,
    "m": 25,
    "c": 25
   },
   "peur": 30,
+  "recherches": [
+   "troupes2"
+  ],
   "cases": [
    {
     "min": 1,
     "ressources": [
      "bois"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "argile"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "elevage"
     ]
    },
    {
     "min": 1,
     "ressources": [
-     "nourriture",
-     "elevage"
+     "pierre"
     ]
    }
-  ],
-  "maisons": 2
+  ]
  },
  "roles": [
   {
@@ -103,19 +130,6 @@
    "ampleur": "etape"
   },
   {
-   "id": "to_maisons",
-   "texte": "Agrandir les Maisons au niveau III, pour loger les charpentiers",
-   "categorie": "bat",
-   "difficulte": 2,
-   "mesure": {
-    "type": "batiment",
-    "id": "maisons",
-    "niveau": 3
-   },
-   "action_attendue": "construction",
-   "ampleur": "etape"
-  },
-  {
    "id": "to_etages",
    "texte": "Élever la tour de cinq étages",
    "categorie": "bat",
@@ -155,7 +169,34 @@
     ]
    },
    "action_attendue": "construction",
-   "ampleur": "projet"
+   "ampleur": "projet",
+   "gain": {
+    "or": 40
+   }
+  },
+  {
+   "id": "to_age",
+   "texte": "Passer à l'Âge V, pour bâtir une capitale autour de la tour",
+   "categorie": "soc",
+   "difficulte": 3,
+   "mesure": {
+    "type": "age",
+    "but": 5
+   },
+   "action_attendue": "recherche",
+   "ampleur": "etape"
+  },
+  {
+   "id": "to_escouades",
+   "texte": "Avoir trois escouades, pour garder la tour",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "escouades",
+    "but": 3
+   },
+   "action_attendue": "recrutement",
+   "ampleur": "etape"
   },
   {
    "id": "to_feu",
@@ -1126,7 +1167,8 @@
   "Les corbeaux de la tour se sont envolés d'un coup. Une heure plus tard, une bande passait, et les portes étaient fermées.": "The crows in the tower all took flight at once. An hour later a band passed by, and the gates were shut.",
   "Vous avez chassé les corbeaux à coups de pierres. Ils se sont posés sur les toits du cimetière.": "You drove off the crows with stones. They have settled on the roofs of the graveyard.",
   "Agrandir la réserve de bois jusqu'à 80, pour le chantier": "Enlarge the wood store to hold 80, for the works",
-  "Agrandir les Maisons au niveau III, pour loger les charpentiers": "Enlarge the Houses to level III, to house the carpenters",
-  "Garder 15 /w ou plus pendant deux mois, pour le feu de la tour": "Keep 15 /w or more for two months, for the fire on the tower"
+  "Garder 15 /w ou plus pendant deux mois, pour le feu de la tour": "Keep 15 /w or more for two months, for the fire on the tower",
+  "Passer à l'Âge V, pour bâtir une capitale autour de la tour": "Reach Age V, to build a capital around the tower",
+  "Avoir trois escouades, pour garder la tour": "Have three squads, to guard the tower"
  }
 }

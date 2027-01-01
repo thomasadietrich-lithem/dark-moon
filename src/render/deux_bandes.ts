@@ -20,3 +20,26 @@ export function placesDeuxBandes(centre: Place, vers: Place, libre: (x: number, 
   }
   return mieux!;
 }
+
+/**
+ * D446 (contrôle 0.0.476, chapitre 5) : trois bandes ou plus dans une même région (l'une reste après un combat, les autres
+ * repartent) : en cercle, assez loin les unes des autres, chacune si possible du côté où elle part. `vers` : où va chaque
+ * bande (absent = elle reste).
+ */
+export function placesPlusieurs(centre: Place, vers: (Place | undefined)[], libre: (x: number, y: number) => boolean): Place[] {
+  const n = vers.length, but = vers.map((v) => (v ? Math.atan2(v[1] - centre[1], v[0] - centre[0]) : undefined));
+  let mieux: Place[] = [], note = -Infinity;
+  for (const r of [44, 36, 28]) for (let k = 0; k < 24; k++) {
+    const places = Array.from({ length: n }, (_, i): Place => {
+      const a = (k * Math.PI) / 12 + (i * Math.PI * 2) / n;
+      return [centre[0] + Math.cos(a) * r, centre[1] - 8 + Math.sin(a) * r * 0.9];
+    });
+    const pieds = places.reduce((s, p) => s + [[0, 2], [-13, 8], [13, 8], [-13, 20], [13, 20]].filter(([x, y]) => libre(p[0] + x, p[1] + y)).length, 0);
+    let pres = Infinity;
+    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) pres = Math.min(pres, Math.hypot(places[i][0] - places[j][0], (places[i][1] - places[j][1]) * 1.2));
+    const cote = but.reduce<number>((s, b, i) => s + (b === undefined ? 0 : Math.cos(Math.atan2(places[i][1] - centre[1] + 8, places[i][0] - centre[0]) - b)), 0);
+    const v = pieds + Math.min(pres, ECART) / 5 + cote * 0.5;
+    if (v > note) { note = v; mieux = places; }
+  }
+  return mieux;
+}

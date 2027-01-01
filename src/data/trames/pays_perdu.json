@@ -3,33 +3,67 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 17,
+ "revision": 18,
  "famille": "reprendre",
  "titre": "Le pays perdu",
- "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
+ "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. Il est temps de les reprendre.",
  "regle": "L'armée passe avant l'économie. Les meilleures terres sont déjà occupées par des bandes qui ne bougent pas. On choisit l'ordre des reprises, on se soigne entre deux combats, et chaque terre reprise fait revenir du monde.",
  "depart": {
   "age": [
-   2,
-   3
+   4,
+   4
   ],
+  "exigences": 2,
   "stocks": {
-   "or": 35,
-   "bois": 20,
-   "nourriture": 30
+   "or": 60,
+   "bois": 25,
+   "nourriture": 30,
+   "argile": 10,
+   "pierre": 5,
+   "fer": 3
   },
+  "habitants": 25,
   "influence": {
    "a": 20,
    "m": 40,
    "c": 25
   },
   "peur": 40,
+  "recherches": [
+   "troupes2"
+  ],
   "cases": [
    {
     "min": 1,
     "ressources": [
-     "nourriture",
+     "bois"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "argile"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
      "elevage"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "pierre"
     ]
    }
   ]
@@ -188,6 +222,21 @@
     "but": 4
    },
    "action_attendue": "construction",
+   "ampleur": "etape",
+   "gain": {
+    "or": 40
+   }
+  },
+  {
+   "id": "pp_age",
+   "texte": "Passer à l'Âge V, pour que le pays ait de nouveau une capitale",
+   "categorie": "soc",
+   "difficulte": 3,
+   "mesure": {
+    "type": "age",
+    "but": 5
+   },
+   "action_attendue": "recherche",
    "ampleur": "etape"
   },
   {
@@ -969,7 +1018,6 @@
  "rythme": "court",
  "en": {
   "Le pays perdu": "The Lost Land",
-  "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.": "You have a citadel left, and the keys to houses others have moved into. Nothing gets built until it is won back.",
   "Le trousseau de la vieille Clémence": "Old Clémence's Keys",
   "La vieille Clémence porte les clés de onze maisons perdues. Chaque soir, elle appelle les familles par leur nom, et sept ne répondent plus.": "Old Clémence carries the keys to eleven lost houses. Each evening she calls the families by name, and seven no longer answer.",
   "Donner les sept maisons aux soldats": "Give soldiers the seven houses",
@@ -1044,6 +1092,8 @@
   "Vous avez laissé repartir les familles. Des lits sont abandonnés tout le long de la route.": "You let the families leave again. Beds lie abandoned all along the road.",
   "Rechercher Armement I, avant de reprendre la première terre": "Research Armament I, before you win back the first land",
   "Construire quatre braseros sur les terres reprises": "Build four braziers on the lands you took back",
-  "Purifier le village du puits et les régions infestées autour": "Purify Well Village and the infested regions around it"
+  "Purifier le village du puits et les régions infestées autour": "Purify Well Village and the infested regions around it",
+  "Passer à l'Âge V, pour que le pays ait de nouveau une capitale": "Reach Age V, to give the land a capital again",
+  "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. Il est temps de les reprendre.": "You have a citadel left, and the keys to houses others have moved into. It is time to take them back."
  }
 }

@@ -9,6 +9,7 @@ import { lire } from "./lecture";
 import { Rythme } from "./rythme";
 import type { Prises } from "./prises";
 import { drawFrise } from "../../src/render/frise";
+import { compteursDus } from "../../src/core/compteurs";
 import { AGE_STOCK, BATIMENT_RESSOURCE } from "../../src/data/batiments";
 
 export const REGLES = {
@@ -42,6 +43,7 @@ export const REGLES = {
   mal_sans_delai: "Le mal tue avant que le joueur ait eu le temps de réagir",
   mal_vital: "Toute la nourriture ou tout le bois du royaume est infecté",
   provocation_sans_combat: "Une bande provoquée ne vient pas combattre",
+  compteur_absent: "Compteur d'une ressource absent alors que l'âge permet de l'exploiter",
   ressource_trop_tot: "Ressource possédée ou montrée avant l'âge qui permet de l'exploiter",
   fleches_mensongeres: "Un choix baisse une faction moins que ses flèches ne le promettent",
   objectif_trop_tot: "Objectif qui demande de revendiquer une région pas encore revendicable à son âge",
@@ -160,7 +162,7 @@ export class Controle {
       this.rythme.jour();
       this.luneNoire(jour);
       this.provocations(jour);
-      this.tropTot();
+      this.tropTot(jour);
       if (Math.floor(jour) !== this.releve) { this.releve = Math.floor(jour); this.invisibles(jour); }
     }
     ecran.vider();
@@ -223,8 +225,9 @@ export class Controle {
     if (violet < 200) this.signaler("lune_noire_invisible", "", `${violet} points violets sur le calendrier, ${Math.round(n.jour - jour)} jours avant la Lune Noire.`);
   }
   /** D315 (Thomas, 30/12) : aucune région possédée ni aucune case de la barre pour une ressource que l'âge n'exploite pas encore. */
-  private tropTot(): void {
-    const jeu = this.p.jeu(), map = this.p.map();
+  private sansCompteur = new Map<string, number>();
+  private tropTot(jour: number): void {
+    const jeu = this.p.jeu(), map = this.p.map(), dus = compteursDus(jeu.age, jeu.stocks, map.fiches.map((f) => f.ressource));
     for (const [id, st] of map.statuts) {
       if (st !== "possede" && st !== "conquete") continue;
       const r = map.fiches[id]?.ressource, k = r ? (BATIMENT_RESSOURCE as Record<string, { produit?: string }>)[r]?.produit : undefined;
@@ -236,6 +239,8 @@ export class Controle {
       const n = (jeu.stocks as Record<string, number>)[k] ?? 0;
       if (a && a > jeu.age && n >= 1) this.signaler("ressource_trop_tot", "stock:" + k, `${Math.floor(n)} ${k} possédé à l'âge ${jeu.age}, exploitable à l'âge ${a} (gain trop tôt)`);
       if (a && a > jeu.age && b.style.display !== "none") this.signaler("ressource_trop_tot", "barre:" + k, `${k} montré dans la barre à l'âge ${jeu.age}, exploitable à l'âge ${a}`);
+      // D463 (Thomas, 01/01/2027) : l'inverse aussi. Sur ordinateur, la case « non » est pâle ; sur téléphone elle disparaît
+      if (dus.has(k as never) && (getComputedStyle(b).display === "none" || b.classList.contains("non"))) { const d = this.sansCompteur.get(k) ?? jour; this.sansCompteur.set(k, d); if (jour - d > 3) this.signaler("compteur_absent", k, `${k} exploitable à l'âge ${jeu.age}, et pas de compteur dans la barre`); } else this.sansCompteur.delete(k);
     });
   }
   private luneNoire(jour: number): void {

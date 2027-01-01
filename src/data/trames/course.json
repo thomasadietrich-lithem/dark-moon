@@ -1,6 +1,6 @@
 {
  "id": "course",
- "revision": 4,
+ "revision": 5,
  "famille": "courir",
  "rythme": "etapes",
  "titre": "Avant eux",
@@ -8,26 +8,60 @@
  "regle": "Une course. Chaque village est occupé par une bande à une date fixe, sauf si le joueur le tient déjà. Aller vite évite un combat, mais étire les frontières.",
  "depart": {
   "age": [
-   2,
-   3
+   4,
+   4
   ],
+  "exigences": 2,
   "stocks": {
-   "or": 40,
-   "bois": 20,
-   "nourriture": 30
+   "or": 60,
+   "bois": 25,
+   "nourriture": 30,
+   "argile": 10,
+   "pierre": 5,
+   "fer": 3
   },
+  "habitants": 25,
   "influence": {
    "a": 25,
    "m": 25,
    "c": 25
   },
   "peur": 30,
+  "recherches": [
+   "troupes2"
+  ],
   "cases": [
    {
     "min": 1,
     "ressources": [
-     "nourriture",
+     "bois"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "argile"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
      "elevage"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "pierre"
     ]
    }
   ]
@@ -135,6 +169,21 @@
     "attaque": "av_o3"
    },
    "action_attendue": "combat",
+   "ampleur": "etape",
+   "gain": {
+    "or": 60
+   }
+  },
+  {
+   "id": "av_age",
+   "texte": "Passer à l'Âge V, pour accueillir les familles des quatre villages",
+   "categorie": "soc",
+   "difficulte": 3,
+   "mesure": {
+    "type": "age",
+    "but": 5
+   },
+   "action_attendue": "recherche",
    "ampleur": "etape"
   },
   {
@@ -908,6 +957,7 @@
   "Vous avez compté sur les chats contre les rats. Les chats ont disparu, et des sacs entiers sont vides.": "You counted on the cats against the rats. The cats are gone, and whole sacks are empty.",
   "Explorer le village de Basse-Rive avant les morts": "Explore Lowbank Village before the dead do",
   "Construire quatre braseros, pour protéger les graines": "Build four braziers, to protect the seeds",
-  "Détruire la bande arrivée la première aux Trois-Routes": "Destroy the band that reached Three Roads Post first"
+  "Détruire la bande arrivée la première aux Trois-Routes": "Destroy the band that reached Three Roads Post first",
+  "Passer à l'Âge V, pour accueillir les familles des quatre villages": "Reach Age V, to take in the families of the four villages"
  }
 }

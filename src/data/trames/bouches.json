@@ -1,38 +1,66 @@
 {
  "id": "bouches",
- "revision": 16,
+ "revision": 17,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Des squelettes ont brûlé le pays voisin, et ses habitants se réfugient chez vous. Il faut les nourrir et les loger. Les squelettes les suivent, et ils arrivent.",
  "regle": "La nourriture commande tout. Chaque accueil donne des bras et une bouche de plus ; chaque refus nourrit la Peur. On choisit ses terres pour manger et se chauffer, pas pour grandir, pendant que des vagues suivent la piste des réfugiés.",
  "depart": {
   "age": [
-   2,
-   3
+   4,
+   4
   ],
+  "exigences": 2,
   "stocks": {
-   "or": 35,
-   "bois": 20,
-   "nourriture": 25
+   "or": 60,
+   "bois": 25,
+   "nourriture": 30,
+   "argile": 10,
+   "pierre": 5,
+   "fer": 3
   },
+  "habitants": 25,
   "influence": {
    "a": 25,
    "m": 25,
    "c": 25
   },
   "peur": 25,
+  "recherches": [
+   "troupes2"
+  ],
   "cases": [
    {
     "min": 1,
     "ressources": [
      "bois"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "argile"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "elevage"
     ]
    },
    {
     "min": 1,
     "ressources": [
-     "nourriture",
-     "elevage"
+     "pierre"
     ]
    }
   ]
@@ -123,16 +151,31 @@
     "region": "@camp"
    },
    "action_attendue": "revendication",
-   "ampleur": "geste"
+   "ampleur": "geste",
+   "gain": {
+    "or": 40
+   }
+  },
+  {
+   "id": "tb_age",
+   "texte": "Passer à l'Âge V, pour que les réfugiés aient une vraie ville",
+   "categorie": "soc",
+   "difficulte": 3,
+   "mesure": {
+    "type": "age",
+    "but": 5
+   },
+   "action_attendue": "recherche",
+   "ampleur": "etape"
   },
   {
    "id": "tb_pop",
-   "texte": "Atteindre 25 habitants : chaque région revendiquée en amène 3",
+   "texte": "Atteindre 40 habitants : chaque région revendiquée en amène 3",
    "categorie": "ter",
    "difficulte": 3,
    "mesure": {
     "type": "population",
-    "but": 25,
+    "but": 40,
     "par_region": 3
    },
    "action_attendue": "revendication",
@@ -1028,7 +1071,6 @@
   "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti.": "The eldest came back from the quarry for a day. He ate standing, then left again.",
   "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus.": "The thief counts the loaves at the ovens every evening. None are missing now.",
   "La file a jugé vite. Les cinq enfants font maintenant la queue seuls.": "The queue was quick to judge. The five children now stand in line alone.",
-  "Atteindre 25 habitants : chaque région revendiquée en amène 3": "Reach 25 inhabitants: each region you claim brings 3 more",
   "Vous avez mis les vieux dehors la nuit, pour libérer des lits. Deux d'entre eux sont morts de froid.": "You put the old outside at night, to free up beds. Two of them have died of cold.",
   "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières.": "Thanks to the bunk beds, every refugee has a place. At last they sleep whole nights.",
   "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps.": "The refugees still sleep in shifts, by whistle. One of them stole the whistle to sleep longer.",
@@ -1051,6 +1093,8 @@
   "Il y a une deuxième marmite, et la chanson de la file n'a plus de nouveau couplet. Les gens recommencent à parler.": "There is a second pot, and the song of the line has no new verse. People are talking again.",
   "La chanson de la file en est au quarante-quatrième couplet. Le dernier porte votre nom.": "The song of the line has reached its forty-fourth verse. The last one bears your name.",
   "Garder 15 /f ou plus pendant deux mois": "Keep 15 /f or more for two months",
-  "Agrandir la réserve de nourriture jusqu'à 80, avant les réfugiés": "Enlarge the food store to hold 80, before the refugees come"
+  "Agrandir la réserve de nourriture jusqu'à 80, avant les réfugiés": "Enlarge the food store to hold 80, before the refugees come",
+  "Passer à l'Âge V, pour que les réfugiés aient une vraie ville": "Reach Age V, to give the refugees a real city",
+  "Atteindre 40 habitants : chaque région revendiquée en amène 3": "Reach 40 inhabitants: each region you claim brings 3 more"
  }
 }

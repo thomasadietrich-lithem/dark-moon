@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 85,
+ "revision": 86,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -919,8 +919,8 @@ export const S02: Scenario = {
    "el": "briques",
    "depart": "cache",
    "allume": {
-    "objectif": "argiliere",
-    "moment": "debut"
+    "objectif": "age2",
+    "moment": "fin"
    },
    "cibles": [
     "res_bri",

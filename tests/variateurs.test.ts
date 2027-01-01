@@ -152,7 +152,7 @@ test("partir en hiver et exode : le départ change, et le premier mois est bien 
   for (let g = 1; g <= 300; g++) {
     const p = genererPartie(g), v = p.scenario.variateurs!;
     if (v.includes("partir_hiver")) { hiver++; assert.equal(p.scenario.saisons?.debut_jour, DEPART_HIVER.jour); assert.equal(saisonDu(DEPART_HIVER.jour), "hiver"); }
-    if (v.includes("exode")) { exode++; assert.equal(p.scenario.depart?.population, 7); }
+    if (v.includes("exode")) { exode++; assert.equal(p.scenario.depart?.population, (p.scenario as { age_depart?: number }).age_depart === 4 ? 17 : 7); }
   }
   assert.ok(hiver && exode);
   const j = jeuAvec("partir_hiver");

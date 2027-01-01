@@ -434,7 +434,7 @@ export class Domaine {
     const te = t;
     // l'âge attend parfois des cases en plus
     if (!a.disponible(te)) return te.ligne === "age" && this.p.jeu().casesPossedees < a.casesPour(te.age) ? this.annexerUne(garder) ?? this.explorerUne(garder) : null;
-    return this.financer(te.prix, garder) ?? { nom: `recherche ${te.id}`, prix: te.prix, garder, faire: () => a.lancer(te) };
+    return this.financer(a.prixDe(te), garder) ?? { nom: `recherche ${te.id}`, prix: a.prixDe(te), garder, faire: () => a.lancer(te) };
   }
 
   /** Ce qu'il faut faire avant de pouvoir mettre ce prix de côté : de la place, ou un bâtiment qui produit la ressource. */

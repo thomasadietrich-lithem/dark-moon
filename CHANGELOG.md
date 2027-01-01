@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.0.476
+- D441 : Campagne 2, chapitres 3, 4 et 5 : lisez les feux de Corvaux, retrouvez le premier malade, démêlez les visions et guidez la marche des malades ; au chapitre 4, récoltez la racine la nuit, fermez les routes devant le mal et choisissez la région à rendre à la lande (NARRATION)
+- D465 : une partie libre sur deux vous mène maintenant jusqu'à l'Âge V. Nouvelle histoire : La nouvelle capitale (STORY TELLING)
+- D454 : cinq nouveaux régents commencent avec une avance : deux régions bâties, des recherches, une escouade, des revendications, ou une tour et un brasero (régents)
+- D455 : les régents se gagnent par les succès ; D457 : les options d'un événement sont toutes pareilles, d'une seule encre ; D458 : pause et vitesse plus claires (menus)
+- D453 : l'écusson d'âge ouvre la roue de la citadelle sur le passage d'âge (menus)
+- D462 : réparer coûte maintenant selon le bâtiment et son niveau (par exemple un Champ I abîmé : 15 or et 8 bois)
+- D456 : la jauge de vos choix va jusqu'à « Impitoyable » ou « Juste » ; un choix dur ne compte pas si vous n'aviez pas les moyens d'un autre (ÉVÉNEMENTS)
+- D463 : le compteur de brique, de pierre ou de fer s'affiche dès que l'âge le permet (ÉVÉNEMENTS)
+- D444 : Forge I coûte 20 or ; chapitre 4 : il faut garder 10 de nourriture, et non plus 15 (ÉVÉNEMENTS). Contrôle avant mise en ligne : pas plus de trois nouveautés d'un coup, pas d'objectif interminable, jamais plus de la moitié des régions malades (AUDIT)
+- D464 : une escouade fait d'abord baisser le prix de sa région, puis explore à côté (TROUPES)
+
 ## 0.0.475
 - D441 : Campagne 2, chapitres 3 et 5 : la fin du Dernier village dépend de votre choix, et les morts se relèvent après le jour des rechutes (NARRATION)
 - D447 : les routes dont parlent les chapitres se voient sur la carte : une route pavée, abîmée au départ, qui redevient entière quand vous l'avez reprise ; en partie libre, la route de Hautecombe et la vieille route du village aussi (CARTE)

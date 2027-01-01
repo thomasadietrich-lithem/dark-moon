@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { produitAbime, choisirAccident, reparation, REPARATION } from "../src/core/production_abimee";
+import { produitAbime, choisirAccident, reparation } from "../src/core/production_abimee";
+import { REPARATION } from "../src/data/batiments";
 import { EV_PRODUCTION } from "../src/data/scenarios/production";
 import { PICTO_SOURCE } from "../src/data/batiments";
 import { Jeu } from "../src/core/jeu";
@@ -65,10 +66,18 @@ test("D295 : au chapitre 5, la réserve de nourriture demandée avant la Lune No
   assert.equal(s.lune_sang_date[l].objectif, s.objectifs[s.objectifs.length - 2].id);
 });
 
-test("D284 : réparer est un vrai chantier, cher, et jamais payé avec ce que la région ne produit plus", () => {
+test("D284 / D462 : réparer est un vrai chantier, plus cher que le bâtiment, jamais payé avec ce que la région ne produit plus", () => {
   assert.ok(REPARATION.abimee.jours >= 30 && REPARATION.ruine.jours > REPARATION.abimee.jours);
-  assert.deepEqual(reparation("ruine", "nourriture", true).prix, REPARATION.ruine.prix);
-  assert.equal(reparation("ruine", "bois", true).prix.bois, undefined);
-  assert.equal(reparation("ruine", "argile", true).prix.argile, undefined);
-  assert.equal(reparation("ruine", "nourriture", false).prix.argile, undefined);
+  const champ = { id: "champs", niveau: 1, produit: "nourriture" as const };
+  // Champ I = 10 or + 5 bois : abîmé 15 or + 8 bois, en ruine 30 or + 15 bois + 5 briques
+  assert.deepEqual(reparation("abimee", champ, true).prix, { or: 15, bois: 8 });
+  assert.deepEqual(reparation("ruine", champ, true).prix, { or: 30, bois: 15, argile: 5 });
+  assert.deepEqual(reparation("ruine", champ, false).prix, { or: 30, bois: 15 });
+  assert.equal(reparation("ruine", { id: "scierie", niveau: 2, produit: "bois" }, true).prix.bois, undefined);
+  assert.equal(reparation("ruine", { id: "briqueterie", niveau: 1, produit: "argile" }, true).prix.argile, undefined);
+  // toujours au moins 10 or, et plus cher que rebâtir le même niveau
+  for (const b of [champ, { id: "scierie", niveau: 1, produit: "bois" as const }, { id: "carriere", niveau: 1, produit: "pierre" as const }]) {
+    const p = reparation("abimee", b, true).prix;
+    assert.ok((p.or ?? 0) >= REPARATION.orMin);
+  }
 });

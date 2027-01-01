@@ -1133,7 +1133,16 @@ export class Bataille {
         if (!reste.gardien && !b.gardien && b.famille === reste.famille && reste.cranes + b.cranes <= this.plafondCranes) { this.fusionner(b, reste, jour); continue; }
         const libre = carte.voisins(t).find((x) => x !== carte.citadelle && !carte.possede(x) && !carte.eau?.(x) && !this.prise(x, b, carte.citadelle))
           ?? carte.voisins(t).find((x) => x !== carte.citadelle && !carte.eau?.(x) && !this.prise(x, b, carte.citadelle));
-        if (libre !== undefined && arretees.has(b.id)) { b.corrompt = false; this.lancerPas(b, libre, jour, carte); }
+        if (libre !== undefined && arretees.has(b.id)) {
+          b.corrompt = false;
+          // contrôle 0.0.476 (chapitre 5) : deux bandes renvoyées le même jour prenaient le même passage, l'une sur l'autre :
+          // la suivante part quand la précédente est à mi-chemin
+          if (this.lancerPas(b, libre, jour, carte)) for (const o of this.bandes) {
+            if (o === b || o.pv <= 0 || o.tuile !== t || o.vers === undefined || o.depart === undefined || o.arrivee === undefined) continue;
+            const retard = o.depart + 0.5 * (o.arrivee - o.depart) - b.depart!;
+            if (retard > 0) { b.depart! += retard; b.arrivee! += retard; }
+          }
+        }
       }
     }
   }

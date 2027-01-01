@@ -40,7 +40,10 @@ function icone(p: string, d: number, style?: string, alpha = 1): HTMLCanvasEleme
 
 export interface LienArbre {
   stocks(): Record<Stock, number>;
-  payer(p: Prix): boolean;
+  /** `t` : la recherche payée (le régent peut l'offrir, D454). */
+  payer(p: Prix, t: Techno): boolean;
+  /** D454 : recherche offerte par le régent. */
+  offerte?(t: Techno): boolean;
   /** Cases possédées (hors citadelle) : un passage d'âge en demande un certain nombre (fiche rythme, 2026-12-18). */
   cases?(): number;
   /** Le chapitre a la maladie (campagne 2) : l'arbre montre l'Herboristerie. */
@@ -265,20 +268,6 @@ export class ArbreTechno {
     this.horloge.bloquer("arbre", false);
   }
 
-  /** D453 (Thomas, 2027-01-01) : l'arbre s'ouvre sur cette recherche, sa fiche déjà dépliée à droite. */
-  ouvrirSur(t: Techno, rx: number, ry: number, rw: number, rh: number): void {
-    this.onglet = t.onglet;
-    this.choisi = t;
-    this.dernierToucher = null;
-    // le même toucher finit en « clic » sur la pastille apparue sous le doigt : il ne doit rien choisir d'autre
-    const avaler = (e: Event): void => { e.stopPropagation(); e.preventDefault(); };
-    this.root.addEventListener("click", avaler, true);
-    setTimeout(() => this.root.removeEventListener("click", avaler, true), 350);
-    this.ouvrir(rx, ry, rw, rh);
-    const b = this.stage.querySelector<HTMLElement>(`[data-id="${t.id}"]`);
-    if (b) this.stage.scrollTop += b.getBoundingClientRect().top + b.offsetHeight / 2 - this.stage.getBoundingClientRect().top - this.stage.clientHeight / 2;
-  }
-
   basculer(rx: number, ry: number, rw: number, rh: number): void {
     if (this.ouvert) this.fermer();
     else this.ouvrir(rx, ry, rw, rh);
@@ -442,9 +431,14 @@ export class ArbreTechno {
     return { t, raison, cases: a < n ? { n, a } : undefined };
   }
 
+  /** Prix d'une recherche ; rien si le régent l'offre (D454). */
+  prixDe(t: Techno): Prix {
+    return this.lien.offerte?.(t) ? {} : t.prix;
+  }
+
   /** Lance une recherche (paie le prix) ; faux si impossible. */
   lancer(t: Techno): boolean {
-    if (this.enCours || this.etat(t) !== "dis" || !this.lien.payer(t.prix)) return false;
+    if (this.enCours || this.etat(t) !== "dis" || !this.lien.payer(t.prix, t)) return false;
     const j = this.horloge.jour;
     this.enCours = { id: t.id, debut: j, fin: j + dureeRecherche(t) };
     if (this.ouvert) this.render();
@@ -615,8 +609,8 @@ export class ArbreTechno {
       rd.appendChild(o);
     }
     // C377 : « trop cher » (disponible mais pas les moyens) ne se confond plus avec « inaccessible » (raturé)
-    if (e === "dis" && this.enCours?.id !== t.id && !STOCKS.every((k) => (t.prix[k] ?? 0) <= this.lien.stocks()[k])) b.classList.add("cher");
-    b.append(rd, this.prixEl(t.prix, 16, t.ligne === "age" ? this.casesPour(t.age) : 0));
+    if (e === "dis" && this.enCours?.id !== t.id && !STOCKS.every((k) => (this.prixDe(t)[k] ?? 0) <= this.lien.stocks()[k])) b.classList.add("cher");
+    b.append(rd, this.prixEl(this.prixDe(t), 16, t.ligne === "age" ? this.casesPour(t.age) : 0));
     // ce qu'un âge ouvre n'est plus sous le bouton (frise trop chargée) mais dans la fiche à droite (Thomas, 2026-12-17 20 h 33)
     b.onclick = () => {
       // C367 (Thomas, 2026-12-20 15 h 31) : deux touchers rapides = lancer la recherche, ou la mettre en file d'attente
@@ -735,7 +729,7 @@ export class ArbreTechno {
       const lc = document.createElement("div");
       lc.className = "lc";
       // D430 (Thomas, 31/12 : « retire toujours les durées des menus ») : ni durée ni jours restants dans l'arbre
-      lc.append(this.prixEl(t.prix, 22, nCases));
+      lc.append(this.prixEl(this.prixDe(t), 22, nCases));
       f.append(tc, lc);
     }
     if (e !== "acq") f.appendChild(document.createElement("hr"));
@@ -764,7 +758,7 @@ export class ArbreTechno {
       f.appendChild(s);
     } else if (e === "dis") {
       const st2 = this.lien.stocks();
-      const ok = STOCKS.every((k) => (t.prix[k] ?? 0) <= st2[k]);
+      const ok = STOCKS.every((k) => (this.prixDe(t)[k] ?? 0) <= st2[k]);
       const b = document.createElement("button");
       b.textContent = tr("Rechercher");
       const occupe = !!this.enCours;
@@ -794,9 +788,9 @@ export class ArbreTechno {
       } else {
         b.disabled = !ok;
         if (!ok) b.style.opacity = "0.45";
-        marquerBouton(b, t.prix, false, true);
+        marquerBouton(b, this.prixDe(t), false, true);
         b.onclick = () => {
-          if (this.enCours || !this.lien.payer(t.prix)) return;
+          if (this.enCours || !this.lien.payer(t.prix, t)) return;
           const j = this.horloge.jour;
           this.enCours = { id: t.id, debut: j, fin: j + dureeRecherche(t) };
           this.render();
