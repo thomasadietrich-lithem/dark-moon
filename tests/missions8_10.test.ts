@@ -8,7 +8,8 @@ import { guider, type EtatGuide } from "../src/core/guide";
 import { chargerObjectifs, OBJECTIFS } from "../src/data/objectifs";
 import { avancerMaladie, maladieNeuve, rechuter, type ContexteMaladie } from "../src/core/maladie";
 import { nuitNeuve, nuitTenue, sortiesNuit } from "../src/core/nuit_morts";
-import { FAMILLES, NUIT_MORTS, POURSUITE } from "../src/data/maladie";
+import { avancerPonts, pontsNeufs, pontsTenus } from "../src/core/ponts_gardes";
+import { FAMILLES, NUIT_MORTS, PONTS_GARDES, POURSUITE } from "../src/data/maladie";
 import { RACINE } from "../src/data/brigands";
 import { S06 } from "../src/data/scenarios/s06";
 import { S08 } from "../src/data/scenarios/s08";
@@ -71,11 +72,11 @@ test("le sac se reprend pendant l'objectif : un sac d'avant ne le remplit pas", 
   assert.equal(o.mesure({ racine: { issues: {}, repris: 1, reprisDebut: 1 } } as never), 0);
   assert.equal(o.mesure({ racine: { issues: {}, repris: 3, reprisDebut: 1 } } as never), o.but);
 });
-test("jour des rechutes : trois régions sauvées sur cinq suffisent, et le mal y tue plus vite", () => {
+test("jour des rechutes : deux régions sauvées sur trois suffisent, et le mal y tue plus vite", () => {
   chargerObjectifs(S08);
-  const fin = OBJECTIFS.find((o) => o.id === "sauver")!, e = (n: number, tot = 5) => ({ mal: { rechutes: tot, rechutesSoignees: n } }) as never;
-  assert.deepEqual([0, 2, 3, 5].map((n) => fin.mesure(e(n))), [0, 2, 3, 3]);
-  assert.equal(fin.mesure(e(1, 1)), 3, "moins de régions que prévu : toutes soignées, c'est gagné");
+  const fin = OBJECTIFS.find((o) => o.id === "sauver")!, e = (n: number, tot = 3) => ({ mal: { rechutes: tot, rechutesSoignees: n } }) as never;
+  assert.deepEqual([0, 1, 2, 3].map((n) => fin.mesure(e(n))), [0, 1, 2, 2]);
+  assert.equal(fin.mesure(e(1, 1)), 2, "moins de régions que prévu : toutes soignées, c'est gagné");
   const m = maladieNeuve({ landes: [] }, 0), c: ContexteMaladie = { aNous: () => true, voisins: () => [], citadelle: 0, exclue: () => false, occupee: () => false, alea: () => 0.5, candidates: () => [], rythme: { mort: 105, contagion: 0 } };
   m.mortRechute = 45;
   rechuter(m, [1], 0, 60);
@@ -112,4 +113,31 @@ test("la famille poursuivie meurt si les squelettes restent près d'elle sans co
   assert.ok(!poursuivre(f, { tuile: 5, marche: false }, false, 17).morte, "le combat la protège");
   assert.ok(poursuivre(f, { tuile: 5, marche: false }, false, 17 + POURSUITE.jours).morte);
   assert.equal(enFuite({ liste: [f] }).length, 0);
+});
+
+test("seconde vague : les régions de la première ne la remplissent pas, et une région encore malade le reste", () => {
+  chargerObjectifs(S08);
+  const o = OBJECTIFS.find((x) => x.id === "sauver2")!, e = (vagues: number, n: number) => ({ mal: { rechutes: 3, rechutesSoignees: n, vagues } }) as never;
+  assert.equal(o.mesure(e(1, 3)), 0);
+  assert.equal(o.mesure(e(2, 2)), 2);
+  const m = maladieNeuve({ landes: [] }, 0);
+  rechuter(m, [1, 2], 10, 60);
+  rechuter(m, [2, 3], 80, 60);
+  assert.deepEqual([m.vagues, m.infectees[2].depuis, m.infectees[3].depuis], [2, 10, 80]);
+});
+test("les deux ponts : la patience se compte sans escouade, un pont passé n'arrête pas l'objectif, deux le recommencent", () => {
+  const P = [{ region: 19, dehors: 9 }, { region: 31, dehors: 42 }], jouer = (garde: (r: number, j: number) => boolean, fin: number) => {
+    const e = pontsNeufs("ponts", P, 0), passes: number[] = [];
+    for (let j = 1; j <= fin; j++) passes.push(...avancerPonts(e, j, (r) => garde(r, j)).map((p) => p.region));
+    return { e, passes };
+  };
+  const bien = jouer(() => true, PONTS_GARDES.jours);
+  assert.ok(pontsTenus(bien.e) && !bien.passes.length);
+  const un = jouer((r) => r === 19, PONTS_GARDES.jours);
+  assert.ok(pontsTenus(un.e));
+  assert.deepEqual(un.passes, [31], "une seule fois");
+  assert.equal(jouer((_, j) => j > PONTS_GARDES.patience - 2, PONTS_GARDES.jours).passes.length, 0, "le temps d'arriver");
+  const rien = jouer(() => false, PONTS_GARDES.patience);
+  assert.equal(rien.e.reprend, PONTS_GARDES.patience + PONTS_GARDES.retour);
+  assert.ok(!pontsTenus(jouer(() => false, 300).e));
 });

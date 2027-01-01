@@ -6,7 +6,7 @@ import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 const VILLAGES = [17, 21];
 
 export const S08: Scenario = {
-  id: "s08", revision: 7, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 8, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous ramène dans la plaine du duc, où deux landes sont intactes.",
@@ -35,7 +35,10 @@ export const S08: Scenario = {
     // D441 (Thomas, 1/1, « Oui, les deux ») : les hommes payés du récit reviennent, puis les remèdes ne suffisent plus pour tous
     { id: "garder", texte: "Garder les deux Herboristeries la même nuit", categorie: "mil", mesure: { type: "garder_landes", attaques: ["racine_ouest", "racine_est"] }, action_attendue: "combat" },
     { id: "racine", texte: "Reprendre deux sacs de racine avant que les voleurs quittent la plaine", categorie: "mil", mesure: { type: "reprendre_racine", but: 2, departs: [33, 16], sorties: [2, 40] }, action_attendue: "combat" },
-    { id: "sauver", texte: "Sauver trois des régions retombées malades", categorie: "eco", mesure: { type: "soigner_rechutes", but: 3 }, action_attendue: "construction" },
+    // D441 (Thomas, 1/1, « Oui, toute la suite ») : deux vagues de trois régions au lieu d'une de six, et deux ponts entre elles
+    { id: "sauver", texte: "Sauver deux des régions retombées malades", categorie: "eco", mesure: { type: "soigner_rechutes", but: 2 }, action_attendue: "construction" },
+    { id: "ponts", texte: "Tenir le pont du nord et le pont du sud", categorie: "mil", mesure: { type: "tenir_ponts", ponts: [{ region: 19, dehors: 9 }, { region: 31, dehors: 42 }] }, action_attendue: "combat" },
+    { id: "sauver2", texte: "Sauver encore deux régions de la seconde vague", categorie: "eco", mesure: { type: "soigner_rechutes", but: 2, vague: 2 }, action_attendue: "construction" },
   ],
   // D441 (Thomas, 1/1, « Ok ») : les régions laissées de côté redeviennent un danger
   objectif_final: "Tenir la nuit des morts",
@@ -45,6 +48,8 @@ export const S08: Scenario = {
     { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 43, but: "territoire" },
     { id: "lande_est", quand: "objectif", objectif: "champs2", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
     { id: "nuit_rechutes", quand: "apres_evenement", evenement: "c2_rechutes", delai_jours: 15, famille: "morts", cranes: 3, tuile: 16, but: "citadelle" },
+    // elle vise les champs pendant que les escouades sont aux ponts : il faut en rappeler une, ou laisser faire
+    { id: "pont_champs", quand: "objectif", objectif: "ponts", delai_jours: 12, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
     { id: "racine_ouest", quand: "objectif", objectif: "garder", delai_jours: 6, famille: "brigands", cranes: 2, tuile: 40, vise: 16, sortie: 40, but: "racine", prioritaire: true },
     { id: "racine_est", quand: "objectif", objectif: "garder", delai_jours: 6, famille: "brigands", cranes: 2, tuile: 43, vise: 33, sortie: 2, but: "racine", prioritaire: true },
   ] as Scenario["attaques"],
@@ -53,8 +58,9 @@ export const S08: Scenario = {
     { id: "c2_bonne_dose", objectif: "villages", moment: "debut", delai_jours: 35 },
     { id: "c2_sacs", objectif: "villages", moment: "debut", delai_jours: 75 },
     { id: "c2_rechutes", objectif: "racine", moment: "fin", obligatoire_avant: "sauver" },
+    { id: "c2_rechutes2", objectif: "ponts", moment: "fin", obligatoire_avant: "sauver2" },
     // avant la nuit des morts : brûler ou enterrer les corps retire une bande
-    { id: "c2_mort_grange", objectif: "sauver", moment: "debut", delai_jours: 12, obligatoire_avant: "_fin" },
+    { id: "c2_mort_grange", objectif: "sauver2", moment: "debut", delai_jours: 12, obligatoire_avant: "_fin" },
   ],
   evenements: [
     {
@@ -88,8 +94,17 @@ export const S08: Scenario = {
     },
     {
       id: "c2_rechutes", t: "Le jour des rechutes", th: "peuple", ty: "K", gravure: "lie_cimetiere",
-      tx: "Ce matin, tous les malades que vous aviez soignés sont retombés. La guérisseuse Hersende comprend que la racine endort le mal sans le guérir.",
-      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 6, mort: 100 } } }]],
+      tx: "Ce matin, dans trois régions, des malades que vous aviez soignés sont retombés. La guérisseuse Hersende comprend que la racine endort le mal sans le guérir.",
+      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 3, mort: 100 } } }]],
+    },
+    {
+      id: "c2_rechutes2", t: "La seconde vague", th: "peuple", ty: "K", gravure: "lie_cimetiere",
+      tx: "Le mal revient dans trois régions. La guérisseuse Hersende n'a plus assez de racine pour des doses entières, et les familles attendent déjà devant sa porte.",
+      o: [
+        ["Couper chaque dose en deux", {}, {}, { maladie: { remedes: 2, rechute: { duree: 40, regions: 3, mort: 100 } }, retour: { jours: [20, 30], avec_morts: true, ecran: true, morts: 1, texte: "Vous avez coupé les doses en deux, et plus de familles ont été servies. Une vieille femme n'a pas survécu à la moitié de la sienne." } }],
+        ["Servir d'abord ceux qui travaillent", {}, { p: 2, m: 1 }, { gain: { nou: 12 }, maladie: { rechute: { duree: 60, regions: 3, mort: 100 } }, retour: { jours: [20, 30], texte: "Vous avez servi d'abord ceux qui travaillent, et les champs sont semés. Les familles des vieux malades ne vous saluent plus." } }],
+        ["Acheter de la racine aux marchands", { or: 10 }, {}, { maladie: { remedes: 2, rechute: { duree: 60, regions: 3, mort: 100 } } }],
+      ],
     },
     {
       // D419 (Thomas, 31/12) : chaque choix fait monter une faction

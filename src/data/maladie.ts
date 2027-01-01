@@ -43,6 +43,8 @@ export const FAMILLES = { sejour: 26, marche: 12, /** À bout de forces après t
 export const POURSUITE = { cranes: 2, jours: 6, peur: 4 };
 /** La nuit des morts : jours après les rechutes (trop peu de remèdes d'ici là pour soigner partout), jours au moins pour s'y préparer, bandes au plus et leurs crânes, crânes de celles des landes. */
 export const NUIT_MORTS = { delai: 40, mini: 12, bandes: 3, cranes: 2, landes: [3, 2] };
+/** Deux ponts à tenir (chapitre 3) : jours à tenir, jours sans escouade avant que les malades passent, jours avant d'autres malades si les deux ponts sont passés. */
+export const PONTS_GARDES = { jours: 45, patience: 16, retour: 12 };
 /** Squelettes installés sur une Herboristerie : jours avant qu'elle soit détruite. */
 export const HERBO_TIENT = 20;
 /** Squelettes devant la barrière d'un village fermé : jours avant qu'ils la passent ; le village perd alors un malade et ouvre plus tard. */

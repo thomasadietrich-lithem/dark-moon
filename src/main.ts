@@ -109,6 +109,7 @@ import { avancerFamilles, enFuite, famillesNeuves, poursuivre } from "./core/fam
 import { nuitNeuve, nuitTenue, sortiesNuit } from "./core/nuit_morts";
 import { lireLandes, racineNeuve, toutVole, voleurs } from "./core/racine";
 import { scenarioSelon } from "./core/fin_selon";
+import { avancerPonts, pontsNeufs, pontsTenus, resteAuPont } from "./core/ponts_gardes";
 import { dessinerFamilles } from "./render/familles";
 import { BARRIERE, HERBO_TIENT, POURSUITE } from "./data/maladie";
 import { RACINE } from "./data/brigands";
@@ -3483,6 +3484,7 @@ function draw(): void {
     dessinerLieux(ctx);
     if (jeu.piste && OBJECTIFS[jeu.objectif]?.id === jeu.piste.objectif) dessinerPiste(ctx, Object.entries(jeu.piste.pas).map(([r, pas]) => { const [x, y] = map.centreEcran(Number(r), cam), q = trace(pas); return { x, y, texte: tr(TEXTES_PISTE[q][0]), fraiche: q === "fraiche" }; }));
     dessinerFuyards(t);
+    dessinerAuxPonts(t);
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
@@ -4277,8 +4279,40 @@ function campagne2DuJour(): void {
     if (p.morte) { jeu.effrayer(POURSUITE.peur, "Événements"); son.jouer("alarme"); journal.ajouter("alerte", tr("Famille perdue"), tr("Les squelettes l'ont rejointe avant votre escouade.")); }
   }
   racineDuJour(m, B, jour);
+  pontsDuJour(m as { type?: string; ponts?: { region: number; dehors: number }[] } | undefined, jour);
   nuitDesMorts(m, B, jour);
   herboristeriesPrises(B, jour);
+}
+/** Deux ponts à tenir : des malades attendent de l'autre côté ; un pont vide trop longtemps, et ils passent. */
+function pontsDuJour(m: { type?: string; ponts?: { region: number; dehors: number }[] } | undefined, jour: number): void {
+  if (m?.type !== "tenir_ponts" || !m.ponts) return;
+  const id = OBJECTIFS[jeu.objectif]?.id;
+  if (jeu.ponts?.objectif !== id) {
+    jeu.ponts = pontsNeufs(id, m.ponts, jour);
+    for (const p of m.ponts) for (const r of [p.region, p.dehors]) if (!map.fermees.has(r)) map.setHidden(r, false);
+    journal.ajouter("alerte", tr("Des malades aux deux ponts"), tr("Postez une escouade à chaque pont. Ils passent si un pont reste vide trop longtemps."));
+  }
+  for (const p of avancerPonts(jeu.ponts, jour, escouadePosee)) {
+    son.jouer("alarme");
+    journal.ajouter("alerte", tr("Ils ont passé le pont"), tr("Une de vos régions tombe malade avant les autres."));
+    // la plus proche de ce pont ; jamais plus de trois malades à la fois
+    const nous = [...map.statuts].filter(([r, st]) => st === "possede" && r !== map.citadelle).map(([r]) => r);
+    if (nous.filter((r) => maladie.infectee(r)).length >= 3) continue;
+    for (const r of nous.sort((a, b) => graphe.distance(a, p.region) - graphe.distance(b, p.region) || a - b)) {
+      if (maladie.infectee(r)) continue;
+      maladie.infecterRegion(r);
+      if (maladie.infectee(r)) break;
+    }
+  }
+}
+/** Les malades qui attendent à chaque pont, et les jours qui restent quand personne ne le garde. */
+function dessinerAuxPonts(t: number): void {
+  const e = jeu.ponts;
+  if (!e || e.reprend !== undefined || pontsTenus(e) || OBJECTIFS[jeu.objectif]?.id !== e.objectif) return;
+  dessinerFamilles(ctx, e.ponts.filter((p) => !p.passe).map((p) => {
+    const a = map.centreEcran(p.dehors, cam), b = map.centreEcran(p.region, cam), garde = escouadePosee(p.region), n = resteAuPont(p);
+    return { x: a[0] + (b[0] - a[0]) * 0.22, y: a[1] + (b[1] - a[1]) * 0.22, cachee: false, gauche: b[0] < a[0], marche: false, texte: garde ? tr("Malades retenus") : tr("Pont vide : {n} j").replace("{n}", String(n)) };
+  }), t, cam.zoom);
 }
 /** La nuit des morts : annoncée, puis une bande par région encore malade, et une venue de chaque lande. */
 function nuitDesMorts(m: { type?: string; regions?: number[] } | undefined, B: typeof jeu.bataille, jour: number): void {
@@ -6797,6 +6831,7 @@ function etatGuide(): EtatGuide {
   const vues = jeu.bataille.bandes.filter((b) => b.pv > 0 && (!map.hidden.has(b.tuile) || map.voisins(b.tuile).some((v) => map.statuts.get(v) === "possede"))).map((b) => b.tuile);
   const ii = jeu.incendieVise;
   return {
+    pontsVides: (jeu.ponts && !pontsTenus(jeu.ponts) ? jeu.ponts.ponts : []).filter((p) => !p.passe && !jeu.escouades.some((e) => (e.vers ?? e.tuile) === p.region)).map((p) => p.region),
     escorte: escorteGuide(),
     familles: enFuite(jeu.familles).map((f) => f.vers ?? f.region), nuitMorts: jeu.nuitMorts?.bandes && jeu.bataille.bandes.filter((b) => b.pv > 0 && jeu.nuitMorts!.bandes!.includes(b.id)).map((b) => b.tuile), voleurs: voleurs(jeu.bataille.bandes).map((b) => b.tuile),
     camps: (jeu.brigands?.camps ?? []).filter((c) => c.etat === "debout").map((c) => c.region),
@@ -7159,7 +7194,7 @@ function etatObjectifs(): EtatObjectif {
     butinEnRoute: jeu.bataille.bandes.some((b) => b.pv > 0 && b.camp !== undefined && !!b.rentre && (b.butin ?? 0) > 0),
     escorte: jeu.escorte && { rang: jeu.escorte.rang, arret: jeu.escorte.arret, perdue: jeu.escorte.repart !== undefined },
     campsVides: campsVides(),
-    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise || f.morte).length, nuitMorts: jeu.nuitMorts && { venue: !!jeu.nuitMorts.bandes, tenue: nuitTenue(jeu.nuitMorts, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)) }, racine: jeu.racine, voleurs: voleurs(jeu.bataille.bandes).length,
+    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise || f.morte).length, nuitMorts: jeu.nuitMorts && { venue: !!jeu.nuitMorts.bandes, tenue: nuitTenue(jeu.nuitMorts, (id) => jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0)) }, racine: jeu.racine, ponts: jeu.ponts, voleurs: voleurs(jeu.bataille.bandes).length,
     campDecouvert: (id: string) => { const c = jeu.brigands?.camps.find((x) => x.id === id); return c ? !map.hidden.has(c.region) : campsVides().includes(id); },
     piste: jeu.piste?.derniere !== undefined ? trace(jeu.piste.pas[jeu.piste.derniere]) : undefined,
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),

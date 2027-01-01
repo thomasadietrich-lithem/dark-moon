@@ -196,6 +196,7 @@ class Cerveau {
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
     const esc = this.p.jeu().escorte;
     this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
+    this.armee.ponts = m.type === "tenir_ponts" ? (this.p.jeu().ponts?.ponts ?? []).filter((x) => !x.passe).map((x) => x.region) : [];
     this.armee.familles = m.type === "familles" ? (this.p.animes().etat.familles ?? []) : [];
     this.armee.piege = m.type === "piege" && (m as { depuis?: number }).depuis !== undefined ? { region: m.region!, depuis: (m as { depuis?: number }).depuis! } : null;
     this.armee.passage = this.dom.passage();
@@ -268,6 +269,7 @@ class Cerveau {
       const map = this.p.map(), l = this.p.animes().etat.familles ?? [];
       return [jeu.escouades.length ? null : d.escouade(true), ...l.filter((r) => map.hidden.has(r)).map((r) => d.versCase(r, false, true))];
     }
+    if (t === "tenir_ponts") return [jeu.escouades.length < 2 ? d.escouade(true) : null];
     if (t === "piste") {
       // D441 : vers une région voisine d'une trace fraîche d'abord, comme le dit l'étiquette
       const map = this.p.map(), pas = jeu.piste?.pas ?? {}, note = (r: number): number => Object.entries(pas).filter(([a]) => map.voisinsTerre(Number(a)).includes(r)).reduce((s, [, n]) => s + (n <= 1 ? -2 : 1), 0);

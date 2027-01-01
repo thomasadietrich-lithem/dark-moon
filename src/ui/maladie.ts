@@ -232,6 +232,7 @@ export class Maladie {
   mesures() {
     const m = this.etat;
     return {
+      vagues: m?.vagues ?? 0,
       maison: this.maison() === "batie" || this.maison() === "abimee", sains: this.sains(), produits: m?.produits ?? 0, cueillettes: Object.keys(m?.landes ?? {}).map(Number).filter((l) => m!.cueillettes[l] || m!.landes[l] <= 0).length,
       soignee: (r: number): boolean => !!m && r in m.soignees, sort: (r: number): string | undefined => m?.sorts[r],
       rechutes: m?.rechutees.length ?? 0, rechutesSoignees: (m?.rechutees ?? []).filter((r) => r in m!.soignees || !m!.infectees[r]).length,
@@ -305,13 +306,15 @@ export class Maladie {
     if (e.maison_abimee && this.maison() === "batie") { m.maisonAbimee = true; dit.push(tr("la maison de soins est abîmée")); }
     if (e.reveil !== undefined) this.o.reveiller(e.reveil);
     if (e.rechute) {
+      // D441 : celles qui sont encore malades comptent dans la vague, pour n'en avoir jamais plus que prévu à la fois
+      const encore = Object.keys(m.infectees).map(Number).filter((id) => this.aNous(id));
       // les régions soignées d'abord (elles étaient à la même table), puis des régions bâties
       const soignees = Object.keys(m.soignees).map(Number).filter((id) => this.aNous(id));
       // D441 : puis vos autres régions, même sans bâtiment : il y a plus de malades que de remèdes
       const autres = [...this.o.carte.statuts.keys()].filter((id) => id !== this.contexte().citadelle && this.aNous(id) && !(id in m.landes));
       const tri = [...new Set([...soignees, ...this.peuplees(), ...autres])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
       // D314 : la dernière région de nourriture ou de bois ne retombe que s'il n'y en a pas d'autre
-      const choisies = new Set<number>();
+      const choisies = new Set<number>(encore);
       for (const id of tri) if (choisies.size < e.rechute.regions && !this.vitale(id, choisies)) choisies.add(id);
       // trois au moins, même vitales : c'est ce que demande la fin du chapitre
       for (const id of tri) if (choisies.size < Math.min(3, e.rechute.regions)) choisies.add(id);
