@@ -77,6 +77,9 @@ export class Maladie {
     return ![...j.batiments].some(([k, x]) => k !== id && x.produit === b && x.niveau > 0 && this.aNous(k) && !this.etat?.infectees[k] && !aussi?.has(k));
   };
 
+  /** Dernière source saine de nourriture ou de bois. */
+  derniere(id: number): boolean { return this.vitale(id); }
+
   /** Début de chapitre. */
   commencer(): void {
     const r = this.o.reglage();

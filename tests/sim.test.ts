@@ -1952,3 +1952,4 @@ import "./regles_thomas.test";
 import "./missions8_10.test";
 import "./visions_marche.test";
 import "./feux_malade.test";
+import "./racine4.test";

@@ -274,6 +274,7 @@ export class RenduMaladie {
       this.disperser(g, id, now - e.t0);
     }
     for (const [id, e] of this.soins) if (now - e.t0 > V.dispersion * 3 && !(id in (m.soignees ?? {}))) this.soins.delete(id);
+    for (const [k, u] of Object.entries(m.rendues ?? {})) this.rendue(g, Number(k), u);
     for (const [k, reste] of Object.entries(m.landes)) {
       const id = Number(k);
       if (this.carte.hidden.has(id)) continue;
@@ -281,6 +282,21 @@ export class RenduMaladie {
       for (let i = 0; i < n; i++) g.drawImage(this.imagePlant(), l[i][0] - 7, l[i][1] - 7, 14, 14);
     }
     this.herboristeries(g, m);
+  }
+
+  /** Une région rendue à la lande : le violet des terres maudites la gagne depuis son centre. */
+  private rendue(g: Ctx, id: number, u: number): void {
+    const ch = this.champ(id), f = this.carte.fiches[id];
+    if (!ch || u <= 0) return;
+    g.save();
+    g.beginPath();
+    ch.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath(); g.clip();
+    const R = Math.max(ch.w, ch.h) / FIN * (0.15 + u), d = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, R);
+    d.addColorStop(0, "rgba(96,38,112,.62)"); d.addColorStop(0.75, "rgba(96,38,112,.55)"); d.addColorStop(1, "rgba(96,38,112,0)");
+    g.fillStyle = d;
+    g.fillRect(ch.x0, ch.y0, ch.w / FIN, ch.h / FIN);
+    g.restore();
   }
 
   /** D345 : l'Herboristerie bâtie, dessinée sur sa lande (cabane, fioles, plantations), coupée au bord de la région. */

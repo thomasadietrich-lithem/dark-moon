@@ -134,7 +134,7 @@ export class Mesures {
   private mourir(cause: string, n: number, jour: number): void {
     const mal = this.p.jeu().maladie;
     // une parade : le joueur a eu, avant la mort, de quoi soigner la région qui tue
-    const parade = cause !== "maladie" || !mal ? true : this.f.infections.filter((x) => x.fin === null).some((x) => x.soin !== null);
+    const parade = cause !== "maladie" || !mal ? true : this.f.infections.filter((x) => x.fin === null).some((x) => x.soin !== null) || !!this.p.jeu().routesMal; // D441 : fermer la route est la parade
     const m: Mort = { jour, cause, n, dite: cause.startsWith("evenement") || (this.p.map().gains as { mort?: boolean }[]).some((g) => g.mort), parade };
     this.f.premierMort ??= jour;
     this.f.morts.push(m);
