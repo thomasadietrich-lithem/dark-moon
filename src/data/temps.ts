@@ -72,7 +72,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
  * référence en jours de jeu, au lieu de 540 pour toutes. Référence = 1,1 × la médiane des victoires du robot moyen
  * (campagne 0.0.379 / 0.0.392, parties libres 0.0.363). Au-delà, −1 étoile par tranche de PAS_ETOILE × la référence.
  */
-export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480, 11: 400, 12: 420 };
+export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480, 11: 475, 12: 420 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
 export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };

@@ -100,7 +100,7 @@ import type { GainFete } from "./ui/fete";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { appliquerFactions, pointsPeur } from "./core/fleches";
-import { campSur, campVide, changerCamp, etatVide, jourDesCamps, poserCamp, rendreCamp, sortiesAssaut } from "./core/brigands";
+import { campSur, campVide, changerCamp, etatVide, evasion, jourDesCamps, poserCamp, rendreCamp, sortiesAssaut } from "./core/brigands";
 import { avancerEnvoi, escouadeEnvoyee, type EnvoiEcrit } from "./core/envoi";
 import { lirePiste, trace, type EtatPiste } from "./core/piste";
 import { dessinerPiste } from "./render/piste";
@@ -4067,7 +4067,12 @@ function brigandsDuJour(): void {
   if (r.partis.length) journal.ajouter("alerte", tr("Raid de brigands"), tr("Une bande quitte son camp pour voler votre nourriture."));
   if (r.rentres.length) journal.ajouter("alerte", tr("Raid réussi"), tr("Les brigands rentrent au camp avec votre nourriture."));
   if (r.detruits.length) journal.ajouter("info", tr("Camp détruit"), tr("Plus aucun raid ne partira de cette région."));
-  const sorties = sortiesAssaut(jeu.brigands, B, horloge.jour, caseRessourceProche, (id) => !map.fermees.has(id) && !map.caseDEau(id) && !jeu.escouades.some((e) => (e.vers ?? e.tuile) === id), graphe);
+  const libre = (id: number): boolean => !map.fermees.has(id) && !map.caseDEau(id) && !jeu.escouades.some((e) => (e.vers ?? e.tuile) === id);
+  if (r.detruits.some((c) => evasion(B, c, horloge.jour, caseRessourceProche, libre, graphe))) {
+    son.jouer("alarme");
+    journal.ajouter("alerte", tr("Le chef s'échappe"), tr("Il part piller vos champs avec sa dernière bande. Il faut la battre."));
+  }
+  const sorties = sortiesAssaut(jeu.brigands, B, horloge.jour, caseRessourceProche, libre, graphe);
   if (sorties.length) {
     son.jouer("alarme");
     journal.ajouter("alerte", tr("Le chef envoie ses bandes"), tr("Elles contournent le combat et vont piller vos champs."));

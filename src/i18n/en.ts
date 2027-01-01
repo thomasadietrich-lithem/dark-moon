@@ -2747,6 +2747,8 @@ export const EN: Record<string, string> = {
   "Menacer la vieille femme": "Threaten the old woman",
   "Vous avez menacé la vieille femme, et elle s'est tue. On l'a retrouvée au matin sur la route de l'est, morte de froid.": "You threatened the old woman, and she fell silent. She was found in the morning on the eastern road, dead from the cold.",
   "Cette escouade n'est pas encore rentrée.": "This squad has not come back yet.",
+  "Le chef s'échappe": "The chief escapes",
+  "Il part piller vos champs avec sa dernière bande. Il faut la battre.": "He is off to raid your fields with his last band. You must defeat it.",
   "Le chef envoie ses bandes": "The chief sends out his bands",
   "Elles contournent le combat et vont piller vos champs.": "They go around the fight to plunder your fields.",
   "La piste": "The trail",

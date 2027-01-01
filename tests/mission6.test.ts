@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Bataille, type UniteAlliee } from "../src/core/combat";
-import { etatVide, poserCamp, sortiesAssaut } from "../src/core/brigands";
+import { campVide, etatVide, evasion, poserCamp, sortiesAssaut } from "../src/core/brigands";
 import { avancerEnvoi, escouadeEnvoyee } from "../src/core/envoi";
 import { lirePiste, pasEntre, trace, type EtatPiste } from "../src/core/piste";
 import { chargerObjectifs, OBJECTIFS } from "../src/data/objectifs";
@@ -50,6 +50,19 @@ test("D441 : les bandes sortent une seule fois, à l'assaut, des régions voisin
   const s = sortiesAssaut(etat, B, 1, () => 1, libre, ligne);
   assert.deepEqual(s.map((b) => [b.tuile, b.cible, b.camp]), [[5, 1, "chef"]], "jamais là où se tient une escouade");
   assert.equal(sortiesAssaut(etat, B, 2, () => 1, libre, ligne).length, 0);
+});
+
+test("D441 : le camp pris, le chef s'échappe une seule fois, et le camp n'est vide qu'une fois sa bande battue", () => {
+  const B = new Bataille(), etat = etatVide(), libre = (): boolean => true;
+  const c = poserCamp(etat, B, 0, { id: "chef", region: 4, force: 3, derniere: 3 });
+  B.bandes = []; // la garde est battue
+  c.etat = "detruit";
+  const b = evasion(B, c, 1, () => 1, libre, ligne);
+  assert.deepEqual([b?.cranes, b?.tuile, b?.cible], [3, 3, 1]);
+  assert.ok(!campVide(etat, B, "chef"));
+  assert.equal(evasion(B, c, 2, () => 1, libre, ligne), null, "une seule fois");
+  b!.pv = 0;
+  assert.ok(campVide(etat, B, "chef"));
 });
 
 test("D442 : l'escouade la plus proche et libre part, reste le temps voulu, puis rentre", () => {

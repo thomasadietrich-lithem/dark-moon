@@ -52,6 +52,8 @@ export interface CampEcrit {
   regions?: number[];
   /** D441 : crânes en plus si l'une de ces options a été prise. */
   force_si?: { evenement: string; options: number[]; plus: number };
+  /** D441 : le camp pris, son chef s'échappe avec une dernière bande de ces crânes, qui va piller : il faut encore la chasser. */
+  derniere?: number;
   /** D441 : au premier assaut, ces bandes sortent vers nos champs. */
   assaut?: { bandes: number; cranes: number };
   id: string; region: number; force: number; force_max?: number; premier_raid?: number; raids_jours?: number; /** D425 : crânes de moins que le camp pour une bande de raid (1 au moins reste). */ /** D432 : un raid chassé fait perdre un crâne au camp, sans descendre sous cette force. */ force_min?: number; raid_moins?: number }
