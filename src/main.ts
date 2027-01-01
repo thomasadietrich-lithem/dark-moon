@@ -8176,6 +8176,7 @@ document.addEventListener("visibilitychange", () => {
     // pause du joueur ; elle reste au retour, jusqu'à ce qu'il relance (le son se coupe dans son.ts, et une image ne
     // fait jamais avancer le temps de plus de 0,1 s : rien n'est rattrapé)
     horloge.enPause = true;
+    horloge.vitesse = VITESSES[0];
     sauver();
     void stats.flush();
   }

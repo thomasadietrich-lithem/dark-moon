@@ -8,12 +8,12 @@ import { choixRegentHtml } from "../src/ui/regents";
 const t = (s: string) => s;
 const vide = { compteurs: {}, obtenus: {} };
 
-test("D455 : tant que Thomas n'a pas choisi les conditions, tous les régents restent ouverts", () => {
-  assert.equal(VERROUS_ACTIFS, false);
-  for (const r of REGENTS) assert.equal(verrouDe(r.id, vide), null);
-  const html = choixRegentHtml("fossoyeuse", t, vide);
+test("D455 : les verrous sont allumés ; éteints, tous les régents seraient ouverts", () => {
+  assert.equal(VERROUS_ACTIFS, true);
+  for (const r of REGENTS) assert.equal(verrouDe(r.id, vide, false), null);
+  const html = choixRegentHtml("fossoyeuse", t, vide, false);
   assert.ok(html.includes('data-a="regentjouer"') && !html.includes('class="cad"'));
-  assert.equal(regentDuSucces("chasseur"), null);
+  assert.equal(regentDuSucces("chasseur", false), null);
 });
 
 test("D455 : chaque verrou suit un palier d'un succès qui existe, avec le même compteur", () => {
