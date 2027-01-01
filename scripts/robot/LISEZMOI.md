@@ -57,5 +57,10 @@ objectifs réussis derrière une fenêtre, l'attente sans geste, les ressources 
 sort sur une ligne « FRUSTRANT ». Trois règles bloquent (D444, `graves`) : mort sans cause écrite à l'écran, mort du mal avant qu'on
 puisse soigner, objectif réussi dès qu'il s'affiche ou derrière une fenêtre. Les seuils (`SEUILS_FRUSTRATION`) sont des hypothèses.
 
+Trois seuils de plus, acceptés par Thomas le 1er janvier 2027, sont dans `frustration` de `cibles.json`. Plus de trois nouveautés
+dans les dix premiers jours bloque déjà ; le robot ne connaît que les nouveautés du mal (campagne 2), la liste est dans
+`frustration.ts` et se complète à la main. Plus de la moitié des régions bâties malades, et un objectif de plus de 200 jours
+(médiane du joueur moyen, Lune Noire à part), sont seulement écrits : enlever `attend` les rend bloquants.
+
 Le robot ne voit ni la laideur ni les collisions peintes sur la carte (étiquettes, ponts, couleur des routes, vitesse d'une
 animation) : `telephone.mjs` photographie la partie au format téléphone, et quelqu'un doit regarder ces images.

@@ -42,6 +42,20 @@ export function jugerDurees(bilans, missions, profil, cibles, version) {
   });
 }
 
+/**
+ * Règle 7 (D444, accord de Thomas) : un objectif dure 200 jours au plus, médiane des parties gagnées du joueur moyen.
+ * `sauf` : la Lune Noire, 90 jours voulus par Thomas, reste à part. Tant que le seuil « attend », c'est écrit sans bloquer.
+ */
+export function objectifsLongs(bilans, missions, { max, sauf = [], attend }) {
+  return missions.flatMap((mission) => {
+    const v = bilans.filter((b) => b.mission === mission && b.issue === "victoire");
+    return [...new Set(v.flatMap((b) => Object.keys(b.menace ?? {})))].filter((id) => id !== "?" && !sauf.includes(`${mission}:${id}`)).flatMap((id) => {
+      const jours = mediane(v.filter((b) => b.menace[id]).map((b) => b.menace[id].jours));
+      return jours > max ? [{ mission, id, jours, bloque: !attend }] : [];
+    });
+  });
+}
+
 export const bloque = (lignes) => lignes.some((x) => ["court", "trop perdu", "pas mesuré"].includes(x.etat));
 
 export function rapportDurees(lignes, profil, nom) {

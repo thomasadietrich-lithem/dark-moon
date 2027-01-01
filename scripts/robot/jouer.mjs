@@ -14,7 +14,7 @@ import { controlerCroisements } from "./croisements.mjs";
 import { controlerTirages } from "./tirages.mjs";
 import { controlerReleve } from "./releve.mjs";
 import { controlerCycle } from "./cycle.mjs";
-import { bloque, jugerDurees, PARTIES_SI_DEFAITE, rapportDurees, VICTOIRES_MIN } from "./durees.mjs";
+import { bloque, jugerDurees, objectifsLongs, PARTIES_SI_DEFAITE, rapportDurees, VICTOIRES_MIN } from "./durees.mjs";
 
 const arg = (nom, defaut) => {
   const i = process.argv.indexOf(`--${nom}`);
@@ -242,11 +242,12 @@ if (durees) {
   const cibles = JSON.parse(await readFile("scripts/robot/cibles.json", "utf8")), { version } = JSON.parse(await readFile("package.json", "utf8"));
   const lignes = jugerDurees(bilans, missions, profil, cibles, version);
   const nom = (m) => cibles.connus?.[m]?.nom ?? `mission ${m}`, graves = bilans.flatMap((b) => (b.frustration?.graves ?? []).map((g) => `- ${nom(b.mission)}, graine ${b.graine} : ${g.titre}. ${g.detail}`));
-  const texte = `${rapportDurees(lignes, profil, nom)}${graves.length ? `\n\n**Ce qui frustre, BLOQUE**\n${[...new Set(graves)].join("\n")}` : ""}`;
+  const longs = profil === "moyen" ? objectifsLongs(bilans, missions, cibles.frustration.objectif_long) : [];
+  const texte = `${rapportDurees(lignes, profil, nom)}${graves.length ? `\n\n**Ce qui frustre, BLOQUE**\n${[...new Set(graves)].join("\n")}` : ""}${longs.length ? `\n\n**Objectifs de plus de ${cibles.frustration.objectif_long.max} jours${longs[0].bloque ? ", BLOQUE" : " (à corriger, ne bloque pas encore)"}**\n${longs.map((x) => `- ${nom(x.mission)}, « ${x.id} » : ${Math.round(x.jours)} jours`).join("\n")}` : ""}`;
   mkdirSync(CAPTURES, { recursive: true });
   writeFileSync(`${CAPTURES}/durees_${profil}.md`, `${texte}\n`);
   console.log(`\n${texte}`);
-  if (bloque(lignes) || graves.length) process.exitCode = 1;
+  if (bloque(lignes) || graves.length || longs.some((x) => x.bloque)) process.exitCode = 1;
 }
 
 if (controle) {

@@ -1,4 +1,12 @@
 {
+  "lire_prevues": "Durées acceptées par Thomas pour la campagne 2 (« Ok », 2027-01-01, 16 h 42), joueur moyen, textes connus, par numéro de mission. Ne monter la ligne de `connus` qu'une fois le chapitre enrichi par NARRATION.",
+  "prevues": { "11": 7, "12": 8, "6": 9, "7": 10, "8": 12 },
+  "lire_frustration": "D444 : seuils acceptés par Thomas (« Ok », 2027-01-01, 16 h 42). Une règle avec « attend » ne bloque pas encore, elle est seulement écrite ; enlever « attend » une fois le passage corrigé.",
+  "frustration": {
+    "nouveautes": { "max": 3 },
+    "part_malades": { "max": 0.5, "attend": "chapitre 5 de la campagne 2 à adoucir (NARRATION)" },
+    "objectif_long": { "max": 200, "sauf": ["5:final"], "attend": "« Garder 15 de nourriture » (chapitre 4) et « Bâtir une Forge » (chapitre 5) à revoir" }
+  },
   "lire": "Durée visée d'une mission, en minutes réelles, textes lus. Thomas, carte du 2026-12-22 (fil EQUILIBRAGE) : 5, 7, 8, 11 et 18 min pour un joueur moyen (chapitres 1 à 4 baissés le 2027-01-01, D229) ; l'habile en découle (environ 0,72 fois). Pas de cible pour le débutant.",
   "habile": { "1": [3, 4.5], "2": [4, 6], "3": [5, 7], "4": [7, 9], "5": [11.5, 14.5] },
   "moyen": { "1": [4, 6], "2": [6, 8], "3": [7, 9], "4": [10, 12], "5": [17, 19] },

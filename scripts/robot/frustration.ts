@@ -6,6 +6,7 @@
 import type { Prises } from "./prises";
 import type { Choix } from "../../src/ui/radial";
 import { ORDRE_C2 } from "../../src/data/campagne2";
+import cibles from "./cibles.json";
 
 /** Seuils, au-delà desquels un point est signalé. Hypothèses à corriger avec les retours de Thomas. */
 export const SEUILS_FRUSTRATION = {
@@ -18,8 +19,16 @@ export const SEUILS_FRUSTRATION = {
 const PREMIERE_FOIS: Record<string, number> = { "région infectée": 6, "lande à mandragore": 6, "compteur de remèdes": 6, Herboristerie: 6, "remède qui ne dure pas": 8, "malades cachés": 10 };
 const dejaVu = (nom: string, mission: number): boolean => ORDRE_C2.includes(mission) && ORDRE_C2.indexOf(mission) > ORDRE_C2.indexOf(PREMIERE_FOIS[nom] ?? mission);
 
-/** Ce qui bloque la mise en ligne (D444, trois règles) ; le reste de `points` est à relire. */
+/** Ce qui bloque la mise en ligne (D444) ; le reste de `points` est à relire. */
 export interface Grave { regle: string; titre: string; detail: string }
+const SEUILS = cibles.frustration as Record<"nouveautes" | "part_malades", { max: number; attend?: string }>;
+/** Règles 5 et 6 (D444, accord de Thomas) : trop de nouveautés d'un coup, trop de régions malades. Une règle qui « attend » ne bloque pas. */
+export function gravesSeuils(debut: string[], pirePart: number, seuils = SEUILS): Grave[] {
+  const l: Grave[] = [], { nouveautes: n, part_malades: p } = seuils;
+  if (!n.attend && debut.length > n.max) l.push({ regle: "trop_de_nouveautes", titre: "Trop de nouveautés dans les dix premiers jours", detail: `${debut.length} pour ${n.max} au plus : ${debut.join(", ")}.` });
+  if (!p.attend && pirePart > p.max) l.push({ regle: "trop_de_malades", titre: "Trop de régions bâties malades en même temps", detail: `${Math.round(pirePart * 100)} % pour ${p.max * 100} % au plus.` });
+  return l;
+}
 export interface Mort { jour: number; cause: string; n: number; dite: boolean; parade: boolean }
 export interface Frustration {
   premierMort: number | null; morts: Mort[]; mortsMuettes: number; mortsSansParade: number;
@@ -240,6 +249,7 @@ export class Mesures {
     if (f.mortsSansParade) grave("mort_sans_parade", "Le mal tue avant qu'on puisse soigner", `${f.mortsSansParade} morts sur ${total}.`);
     for (const o of f.objectifsRemplis) grave("rempli_en_s_ouvrant", "Un objectif est réussi dès qu'il s'affiche", `« ${o} ».`);
     for (const o of f.objectifsCaches) grave("reussi_cache", "Un objectif est réussi derrière une fenêtre", `« ${o} ».`);
+    f.graves.push(...gravesSeuils(debut.map((n) => n.nom), f.pirePart));
     // l'attente reste à relire : elle compte les jours sans geste du robot, qui peut économiser exprès
     return f;
   }
