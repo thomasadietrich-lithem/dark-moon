@@ -15,6 +15,7 @@ import "./lieu_evenement.test";
 import "./guide.test";
 import "./eclaircies.test";
 import "./maladie.test";
+import "./envol.test";
 import "./campagne2.test";
 import "./bord_peur.test";
 import "./variateurs.test";
