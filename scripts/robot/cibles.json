@@ -6,7 +6,7 @@
   "frustration": {
     "nouveautes": { "max": 3, "jours": 10 },
     "a_surveiller": { "4:age3": "« Atteindre l'Âge III » : 327 jours en médiane pour le joueur habile (0.0.474), 138 pour le moyen ; rien à changer pour l'instant" },
-    "part_malades": { "max": 0.5, "attend": "chapitre 5 de la campagne 2 à adoucir (NARRATION)" },
+    "part_malades": { "max": 0.5 },
     "objectif_long": { "max": 200, "sauf": ["5:final"] }
   },
   "lire": "Durée visée d'une mission, en minutes réelles, textes lus. Thomas, carte du 2026-12-22 (fil EQUILIBRAGE) : 5, 7, 8, 11 et 18 min pour un joueur moyen (chapitres 1 à 4 baissés le 2027-01-01, D229) ; l'habile en découle (environ 0,72 fois). Pas de cible pour le débutant.",
@@ -21,17 +21,16 @@
     "5": { "nom": "Campagne 1, chapitre 5", "moyen": 12.6, "habile": 9.1 },
     "11": { "nom": "Campagne 2, chapitre 1", "moyen": 7, "habile": 5 },
     "12": { "nom": "Campagne 2, chapitre 2", "moyen": 7, "habile": 5 },
-    "6": { "nom": "Campagne 2, chapitre 3", "moyen": 7, "habile": 5 },
+    "6": { "nom": "Campagne 2, chapitre 3", "moyen": 9, "habile": 6.5 },
     "7": { "nom": "Campagne 2, chapitre 4", "moyen": 6, "habile": 4.5 },
-    "8": { "nom": "Campagne 2, chapitre 5", "moyen": 7, "habile": 5 },
+    "8": { "nom": "Campagne 2, chapitre 5", "moyen": 12, "habile": 8.5 },
     "9": { "nom": "Campagne 2, chapitre 6", "moyen": 6, "habile": 4.5 },
     "10": { "nom": "Campagne 2, chapitre 7", "moyen": 7, "habile": 5 }
   },
   "lire_derogations": "Chapitres connus comme trop courts, avec leur mesure du 2027-01-01. Une dérogation s'arrête après la version « jusqua », ne couvre pas un chapitre raccourci de plus de 10 %, et reste écrite dans chaque rapport. Seul Thomas en accorde une. Retirer la ligne dès que le chapitre est refait.",
   "derogations": {
-    "6": { "moyen": 4.1, "habile": 2.9, "jusqua": "0.0.480", "raison": "refonte préparée par NARRATION", "accord": "Thomas, carte du 2027-01-01, 13 h 40" },
     "7": { "moyen": 4.6, "habile": 3.5, "jusqua": "0.0.480", "raison": "à refaire après les chapitres 3 et 5", "accord": "Thomas, carte du 2027-01-01, 13 h 40" },
-    "8": { "moyen": 3.5, "habile": 2.7, "jusqua": "0.0.480", "raison": "refonte préparée par NARRATION", "accord": "Thomas, carte du 2027-01-01, 13 h 40" },
+    "8": { "moyen": 8.9, "habile": 6.7, "jusqua": "0.0.480", "raison": "enrichi, encore sous les 12 min acceptées par Thomas", "accord": "Thomas, carte du 2027-01-01, 13 h 40" },
     "9": { "moyen": 4.2, "habile": 3.5, "jusqua": "0.0.480", "raison": "à refaire après les chapitres 3 et 5", "accord": "Thomas, carte du 2027-01-01, 13 h 40" },
     "10": { "moyen": 4.7, "habile": 4.1, "jusqua": "0.0.480", "raison": "à refaire après les chapitres 3 et 5", "accord": "Thomas, carte du 2027-01-01, 13 h 40" }
   }

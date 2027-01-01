@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.475
+- D441 : Campagne 2, chapitres 3 et 5 : la fin du Dernier village dépend de votre choix, et les morts se relèvent après le jour des rechutes (NARRATION)
+- D447 : les routes dont parlent les chapitres se voient sur la carte : une route pavée, abîmée au départ, qui redevient entière quand vous l'avez reprise ; en partie libre, la route de Hautecombe et la vieille route du village aussi (CARTE)
+- D446 : les troupes ennemies ne se chevauchent plus, surtout autour des camps de brigands ; D445 : une escouade ne saute plus par-dessus un lac pour rejoindre un combat (TROUPES)
+- D449 : le chiffre de l'âge ne reste plus bloqué entre la citadelle et la lune (menus)
+- D450, D452 : la page de fin est plus lisible : grands chiffres et jauges d'influence (menus)
+- D451, D453 : le blason d'âge mène droit à l'âge suivant dans l'arbre ; « Top X % » n'est plus dans les statistiques (menus)
+
 ## 0.0.474
 - D441, D442 : Campagne 2, chapitre 1 : une seconde moitié à l'est. Attirez la bande qui tient le pont, suivez la piste du grain volé, puis videz le camp du chef. Quand un choix envoie l'escouade, elle part vraiment (NARRATION)
 - D439, D443 : lacs aux rives arrondies et fleuves plus larges ; la frontière suit la rive (CARTE, BÂTIMENTS)

@@ -3,9 +3,17 @@ import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 
 const CORVAUX = 14;
+/** Où le premier malade peut se cacher, et ce que les témoins en savent. */
+const CACHETTES = [
+  { region: 31, indices: ["Il voit un lac", "Il dort dans l'herbe", "Il voit un pont"] },
+  { region: 19, indices: ["Il voit un lac", "Il dort sur une terre en friche", "Il entend le fleuve"] },
+  { region: 7, indices: ["Il voit un lac", "Il dort dans l'herbe", "Il voit la lande maudite"] },
+];
+/** Corvaux soigné : le village est à vous, et les morts marchent dessus par deux côtés. */
+const DEFENDRE = { texte: "Défendre Corvaux et la citadelle contre les squelettes", mesure: { type: "attaque_detruite", attaques: ["corvaux_1", "corvaux_2", "corvaux_3", "corvaux_4"] }, action: "combat" };
 
 export const S06: Scenario = {
-  id: "s06", revision: 5, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
+  id: "s06", revision: 8, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
   titre: "Le dernier village",
   tuile: "Arrêtez le mal des ardents avant qu'il ne vide la vallée de Corvaux.",
   recit: "Vos charrettes de seigle vous ont précédé dans la vallée de Corvaux, où la récolte a manqué. Le duc vous y envoie à votre tour, et personne ne sort du village pour vous accueillir.",
@@ -38,22 +46,40 @@ export const S06: Scenario = {
     { id: "remedes", texte: "Produire 2 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 2 }, action_attendue: "construction" },
     // D342 : à ce stade on a déjà deux ou trois champs, on les améliore
     { id: "moulin", texte: "Rechercher le Moulin pour améliorer vos Champs de blé", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
-    { id: "maisons", texte: "Agrandir les Maisons au niveau III", categorie: "eco", mesure: { type: "batiment", id: "maisons", niveau: 3 }, action_attendue: "construction" },
+    // D441 (Thomas, 1/1, « Oui, les deux ») : les Maisons III, souvent déjà faites, laissent la place à la barrière ; le sort
+    // de Corvaux n'est plus la fin mais le milieu, et il choisit la fin
+    // D441 (Thomas, 1/1, « Oui, les deux ») : un feu = le bois au nord, deux = l'est, trois = le pont
+    { id: "barriere", texte: "Arrêter les squelettes deux nuits, en lisant les feux de Corvaux", categorie: "mil", mesure: { type: "feux", but: 2, region: CORVAUX, cotes: [13, 25, 12] }, action_attendue: "combat" },
+    { id: "sort_corvaux", texte: "Soigner ou brûler Corvaux", categorie: "eco", mesure: { type: "sort_village", region: CORVAUX }, action_attendue: "choix" },
+    // D441 (Thomas, 1/1, « Oui, les deux ») : une seule région de la vallée convient aux trois indices de chaque cachette (vérifié sur la carte)
+    { id: "malade", texte: "Retrouver le premier malade de Corvaux grâce à trois témoins", categorie: "ter", mesure: { type: "premier_malade", temoins: [24, 46, 6], cachettes: CACHETTES }, action_attendue: "deplacement" },
   ],
-  objectif_final: "Arrêter le mal à Corvaux : soigner ou brûler le village",
-  objectif_final_mesure: { type: "sort_village", region: CORVAUX },
-  objectif_final_action: "choix",
+  objectif_final: DEFENDRE.texte,
+  objectif_final_mesure: DEFENDRE.mesure,
+  objectif_final_action: DEFENDRE.action,
+  fin_selon: {
+    region: CORVAUX, soignee: DEFENDRE,
+    // trois familles malades ont fui le feu, vers l'ouest, le sud et l'est
+    brulee: { texte: "Rattraper les trois familles malades enfuies de Corvaux", mesure: { type: "familles", but: 3, departs: [32, 34, 37], poursuivie: 34 }, action: "deplacement" },
+  },
   attaques: [
     { id: "pillards_lande", quand: "objectif", objectif: "herboristerie", delai_jours: 12, famille: "morts", cranes: 1, tuile: 8, but: "territoire" },
-    { id: "reveil_lande", quand: "objectif", objectif: "remedes", delai_jours: 40, famille: "morts", cranes: 2, tuile: 6, but: "territoire" },
-  ],
+    { id: "reveil_lande", quand: "objectif", objectif: "remedes", delai_jours: 15, famille: "morts", cranes: 2, tuile: 6, but: "territoire" },
+    { id: "corvaux_1", quand: "objectif", objectif: "final", delai_jours: 8, si_sort: "soignee", famille: "morts", cranes: 2, tuile: 37, vise: CORVAUX, but: "cible", prioritaire: true },
+    { id: "corvaux_2", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 3, tuile: 13, vise: CORVAUX, but: "cible", prioritaire: true },
+    // la même nuit, une autre bande marche sur la citadelle : l'escouade ne peut pas être partout
+    { id: "corvaux_3", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 2, tuile: 19, but: "citadelle", prioritaire: true },
+    // et une petite bande va sur l'Herboristerie : installée trop longtemps, elle la détruit
+    { id: "corvaux_4", quand: "objectif", objectif: "final", delai_jours: 55, si_sort: "soignee", famille: "morts", cranes: 1, tuile: 6, vise: 8, but: "herboristerie", prioritaire: true },
+  ] as Scenario["attaques"],
   evenements_cles: [
     { id: "c2_charrettes", mois: 1, priorite: 1 },
     { id: "c2_hersende", objectif: "terres", moment: "fin", obligatoire_avant: "recherche" },
     { id: "c2_aveux", objectif: "recherche", moment: "debut", delai_jours: 12 },
     { id: "c2_sage_femme", objectif: "herboristerie", moment: "debut", delai_jours: 15 },
     { id: "c2_porte_clouee", objectif: "remedes", moment: "debut", delai_jours: 20 },
-    { id: "c2_barriere", objectif: "maisons", moment: "fin", obligatoire_avant: "_fin" },
+    // sans « obligatoire_avant » : on soignait Corvaux avant que l'objectif s'affiche, et il s'ouvrait déjà rempli
+    { id: "c2_barriere", objectif: "barriere", moment: "fin", retard_si_perte: CORVAUX },
   ],
   evenements: [
     {
@@ -115,6 +141,8 @@ export const S06: Scenario = {
     ...TOUT_OUVERT,
     fiche("mal_ardents", "Le mal des ardents", "Des taches vert-jaune couvrent une région infectée : elle ne produit plus rien, et ses habitants finissent par mourir. Des remèdes la soignent, le feu la détruit. Corvaux est infecté, et le village n'ouvre pas encore.", { evenement: "c2_hersende" }, "peu_sanslogis"),
     fiche("mandragore", "La mandragore", "La mandragore pousse sur une lande maudite et se reconnaît à ses fruits jaunes. Bâtissez l'Herboristerie sur cette lande pour préparer des remèdes. Postez une escouade à côté : la récolte peut réveiller des squelettes.", { objectif: "herboristerie", moment: "debut" }, "lie_landes"),
+    fiche("feux", "Les feux de Corvaux", "Chaque soir, le garde de Corvaux allume des feux pour dire d'où viendront les squelettes. Un feu : par le bois au nord. Deux feux : par l'est. Trois feux : par le pont. Postez une escouade de ce côté avant la nuit, sinon un malade meurt.", { objectif: "barriere", moment: "debut" }, "evt_guetteur"),
+    fiche("malade", "Le premier malade", "Le premier malade a fui Corvaux avant que le village ferme. Trois témoins savent chacun une chose. Une escouade les écoute, puis cherche la seule région qui convient. Se tromper hors de vos terres réveille des squelettes.", { objectif: "malade", moment: "debut" }, "lie_route"),
     fiche("malades", "Les habitants malades", "Corvaux est à vous, avec ses malades. La partie verte de la jauge de population montre combien d'habitants sont malades. Touchez Corvaux pour soigner le village ou pour le brûler.", { evenement: "c2_barriere" }, "peu_sanslogis"),
   ],
 };

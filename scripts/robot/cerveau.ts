@@ -20,7 +20,7 @@ import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
 import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
 
-type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; attaque?: string; prix?: Prix; regions?: number[] };
+type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; attaque?: string; prix?: Prix; regions?: number[]; cotes?: number[]; temoins?: number[] };
 
 export interface Bilan {
   /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
@@ -86,7 +86,7 @@ class Cerveau {
     const noter = (s: string): void => this.noter(s);
     this.fen = new Fenetres(p, noter, profil.neutre, (id, d) => this.controle.signaler("fleches_mensongeres", id, d));
     this.dom = new Domaine(p, profil);
-    this.mal = new Mal(p, this.dom);
+    this.mal = new Mal(p, this.dom, () => this.graine % 3 === 2);
     this.balance = new Balance(p, this.dom, profil, graine);
     this.armee = new Armee(p, profil, noter);
     this.controle = new Controle(p);
@@ -190,12 +190,17 @@ class Cerveau {
   private attendre = false;
   private viser(): void {
     const { id, m } = this.mesure();
-    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "garder_landes", "reprendre_racine", "nuit_morts", "visions", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
     this.attendre = !!this.profil.immobile && (id === "tenir" || id === "reserve80" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || id === "reserve80" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
     const esc = this.p.jeu().escorte;
     this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
+    this.armee.ponts = m.type === "tenir_ponts" ? (this.p.jeu().ponts?.ponts ?? []).filter((x) => !x.passe).map((x) => x.region) : [];
+    const J = this.p.jeu(), F = J.feux_corvaux, P = J.premierMalade;
+    this.armee.pousser = m.type === "marche" ? (this.p.animes().etat.pousser ?? []).slice(0, 1) : m.type === "feux" && F && m.cotes ? [m.cotes[F.cote]]
+      : m.type === "premier_malade" && P && !P.trouve ? (P.entendus.length < 3 ? m.temoins!.filter((_, i) => !P.entendus.includes(i)) : [P.cachette]) : [];
+    this.armee.familles = m.type === "familles" ? (this.p.animes().etat.familles ?? []) : [];
     this.armee.piege = m.type === "piege" && (m as { depuis?: number }).depuis !== undefined ? { region: m.region!, depuis: (m as { depuis?: number }).depuis! } : null;
     this.armee.passage = this.dom.passage();
     this.armee.poster = m.type === "escouade_postee";
@@ -263,6 +268,12 @@ class Cerveau {
       }
       return out;
     }
+    if (t === "familles") {
+      const map = this.p.map(), l = this.p.animes().etat.familles ?? [];
+      return [jeu.escouades.length ? null : d.escouade(true), ...l.filter((r) => map.hidden.has(r)).map((r) => d.versCase(r, false, true))];
+    }
+    if (t === "visions" || t === "marche" || t === "feux" || t === "premier_malade") return [jeu.escouades.length ? null : d.escouade(true)];
+    if (t === "tenir_ponts") return [jeu.escouades.length < 2 ? d.escouade(true) : null];
     if (t === "piste") {
       // D441 : vers une région voisine d'une trace fraîche d'abord, comme le dit l'étiquette
       const map = this.p.map(), pas = jeu.piste?.pas ?? {}, note = (r: number): number => Object.entries(pas).filter(([a]) => map.voisinsTerre(Number(a)).includes(r)).reduce((s, [, n]) => s + (n <= 1 ? -2 : 1), 0);

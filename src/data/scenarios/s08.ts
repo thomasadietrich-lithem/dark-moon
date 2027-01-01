@@ -6,7 +6,7 @@ import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 const VILLAGES = [17, 21];
 
 export const S08: Scenario = {
-  id: "s08", revision: 5, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 9, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous ramène dans la plaine du duc, où deux landes sont intactes.",
@@ -32,21 +32,39 @@ export const S08: Scenario = {
     { id: "cueillettes", texte: "Bâtir deux Herboristeries dans la plaine", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     // D354 (Thomas, 30/12) : améliorer plutôt que s'étendre ; l'Âge III est déjà atteint au chapitre précédent
     { id: "champs2", texte: "Rechercher les Champs de blé II", categorie: "eco", mesure: { type: "recherche", id: "champs2" }, action_attendue: "construction" },
+    // D441 (Thomas, 1/1, « Oui, les deux ») : les hommes payés du récit reviennent, puis les remèdes ne suffisent plus pour tous
+    { id: "garder", texte: "Garder les deux Herboristeries la même nuit", categorie: "mil", mesure: { type: "garder_landes", attaques: ["racine_ouest", "racine_est"] }, action_attendue: "combat" },
+    { id: "racine", texte: "Reprendre deux sacs de racine avant que les voleurs quittent la plaine", categorie: "mil", mesure: { type: "reprendre_racine", but: 2, departs: [33, 16], sorties: [2, 40] }, action_attendue: "combat" },
+    // D441 (Thomas, 1/1, « Oui, les deux idées ») : quatre bandes en vue, deux seulement existent (un départ par groupe)
+    { id: "visions", texte: "Battre les deux vraies bandes parmi celles que voient vos guetteurs", categorie: "mil", mesure: { type: "visions", but: 2, vraies: [[9, 1, 8], [42, 41]], visions: [[{ region: 10, vers: 21 }, { region: 10, vers: 22 }, { region: 8, vers: 18 }], [{ region: 43, vers: 32 }, { region: 40, vers: 29 }]] }, action_attendue: "combat" },
+    // D441 (Thomas, 1/1, « Oui, toute la suite ») : deux vagues de trois régions au lieu d'une de six, et deux ponts entre elles
+    { id: "sauver", texte: "Sauver deux des régions retombées malades", categorie: "eco", mesure: { type: "soigner_rechutes", but: 2 }, action_attendue: "construction" },
+    // D441 (Thomas, 1/1, « Oui, les deux idées ») : ils s'éloignent des soldats ; les placer derrière eux, jamais devant
+    { id: "marche", texte: "Guider les malades jusqu'à l'Herboristerie de l'est, sans combat", categorie: "mil", mesure: { type: "marche", depart: 17, vers: 33, evite: [9, 16, 35, 41, 42] }, action_attendue: "combat" },
+    { id: "ponts", texte: "Tenir le pont du nord et le pont du sud", categorie: "mil", mesure: { type: "tenir_ponts", ponts: [{ region: 19, dehors: 9 }, { region: 31, dehors: 42 }] }, action_attendue: "combat" },
+    { id: "sauver2", texte: "Sauver encore deux régions de la seconde vague", categorie: "eco", mesure: { type: "soigner_rechutes", but: 2, vague: 2 }, action_attendue: "construction" },
   ],
-  objectif_final: "Soigner les trois régions retombées malades",
-  objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
-  objectif_final_action: "construction",
+  // D441 (Thomas, 1/1, « Ok ») : les régions laissées de côté redeviennent un danger
+  objectif_final: "Tenir la nuit des morts",
+  objectif_final_mesure: { type: "nuit_morts", regions: [16, 33] },
+  objectif_final_action: "combat",
   attaques: [
     { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 43, but: "territoire" },
     { id: "lande_est", quand: "objectif", objectif: "champs2", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
     { id: "nuit_rechutes", quand: "apres_evenement", evenement: "c2_rechutes", delai_jours: 15, famille: "morts", cranes: 3, tuile: 16, but: "citadelle" },
-  ],
+    // elle vise les champs pendant que les escouades sont aux ponts : il faut en rappeler une, ou laisser faire
+    { id: "pont_champs", quand: "objectif", objectif: "ponts", delai_jours: 12, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
+    { id: "racine_ouest", quand: "objectif", objectif: "garder", delai_jours: 6, famille: "brigands", cranes: 2, tuile: 40, vise: 16, sortie: 40, but: "racine", prioritaire: true },
+    { id: "racine_est", quand: "objectif", objectif: "garder", delai_jours: 6, famille: "brigands", cranes: 2, tuile: 43, vise: 33, sortie: 2, but: "racine", prioritaire: true },
+  ] as Scenario["attaques"],
   evenements_cles: [
     { id: "c2_greniers", mois: 1 },
     { id: "c2_bonne_dose", objectif: "villages", moment: "debut", delai_jours: 35 },
     { id: "c2_sacs", objectif: "villages", moment: "debut", delai_jours: 75 },
-    { id: "c2_rechutes", objectif: "champs2", moment: "fin", obligatoire_avant: "_fin" },
-    { id: "c2_mort_grange", objectif: "_fin", moment: "debut", delai_jours: 15 },
+    { id: "c2_rechutes", objectif: "visions", moment: "fin", obligatoire_avant: "sauver" },
+    { id: "c2_rechutes2", objectif: "ponts", moment: "fin", obligatoire_avant: "sauver2" },
+    // avant la nuit des morts : brûler ou enterrer les corps retire une bande
+    { id: "c2_mort_grange", objectif: "sauver2", moment: "debut", delai_jours: 12, obligatoire_avant: "_fin" },
   ],
   evenements: [
     {
@@ -80,8 +98,17 @@ export const S08: Scenario = {
     },
     {
       id: "c2_rechutes", t: "Le jour des rechutes", th: "peuple", ty: "K", gravure: "lie_cimetiere",
-      tx: "Ce matin, tous les malades que vous aviez soignés sont retombés. La guérisseuse Hersende comprend que la racine endort le mal sans le guérir.",
-      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 3 } } }]],
+      tx: "Ce matin, dans plusieurs régions, des malades déjà soignés sont retombés. La guérisseuse Hersende leur a tout donné, puis elle a compris que la racine endort le mal sans le guérir.",
+      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { remedes: -8, rechute: { duree: 60, regions: 3, mort: 100 } } }]],
+    },
+    {
+      id: "c2_rechutes2", t: "La seconde vague", th: "peuple", ty: "K", gravure: "lie_cimetiere",
+      tx: "Le mal revient dans plusieurs régions. La guérisseuse Hersende n'a plus assez de racine pour des doses entières, et les familles attendent déjà devant sa porte.",
+      o: [
+        ["Couper chaque dose en deux", {}, {}, { maladie: { remedes: 2, rechute: { duree: 40, regions: 3, mort: 100 } }, retour: { jours: [20, 30], avec_morts: true, ecran: true, morts: 1, texte: "Vous avez coupé les doses en deux, et plus de familles ont été servies. Une vieille femme n'a pas survécu à la moitié de la sienne." } }],
+        ["Servir d'abord ceux qui travaillent", {}, { p: 2, m: 1 }, { gain: { nou: 12 }, maladie: { rechute: { duree: 60, regions: 3, mort: 100 } }, retour: { jours: [20, 30], texte: "Vous avez servi d'abord ceux qui travaillent, et les champs sont semés. Les familles des vieux malades ne vous saluent plus." } }],
+        ["Acheter de la racine aux marchands", { or: 10 }, {}, { maladie: { remedes: 2, rechute: { duree: 60, regions: 3, mort: 100 } } }],
+      ],
     },
     {
       // D419 (Thomas, 31/12) : chaque choix fait monter une faction
@@ -96,6 +123,8 @@ export const S08: Scenario = {
   ],
   devoilement: [
     ...TOUT_OUVERT,
+    fiche("visions", "Les visions", "Le mal fait voir à vos guetteurs des bandes qui n'existent pas. Une vraie bande passe toujours par un pont. Une vision traverse le fleuve, et elle disparaît dès qu'une escouade l'atteint.", { objectif: "visions", moment: "debut" }, "evt_guetteur"),
+    fiche("marche", "La marche des malades", "Les malades d'un village sont partis en dansant et ne peuvent plus s'arrêter. Ils s'éloignent de vos soldats : placez une escouade dans une région voisine, et ils partent de l'autre côté. Là où ils restent longtemps, la région tombe malade.", { objectif: "marche", moment: "debut" }, "peu_sanslogis"),
     fiche("remede_court", "Le remède ne dure pas", "Un remède protège maintenant une région pendant deux mois : un sablier vert-jaune y montre le temps qui reste. Ensuite, la région peut retomber malade.", { evenement: "c2_rechutes" }, "obj_sablier"),
   ],
 };

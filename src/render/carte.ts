@@ -61,6 +61,7 @@ import { REGARD } from "../data/regard";
 /** Chemins que chaque groupe peint trace jusqu'au réseau (art/batiments/routes_groupes.py), par nom d'image. */
 import { activerVariation, routesGroupeVariation, variationActive } from "./variation";
 import { ROUTE_TERRE, ROUTE_TRAIT, ROUTE_TRONCON_MIN } from "../data/routes";
+import { dessinerRouteRecit, tracerRouteRecit } from "./route_recit";
 /** Masque des houppiers (art/carte/canopee.py), opacité = arbre (C188). */
 /** Trait des pistes, calé sur les routes peintes de la carte (C194). */
 declare const __NUAGES_TEX__: string;
@@ -220,6 +221,10 @@ export class AnimatedMap {
   /** Voisins par la terre ou un pont seulement (les ennemis n'ont pas de barques). */
   voisinsTerre(id: number): number[] {
     return [...(this.relies[id] ?? [])];
+  }
+  /** Régions qui se touchent, même séparées par le fleuve. */
+  voisinsEau(id: number): number[] {
+    return [...(this.reliesEau[id] ?? [])];
   }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   /** D237 : relèves des morts de la Fossoyeuse en cours (âge en secondes). */
@@ -934,6 +939,39 @@ export class AnimatedMap {
       }
     }
     g.drawImage(this.pistesCalque, 0, 0, MW, MH);
+  }
+  /** D447 : routes dont parle l'histoire (pavés gris), abîmées puis entières ; posées par main.ts à chaque image. */
+  routeRecit: { regions: number[]; entiere: boolean; passages?: [number, number][] }[] = [];
+  private routeRecitPts = new Map<string, [number, number][]>();
+  private routeRecitCalque: HTMLCanvasElement | null = null;
+  private routeRecitCle = "";
+  private dessinerRouteRecit(g: CanvasRenderingContext2D): void {
+    const rs = this.routeRecit.filter((r) => r.regions.length >= 2);
+    if (!rs.length) return;
+    const cles = rs.map((r) => r.regions.join(",") + "|" + this.ponts.length);
+    rs.forEach((r, i) => {
+      if (this.routeRecitPts.has(cles[i])) return;
+      const centre = (id: number): [number, number] => { const f = this.fiches[id]; return this.terreProche(f.x, f.y + 6, id) as [number, number]; };
+      this.routeRecitPts.set(cles[i], tracerRouteRecit(r.regions, this.ids, this.eau, this.ponts, MW, MH, centre, r.passages));
+    });
+    const K = 2;
+    const cle = rs.map((r, i) => cles[i] + (r.entiere ? "E" : "A")).join(";") + (this.canopeeA ? "c" : "-");
+    if (cle !== this.routeRecitCle || !this.routeRecitCalque) {
+      this.routeRecitCle = cle;
+      const cv = this.routeRecitCalque ?? document.createElement("canvas");
+      cv.width = MW * K;
+      cv.height = MH * K;
+      this.routeRecitCalque = cv;
+      // chaque route sur son calque (la trouée de l'une ne doit pas effacer l'autre sous les arbres), puis réunies
+      const un = rs.length > 1 ? document.createElement("canvas") : cv;
+      un.width = cv.width; un.height = cv.height;
+      const gc = cv.getContext("2d")!;
+      rs.forEach((r, i) => {
+        dessinerRouteRecit(un, this.routeRecitPts.get(cles[i])!, r.entiere, this.canopeeA ? this.canopee : null, this.ponts, MW, MH, K);
+        if (un !== cv) { if (i === 0) gc.clearRect(0, 0, cv.width, cv.height); gc.drawImage(un, 0, 0); }
+      });
+    }
+    g.drawImage(this.routeRecitCalque, 0, 0, MW, MH);
   }
   private pistesCle = "";
   pistesCalque: HTMLCanvasElement | null = null;
@@ -2977,6 +3015,7 @@ export class AnimatedMap {
     if (p.printemps + p.ete + p.automne > 0.001) this.solAvantNeige = SAISONS.filter((k) => k !== "hiver").sort((a, b) => p[b] - p[a])[0];
     if (sol && p.hiver > 0.001) for (const f of feux) poserFonte(g, this.sols.get(this.solAvantNeige)!, MW, f.x, f.y, p.hiver);
     this.dessinerPistes(g);
+    this.dessinerRouteRecit(g);
     dessinerLieux(g, this.lieux, this, this.poids.hiver);
     dessinerBatiments(g, this.peintures.filter((n) => !n.endsWith("_ruine")), this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);

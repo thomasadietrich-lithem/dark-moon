@@ -64,6 +64,12 @@ export class Maladie {
     return l.length ? l : [...this.o.carte.statuts.keys()].filter((id) => id !== c.citadelle && this.aNous(id) && !(id in (m?.landes ?? {})) && libre(id));
   };
 
+  /** D444, règle 6 : régions malades à la fois dans une vague, trois au plus et la moitié de vos régions bâties, mais deux au moins (l'objectif en demande deux). */
+  limiteMalades(): number {
+    const n = [...this.o.jeu().batiments.keys()].filter((r) => this.aNous(r) && r !== this.contexte().citadelle).length;
+    return Math.max(2, Math.min(3, Math.floor(n / 2)));
+  }
+
   /** D314 : la dernière région saine qui donne de la nourriture (ou du bois) ; le mal l'épargne, le royaume peut toujours réagir. */
   private vitale = (id: number, aussi?: Set<number>): boolean => {
     const j = this.o.jeu(), b = j.batiments.get(id)?.produit;
@@ -149,6 +155,11 @@ export class Maladie {
     // Herboristerie finie d'être bâtie
     for (const l of Object.keys(m.landes).map(Number)) if (j.batiments.get(l)?.id === HERBORISTERIE.id) { j.batiments.delete(l); m.cueillettes[l] = { prochaine: this.o.jour() + CUEILLETTE.jours }; }
   }
+  /** Une famille malade est restée trop longtemps dans cette région. */
+  infecterRegion(id: number): void {
+    const m = this.etat;
+    if (m && infecter(m, id, this.o.jour(), this.contexte())) this.annoncerInfection(id);
+  }
   private annoncerInfection(id: number, de?: number): void {
     const j = this.o.jeu();
     j.effrayer(MALADIE.peurInfection, "Le mal des ardents");
@@ -227,6 +238,7 @@ export class Maladie {
   mesures() {
     const m = this.etat;
     return {
+      vagues: m?.vagues ?? 0,
       maison: this.maison() === "batie" || this.maison() === "abimee", sains: this.sains(), produits: m?.produits ?? 0, cueillettes: Object.keys(m?.landes ?? {}).map(Number).filter((l) => m!.cueillettes[l] || m!.landes[l] <= 0).length,
       soignee: (r: number): boolean => !!m && r in m.soignees, sort: (r: number): string | undefined => m?.sorts[r],
       rechutes: m?.rechutees.length ?? 0, rechutesSoignees: (m?.rechutees ?? []).filter((r) => r in m!.soignees || !m!.infectees[r]).length,
@@ -293,21 +305,27 @@ export class Maladie {
       this.o.carte.setHidden(e.rejoindre, false);
       (m.ouverts ??= []).push(e.rejoindre);
       delete j.bataille.corruption[e.rejoindre];
-      this.o.rallier(e.rejoindre, this.village(e.rejoindre)?.habitants ?? 0);
+      this.o.rallier(e.rejoindre, Math.max(0, (this.village(e.rejoindre)?.habitants ?? 0) - (m.pertes?.[e.rejoindre] ?? 0)));
       this.o.regarder(e.rejoindre);
     }
     if (e.trouver) for (const id of trouver(m, e.trouver)) dit.push(tr("{case} : malades trouvés").replace("{case}", this.nom(id)));
     if (e.maison_abimee && this.maison() === "batie") { m.maisonAbimee = true; dit.push(tr("la maison de soins est abîmée")); }
     if (e.reveil !== undefined) this.o.reveiller(e.reveil);
     if (e.rechute) {
+      // D441 : celles qui sont encore malades comptent dans la vague, pour n'en avoir jamais plus que prévu à la fois
+      const encore = Object.keys(m.infectees).map(Number).filter((id) => this.aNous(id));
       // les régions soignées d'abord (elles étaient à la même table), puis des régions bâties
       const soignees = Object.keys(m.soignees).map(Number).filter((id) => this.aNous(id));
-      const tri = [...new Set([...soignees, ...this.peuplees()])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
+      // D441 : puis vos autres régions, même sans bâtiment : il y a plus de malades que de remèdes
+      const autres = [...this.o.carte.statuts.keys()].filter((id) => id !== this.contexte().citadelle && this.aNous(id) && !(id in m.landes));
+      const tri = [...new Set([...soignees, ...this.peuplees(), ...autres])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
       // D314 : la dernière région de nourriture ou de bois ne retombe que s'il n'y en a pas d'autre
-      const choisies = new Set<number>();
-      for (const id of tri) if (choisies.size < e.rechute.regions && !this.vitale(id, choisies)) choisies.add(id);
-      for (const id of tri) if (choisies.size < e.rechute.regions) choisies.add(id);
+      const choisies = new Set<number>(encore), max = Math.min(e.rechute.regions, this.limiteMalades());
+      for (const id of tri) if (choisies.size < max && !this.vitale(id, choisies)) choisies.add(id);
+      // deux au moins, même vitales : c'est ce que demande l'objectif
+      for (const id of tri) if (choisies.size < Math.min(2, max)) choisies.add(id);
       const l = [...choisies];
+      m.mortRechute = e.rechute.mort;
       rechuter(m, l, jour, e.rechute.duree);
       this.o.sonner("alarme");
     }

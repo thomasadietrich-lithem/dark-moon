@@ -63,7 +63,7 @@ dans les dix premiers jours d'un chapitre bloque, dans les deux campagnes : `nou
 plus tôt n'a montré. Il faut donc jouer les chapitres dans l'ordre ; les compteurs visibles dès la première seconde du jeu (or,
 bois, nourriture) ne comptent pas. Une mécanique neuve se compte seule si elle est dans `devoilement` ; sinon l'ajouter dans
 `nouveautes.ts`. Un objectif de plus de 200 jours (médiane du joueur moyen, Lune Noire à part) bloque aussi. Plus de la moitié
-des régions bâties malades est seulement écrit : enlever `attend` rend la règle bloquante.
+des régions bâties malades en même temps aussi.
 
 Le robot ne voit ni la laideur ni les collisions peintes sur la carte (étiquettes, ponts, couleur des routes, vitesse d'une
 animation) : `telephone.mjs` photographie la partie au format téléphone, et quelqu'un doit regarder ces images.

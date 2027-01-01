@@ -184,3 +184,9 @@ export const DEBLOQUE_AGE: Record<number, { picto: string; nom: string }[]> = {
   4: [{ picto: "fer", nom: "Armes" }],
   5: [{ picto: "epees", nom: "3e escouade" }],
 };
+
+/** L'âge d'après, à chercher ; rien une fois le dernier âge atteint. */
+export function prochainAge(acquis: ReadonlySet<string>): Techno | undefined {
+  const age = Math.max(1, niveauLigne(acquis as Set<string>, "age"));
+  return TECHNOS.find((x) => x.ligne === "age" && !acquis.has(x.id) && x.age === age + 1);
+}

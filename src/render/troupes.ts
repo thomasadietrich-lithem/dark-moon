@@ -604,6 +604,9 @@ export interface Melee {
   origA?: [number, number];
   origE?: [number, number];
   entree?: number;
+  /** L'eau coupe la ligne droite : point du détour à l'avancement donné (0 à 1). */
+  voieA?: (q: number) => [number, number];
+  voieE?: (q: number) => [number, number];
 }
 
 /** Mêlée éclatée au centre d'une case. */
@@ -666,6 +669,11 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
       const e2 = u * u * (3 - 2 * u);
       const sx = o[0] + (hash(i * 5 + k) - 0.5) * 26, sy = o[1] + (hash(i * 11 + k) - 0.5) * 14;
       const bx = (sx + gx) / 2 + (hash(i * 23 + k) - 0.5) * 18, by = (sy + gy) / 2 + (hash(i * 31 + k) - 0.5) * 10;
+      const voie = k === 1 ? m.voieA : m.voieE;
+      if (voie) {   // en file serrée le long du détour : les ponts sont étroits
+        const [vx, vy] = voie(e2), serre = Math.abs(2 * e2 - 1) ** 3;
+        return [vx + ((sx - o[0]) * (1 - e2) + (gx - m.x) * e2) * serre, vy + ((sy - o[1]) * (1 - e2) + (gy - m.y) * e2) * serre, e2];
+      }
       const a = (1 - e2) * (1 - e2), b2 = 2 * (1 - e2) * e2, c2 = e2 * e2;
       let x = a * sx + b2 * bx + c2 * gx, y = a * sy + b2 * by + c2 * gy;
       if (!dansCase(x, y) && !dansCase(gx, gy)) [x, y] = [gx, gy];
@@ -702,8 +710,9 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   const bxA = m.x - R - 10, bxE = m.x + R + 10;
   // les étendards glissent de leur place d'avant vers les flancs de la mêlée
   const en = m.entree ?? 1, ue = en * en * (3 - 2 * en);
-  const pA: [number, number] = m.origA && en < 1 ? [m.origA[0] + (bxA - m.origA[0]) * ue, m.origA[1] + (m.y - m.origA[1]) * ue] : [bxA, m.y];
-  const pE: [number, number] = m.origE && en < 1 ? [m.origE[0] + (bxE - m.origE[0]) * ue, m.origE[1] + (m.y - m.origE[1]) * ue] : [bxE, m.y];
+  const enFlanc = ([x, y]: [number, number], bx: number): [number, number] => [x + (bx - m.x) * ue ** 4, y];
+  const pA: [number, number] = m.voieA && en < 1 ? enFlanc(m.voieA(ue), bxA) : m.origA && en < 1 ? [m.origA[0] + (bxA - m.origA[0]) * ue, m.origA[1] + (m.y - m.origA[1]) * ue] : [bxA, m.y];
+  const pE: [number, number] = m.voieE && en < 1 ? enFlanc(m.voieE(ue), bxE) : m.origE && en < 1 ? [m.origE[0] + (bxE - m.origE[0]) * ue, m.origE[1] + (m.y - m.origE[1]) * ue] : [bxE, m.y];
   // D270 : l'étendard est planté sur le flanc et son porteur se bat juste devant, face à l'ennemi ; sans image
   // d'étendard planté, l'ancien porteur (de face, drap qui flotte)
   const enPlace = en >= 1;
