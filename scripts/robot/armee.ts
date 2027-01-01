@@ -27,6 +27,8 @@ export class Armee {
   nids: number[] = [];
   /** D441 : bande retranchée à attirer, et région où l'attendre. */
   piege: { region: number; depuis: number } | null = null;
+  /** Campagne 2 : familles malades à rattraper. */
+  familles: number[] = [];
   /** D432 : région devant la charrette à escorter. */
   escorter: number | null = null;
   /** Cases qui portent un foyer allumé. */
@@ -126,6 +128,7 @@ export class Armee {
     }
     // D432 : avec la charrette, une région devant ; une bande sur nos terres passe avant, et la charrette attend
     if (this.escorter !== null && !out.some((c) => c.tuile === this.escorter)) out.push({ tuile: this.escorter, bandes: [], poids: 7.5, quoi: "escorter" });
+    for (const id of this.familles) if (!map.hidden.has(id) && !out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: 6.5, quoi: "rattraper une famille" });
     // campagne 2, chapitre 5 : une escouade trouve les malades cachés de la région où elle va
     for (const [k, inf] of Object.entries(jeu.maladie?.infectees ?? {})) {
       const id = Number(k);
@@ -229,7 +232,7 @@ export class Armee {
         // (D263 : pareil pour un sol corrompu, sinon une escouade blessée y restait des mois sans se soigner)
         if (vie < VIE_PURIFIER && !c.bandes.length && (c.quoi === "purifier" || this.foyers().includes(c.tuile))) continue;
         if (prises.has(c.tuile) || (c.tuile !== e.tuile && !this.p.atteignable(e.tuile, c.tuile))) continue;
-        const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : c.quoi === "escorter" ? 1 : vie; // la route est à nous : elle s'y soigne aussi
+        const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : c.quoi === "escorter" || c.quoi === "rattraper une famille" ? 1 : vie; // la route est à nous : elle s'y soigne aussi
         if (reste >= this.profil.prudence * (c.poids >= 9 ? 0.5 : c.poids <= 3 ? 1.6 : 1)) { ordre = c; break; }
       }
       if (ordre) {

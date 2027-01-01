@@ -2,6 +2,7 @@
  * Objectifs de la mission : successifs, un seul actif à la fois ; le dernier fait gagner. Les textes viennent du
  * scénario de la mission (src/data/scenarios/s0N.ts).
  */
+import { landesReglees, type EtatRacine } from "../core/racine";
 import type { Scenario } from "./scenarios/s01";
 import { mesureDe, type MesureGuide } from "../core/guide";
 
@@ -54,6 +55,10 @@ export interface EtatObjectif {
   campsVides?: string[];
   campDecouvert?: (id: string) => boolean;
   piste?: "fraiche" | "ancienne" | "aucune";
+  /** Campagne 2 : familles enfuies déjà rattrapées ; landes et sacs de racine, et un voleur en route. */
+  famillesPrises?: number;
+  racine?: EtatRacine;
+  voleurs?: number;
   /** D432 : régions parcourues par la charrette escortée, et ce qui l'arrête. */
   escorte?: { rang: number; arret?: string; perdue?: boolean };
   /** s04 : impôts exceptionnels levés dans la mission. */
@@ -168,7 +173,7 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
     case "cueillettes": return jusqu(but, (x) => x.cueillettes);
     case "soigner_villages": return jusqu(l.length, (x) => l.filter((r) => x.soignee(r)).length);
     // une région rechutée que le joueur a brûlée ne compte plus parmi les malades
-    case "soigner_rechutes": return jusqu(but, (x) => (x.rechutes ? but - (x.rechutes - x.rechutesSoignees) : 0));
+    case "soigner_rechutes": return jusqu(but, (x) => (x.rechutes ? x.rechutesSoignees + Math.max(0, but - x.rechutes) : 0));
     case "maison_soins": return jusqu(1, (x) => (x.maison ? 1 : 0));
     case "sort_village": return jusqu(1, (x) => (x.sort(m.region ?? -1) ? 1 : 0));
     default: return undefined;
@@ -177,11 +182,15 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
 
 const ENCORE_PISTE = { fraiche: "Traces fraîches : explorer les régions voisines", ancienne: "Vieilles traces : chercher le camp plus loin", aucune: "Aucune trace ici : chercher le camp ailleurs" };
 /** D425 : mesures du camp de brigands. */
-function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: string }): Pick<Objectif, "but" | "mesure" | "encore"> | undefined {
+function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: string; attaques?: string[] }): Pick<Objectif, "but" | "mesure" | "encore"> | undefined {
   const vide = (e: EtatObjectif): boolean => (m?.camp ? (e.campsVides ?? []).includes(m.camp) : !!e.campsVides?.length);
   // D441 : { type: "piege", attaque, depuis } = attirer la bande retranchée, puis la battre ; { type: "piste", camp, regions } = trouver le camp
   if (m?.type === "piege") return { but: 1, mesure: (e) => ((e.attaquesDetruites ?? []).includes(m.attaque ?? "") ? 1 : 0) };
   if (m?.type === "piste") return { but: 1, mesure: (e) => (e.campDecouvert?.(m.camp ?? "") ? 1 : 0), encore: (e) => (e.piste ? ENCORE_PISTE[e.piste] : null) };
+  // campagne 2 : { type: "familles", departs, but }, { type: "garder_landes", attaques }, { type: "reprendre_racine", departs, sorties, but }
+  if (m?.type === "familles") { const but = m.but ?? 3; return { but, mesure: (e) => Math.min(but, e.famillesPrises ?? 0) }; }
+  if (m?.type === "garder_landes") { const l = m.attaques ?? []; return { but: l.length, mesure: (e) => landesReglees(e.racine, l) }; }
+  if (m?.type === "reprendre_racine") { const but = m.but ?? 1; return { but, mesure: (e) => Math.min(but, e.racine?.reprisDebut === undefined ? 0 : e.racine.repris - e.racine.reprisDebut), encore: (e) => (e.voleurs ? null : "Attendre le retour des voleurs près des landes") }; }
   if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (vide(e) ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }
   return m?.type === "camp_vide" ? { but: 1, mesure: (e) => (vide(e) ? 1 : 0) } : undefined;
 }

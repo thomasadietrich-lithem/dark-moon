@@ -1941,3 +1941,4 @@ import "./population.test";
 import "./manque.test";
 import "./durees_menus.test";
 import "./mission6.test";
+import "./missions8_10.test";

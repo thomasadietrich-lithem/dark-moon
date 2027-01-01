@@ -6,7 +6,7 @@ import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 const VILLAGES = [17, 21];
 
 export const S08: Scenario = {
-  id: "s08", revision: 5, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 6, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous ramène dans la plaine du duc, où deux landes sont intactes.",
@@ -32,20 +32,25 @@ export const S08: Scenario = {
     { id: "cueillettes", texte: "Bâtir deux Herboristeries dans la plaine", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     // D354 (Thomas, 30/12) : améliorer plutôt que s'étendre ; l'Âge III est déjà atteint au chapitre précédent
     { id: "champs2", texte: "Rechercher les Champs de blé II", categorie: "eco", mesure: { type: "recherche", id: "champs2" }, action_attendue: "construction" },
+    // D441 (Thomas, 1/1, « Oui, les deux ») : les hommes payés du récit reviennent, puis les remèdes ne suffisent plus pour tous
+    { id: "garder", texte: "Garder les deux Herboristeries la même nuit", categorie: "mil", mesure: { type: "garder_landes", attaques: ["racine_ouest", "racine_est"] }, action_attendue: "combat" },
+    { id: "racine", texte: "Reprendre deux sacs de racine avant que les voleurs quittent la plaine", categorie: "mil", mesure: { type: "reprendre_racine", but: 2, departs: [33, 16], sorties: [2, 40] }, action_attendue: "combat" },
   ],
-  objectif_final: "Soigner les trois régions retombées malades",
+  objectif_final: "Sauver trois des régions retombées malades",
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
   objectif_final_action: "construction",
   attaques: [
     { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 43, but: "territoire" },
     { id: "lande_est", quand: "objectif", objectif: "champs2", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
     { id: "nuit_rechutes", quand: "apres_evenement", evenement: "c2_rechutes", delai_jours: 15, famille: "morts", cranes: 3, tuile: 16, but: "citadelle" },
-  ],
+    { id: "racine_ouest", quand: "objectif", objectif: "garder", delai_jours: 6, famille: "brigands", cranes: 2, tuile: 40, vise: 16, sortie: 40, but: "racine", prioritaire: true },
+    { id: "racine_est", quand: "objectif", objectif: "garder", delai_jours: 6, famille: "brigands", cranes: 2, tuile: 43, vise: 33, sortie: 2, but: "racine", prioritaire: true },
+  ] as Scenario["attaques"],
   evenements_cles: [
     { id: "c2_greniers", mois: 1 },
     { id: "c2_bonne_dose", objectif: "villages", moment: "debut", delai_jours: 35 },
     { id: "c2_sacs", objectif: "villages", moment: "debut", delai_jours: 75 },
-    { id: "c2_rechutes", objectif: "champs2", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_rechutes", objectif: "racine", moment: "fin", obligatoire_avant: "_fin" },
     { id: "c2_mort_grange", objectif: "_fin", moment: "debut", delai_jours: 15 },
   ],
   evenements: [
@@ -81,7 +86,7 @@ export const S08: Scenario = {
     {
       id: "c2_rechutes", t: "Le jour des rechutes", th: "peuple", ty: "K", gravure: "lie_cimetiere",
       tx: "Ce matin, tous les malades que vous aviez soignés sont retombés. La guérisseuse Hersende comprend que la racine endort le mal sans le guérir.",
-      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 3 } } }]],
+      o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 5, mort: 45 } } }]],
     },
     {
       // D419 (Thomas, 31/12) : chaque choix fait monter une faction

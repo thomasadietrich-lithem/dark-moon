@@ -3,12 +3,13 @@
  * La marche et le combat restent dans combat.ts, qui appelle `decrocher` à chaque pas.
  */
 import { BRIGANDS, CAMPS, reglageBrigands, type CampEcrit } from "../data/brigands";
+import { arracher } from "./racine";
 import { MEMBRES_CRANES, STATS_FAMILLE, type Bande, type Bataille, type UniteAlliee } from "./combat";
 
 export interface CarteBrigands { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; eau?: (id: number) => boolean }
 
 /** Ce qui vient d'arriver à une bande de brigands : à lire puis vider par le jeu. */
-export interface NouvelleBrigands { quoi: "fuite" | "battue" | "rentree"; bande: number; tuile: number; cranes: number; camp?: string; butin: number }
+export interface NouvelleBrigands { quoi: "fuite" | "battue" | "rentree"; bande: number; tuile: number; cranes: number; camp?: string; butin: number; racine?: 0 | 1 }
 
 export interface Camp {
   id: string;
@@ -64,7 +65,7 @@ export function decrocher(B: Bataille, jour: number, allies: UniteAlliee[], cart
       b.replis = (b.replis ?? 0) + 1;
       if (fuite) {
         b.fuite = true;
-        B.nouvelles.push({ quoi: "fuite", bande: b.id, tuile: b.tuile, cranes: b.cranes, camp: b.camp, butin: b.butin ?? 0 });
+        B.nouvelles.push({ quoi: "fuite", bande: b.id, tuile: b.tuile, cranes: b.cranes, camp: b.camp, butin: b.butin ?? 0, racine: b.racine });
       } else {
         b.retour ??= b.tuile; // déjà en retraite ou sur le chemin du camp : son but ne change pas
         b.retourA = jour + STATS_FAMILLE.brigands.marche * BRIGANDS.course + BRIGANDS.repos;
@@ -84,6 +85,7 @@ export function decrocher(B: Bataille, jour: number, allies: UniteAlliee[], cart
 /** Un raid pille quelques jours la première de nos régions qu'il atteint, puis rentre à son camp avec le butin. */
 export function doitRentrer(b: Bande, jour: number, carte: CarteBrigands): boolean {
   if (b.camp === undefined || b.rentre || b.gardien) return false;
+  if (b.racine !== undefined) return b.tuile === b.cible && arracher(b, jour);
   if (carte.possede(b.tuile)) {
     b.pilleDepuis ??= jour;
     return jour - b.pilleDepuis >= CAMPS.pillage;

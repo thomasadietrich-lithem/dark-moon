@@ -104,6 +104,12 @@ import { campSur, campVide, changerCamp, etatVide, evasion, jourDesCamps, poserC
 import { avancerEnvoi, escouadeEnvoyee, type EnvoiEcrit } from "./core/envoi";
 import { lirePiste, trace, type EtatPiste } from "./core/piste";
 import { dessinerPiste } from "./render/piste";
+import { avancerFamilles, enFuite, famillesNeuves } from "./core/familles";
+import { lireLandes, racineNeuve, toutVole, voleurs } from "./core/racine";
+import { scenarioSelon } from "./core/fin_selon";
+import { dessinerFamilles } from "./render/familles";
+import { BARRIERE } from "./data/maladie";
+import { RACINE } from "./data/brigands";
 import { BRIGANDS, type CampEcrit } from "./data/brigands";
 import { avancerEscorte, departEscorte, escortee, regionCharrette, regionDevant } from "./core/escorte";
 import { ESCORTE } from "./data/escorte";
@@ -3131,6 +3137,7 @@ function draw(): void {
       rappelHiver();
       astuces.maj(Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert || apresAnnonce, horloge.enPause);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
+      finSelonSort();
       const eo = etatObjectifs();
       const oc = OBJECTIFS[jeu.objectif];
       if (oc && jeu.objDebut[oc.id] === undefined) {
@@ -3372,6 +3379,7 @@ function draw(): void {
     dessinerAbimees(ctx, t);
     dessinerLieux(ctx);
     if (jeu.piste && OBJECTIFS[jeu.objectif]?.id === jeu.piste.objectif) dessinerPiste(ctx, Object.entries(jeu.piste.pas).map(([r, pas]) => { const [x, y] = map.centreEcran(Number(r), cam), q = trace(pas); return { x, y, texte: tr(TEXTES_PISTE[q][0]), fraiche: q === "fraiche" }; }));
+    dessinerFuyards(t);
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
@@ -4056,7 +4064,9 @@ const replisBrigands = (): number | undefined => (SC as { replis_brigands?: numb
 /** D426, D427 : caisses lâchées, camps battus, raids chassés ou rentrés, nouveaux raids. */
 function brigandsDuJour(): void {
   const B = jeu.bataille, nouvelles = B.nouvelles.splice(0);
+  sacsDeRacine(nouvelles);
   for (const n of nouvelles) {
+    if (n.racine !== undefined) continue;
     if (n.quoi === "fuite") journal.ajouter("info", tr("Brigands en fuite"), tr("Ils lâchent une caisse de nourriture."));
     if (n.quoi === "fuite" || (n.quoi === "battue" && n.butin > 0)) jeu.caisses.push({ stock: "nourriture", gain: Math.max(BRIGANDS.caisse.base + BRIGANDS.caisse.parCrane * n.cranes, Math.round(n.butin)), x: NaN, y: NaN, tuile: n.tuile, butin: true, pose: horloge.jour, clignote: false });
   }
@@ -4110,6 +4120,106 @@ const TEXTES_PISTE = {
   ancienne: ["Vieilles traces", "De vieilles traces de charrettes : le camp est plus loin."],
   aucune: ["Aucune trace", "Aucune trace de charrette : le camp est loin d'ici."],
 } as const;
+
+/** Campagne 2, « Le dernier village » : le sort du village choisit la fin du chapitre, une fois pour toutes. */
+function finSelonSort(): void {
+  if (!SC.fin_selon) return;
+  const s = (jeu.sortFin ??= jeu.maladie?.sorts[SC.fin_selon.region]), sc = scenarioSelon(SC, () => s);
+  if (sc === SC) return;
+  SC = sc;
+  chargerObjectifs(SC);
+  for (const it of jeu.objAjoutes ?? []) insererObjectif(it);
+}
+const escouadePosee = (id: number): boolean => jeu.escouades.some((e) => e.vers === undefined && e.tuile === id);
+/** Campagne 2 : squelettes devant la barrière, familles enfuies, voleurs de racine. */
+function campagne2DuJour(): void {
+  const B = jeu.bataille, jour = horloge.jour, m = mesureEnCours() as { type?: string; departs?: number[]; attaques?: string[]; but?: number; sorties?: number[] } | undefined;
+  const bar = (SC.attaques ?? []).find((a) => a.but === "barriere"), bb = bar && B.bandes.find((b) => b.pv > 0 && b.id === jeu.bandesEcrites?.[bar.id]);
+  if (bar && bb && jeu.maladie && !jeu.maladie.pertes?.[bar.tuile]) {
+    if (B.combatSur(bar.tuile)) jeu.barriere = Math.max(jeu.barriere ?? jour, jour - BARRIERE.tient + 1);
+    else if (jour - (jeu.barriere ??= jour) >= BARRIERE.tient) {
+      (jeu.maladie.pertes ??= {})[bar.tuile] = 1;
+      son.jouer("alarme");
+      journal.ajouter("alerte", tr("Barrière passée"), tr("Un malade du village est mort. Le village ouvrira plus tard."));
+    }
+  }
+  if (m?.type === "familles" && !jeu.familles) {
+    jeu.familles = famillesNeuves(m.departs ?? [], jour);
+    journal.ajouter("alerte", tr("Trois familles en fuite"), tr("Envoyez l'escouade dans leur région. Là où une famille reste longtemps, la région tombe malade."));
+  }
+  if (jeu.familles && enFuite(jeu.familles).length) {
+    const terres = [...map.statuts].filter(([id, st]) => st === "possede" && id !== map.citadelle).map(([id]) => id);
+    for (const f of avancerFamilles(jeu.familles, jour, {
+      voisins: graphe.voisins, distance: graphe.distance, terres, gardee: escouadePosee, aNous: graphe.possede, alea: () => jeu.alea(),
+      evitee: (id) => id === map.citadelle || map.caseDEau(id) || ennemiSur(id) || maladie.infectee(id) || jeu.cendres?.[id] !== undefined || escouadePosee(id),
+    })) {
+      if (f.type === "malade") maladie.infecterRegion(f.region);
+      else { son.jouer("revendication", 0.8); journal.ajouter("info", tr("Famille rattrapée"), tr("Vos soldats la ramènent aux soins de la guérisseuse Hersende.")); }
+    }
+  }
+  racineDuJour(m, B, jour);
+}
+function racineDuJour(m: { type?: string; attaques?: string[]; but?: number; departs?: number[]; sorties?: number[] } | undefined, B: typeof jeu.bataille, jour: number): void {
+  if (m?.type === "garder_landes" && m.attaques) {
+    const R = (jeu.racine ??= racineNeuve());
+    for (const x of lireLandes(R, m.attaques, (a) => jeu.bandesEcrites?.[a], B.bandes)) {
+      if (x.issue === "volee") { son.jouer("alarme"); journal.ajouter("alerte", tr("Racine volée"), tr("Un voleur s'enfuit avec un sac. Battez-le avant qu'il quitte la plaine.")); }
+      else journal.ajouter("info", tr("Lande gardée"), tr("Les hommes payés n'ont rien pris ici."));
+    }
+    // tout est perdu : ils reviennent, des deux côtés
+    if (toutVole(R, m.attaques) && !voleurs(B.bandes).length) {
+      R.vide ??= jour;
+      if (jour - R.vide >= RACINE.retour) {
+        R.vide = undefined;
+        R.issues = {};
+        for (const a of m.attaques) { delete jeu.bandesEcrites?.[a]; (jeu.attaquesEcrites ??= {})[a] = jour; }
+      }
+    }
+  }
+  if (m?.type === "reprendre_racine") {
+    const R = (jeu.racine ??= racineNeuve());
+    R.reprisDebut ??= R.repris;
+    const reste = (m.but ?? 1) - (R.repris - R.reprisDebut), sorties = m.sorties ?? [];
+    if (voleurs(B.bandes).length || reste <= 0) R.vide = undefined;
+    else if (jour - (R.vide ??= jour) >= RACINE.depart) {
+      const libre = (r: number): boolean => map.statuts.get(r) !== "possede" && !map.fermees.has(r) && !map.caseDEau(r) && !ennemiSur(r) && !jeu.escouades.some((e) => (e.vers ?? e.tuile) === r);
+      let partis = 0;
+      for (const [k, d] of (m.departs ?? []).entries()) {
+        const depart = partis < reste ? [d, ...graphe.voisins(d)].find((r) => r !== sorties[k] && libre(r)) : undefined;
+        if (depart === undefined) continue;
+        partis++;
+        const b = B.ajouterBande("brigands", RACINE.cranes, depart, jour);
+        Object.assign(b, { butFixe: true, but: "cible", cible: depart, corrompt: false, camp: "racine", racine: 1, rentre: true, origine: sorties[k], retour: sorties[k], retourA: jour + RACINE.depart, replisMax: 0 });
+      }
+      if (partis) {
+        son.jouer("alarme");
+        journal.ajouter("alerte", tr("Voleurs de racine"), tr("Chacun emporte un sac, par un chemin différent. Battez-les avant qu'ils quittent la plaine."));
+      }
+    }
+  }
+  // un sac se suit à la trace : la région où passe le voleur se découvre
+  for (const b of B.bandes) if (b.racine !== undefined && b.pv > 0 && map.hidden.has(b.tuile) && !map.fermees.has(b.tuile)) map.setHidden(b.tuile, false);
+}
+/** Sac de racine repris (bande battue ou en fuite), ou perdu (sortie de la plaine). */
+function sacsDeRacine(l: { quoi: string; racine?: 0 | 1 }[]): void {
+  for (const n of l) {
+    if (n.racine !== 1) continue;
+    if (n.quoi === "rentree") { journal.ajouter("alerte", tr("Voleur échappé"), tr("Il a quitté la plaine avec son sac.")); continue; }
+    (jeu.racine ??= racineNeuve()).repris++;
+    if (jeu.maladie) jeu.maladie.remedes += RACINE.remedes;
+    journal.ajouter("info", tr("Sac de racine repris"), tr("La guérisseuse Hersende en tire un remède."));
+  }
+}
+function dessinerFuyards(t: number): void {
+  const l = enFuite(jeu.familles);
+  if (!l.length || OBJECTIFS[jeu.objectif]?.id !== "final") return;
+  dessinerFamilles(ctx, l.map((f) => {
+    const a = map.centreEcran(f.region, cam), b = f.vers === undefined ? a : map.centreEcran(f.vers, cam);
+    const u = f.vers === undefined ? 0 : Math.min(1, Math.max(0, (horloge.jour - f.depart!) / (f.arrivee! - f.depart!)));
+    const cachee = map.hidden.has(f.region);
+    return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, cachee, gauche: b[0] < a[0], marche: f.vers !== undefined, texte: tr(cachee ? "Traces d'une famille" : "Famille malade") };
+  }), t, cam.zoom);
+}
 
 /** D442 : une escouade libre peut-elle partir pour ce choix ? */
 function escouadePourEnvoi(v: EnvoiEcrit) {
@@ -4689,6 +4799,7 @@ function combats(): void {
       if (a.quand === "lune_sang" && (SANG_DATE.ajout ? jeu.lunesEcrites ?? 0 : jeu.lunesSang) >= rang && map.sang && map.nuit > 0.5) jeu.attaquesEcrites[a.id] = horloge.jour;
       continue;
     }
+    if (a.si_sort && a.si_sort !== jeu.sortFin) { jeu.attaquesEcrites[a.id] = -1; continue; }
     if (horloge.jour < etat + (a.delai_jours ?? 0)) continue;
     // D97 (« Avant eux ») : le joueur est arrivé le premier, la bande renonce
     if ((a as { si_libre?: boolean }).si_libre && map.statuts.get(a.tuile) === "possede") { jeu.attaquesEcrites[a.id] = -1; continue; }
@@ -4749,6 +4860,13 @@ function combats(): void {
       if (a.but === "case_ressource") {
         const vise = caseRessourceProche(a.tuile);
         if (vise !== null) { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
+      }
+      if (a.vise !== undefined) { b.but = "cible"; b.cible = a.vise; }
+      if ((a.but as string) === "barriere") { b.but = "cible"; b.cible = depart; journal.ajouter("alerte", tr("Squelettes devant la barrière"), tr("S'ils la passent, un malade du village mourra. Envoyez l'escouade.")); }
+      // campagne 2 : deux bandes de voleurs, une par lande ; chacune repart par `sortie` avec son sac
+      if ((a.but as string) === "racine") {
+        Object.assign(b, { but: "cible", cible: a.vise, camp: "racine", racine: 0, origine: a.sortie, replisMax: 0 });
+        journal.ajouter("alerte", tr("Les hommes payés reviennent"), tr("Ils marchent sur une Herboristerie pour arracher la racine."));
       }
       // D441 : retranchée sur sa région, qu'elle regagne toujours ; seule « Provoquer » l'en fait sortir
       if ((a.but as string) === "garder") { b.but = "cible"; b.cible = b.retranchee = depart; journal.ajouter("alerte", tr("Bande retranchée"), tr("Trop forte sur son pont. Placez l'escouade en face, puis touchez la bande et « Provoquer ».")); }
@@ -4911,6 +5029,7 @@ function combats(): void {
   brigandsDuJour();
   escorteDuJour();
   envoisDuJour();
+  campagne2DuJour();
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
   if (jeu.escouades.some((e) => e.demiTour)) {
     const pos = positions();
@@ -6080,6 +6199,9 @@ function scenario(): void {
     else if (k.objectif) {
       const t = (k.moment === "fin" ? jeu.objFin : jeu.objDebut)[k.objectif === "_fin" ? "final" : k.objectif];
       if (t !== undefined) j = t + (k.delai_jours ?? 0);
+      // le village fermé a perdu un malade : il ouvre plus tard
+      const v = (k as { retard_si_perte?: number }).retard_si_perte;
+      if (j !== undefined && v !== undefined && jeu.maladie?.pertes?.[v]) j += BARRIERE.retard;
     }
     if (j !== undefined && jour >= j) return alerterEvenement(k.id, `${tr("Événement")} · ${dateTexte(jour)}`);
   }
@@ -6508,6 +6630,7 @@ function etatGuide(): EtatGuide {
   const ii = jeu.incendieVise;
   return {
     escorte: escorteGuide(),
+    familles: enFuite(jeu.familles).map((f) => f.vers ?? f.region), voleurs: voleurs(jeu.bataille.bandes).map((b) => b.tuile),
     camps: (jeu.brigands?.camps ?? []).filter((c) => c.etat === "debout").map((c) => c.region),
     regionCamp: (id) => jeu.brigands?.camps.find((c) => c.id === id && c.etat === "debout")?.region,
     citadelle: map.citadelle, cases: map.fiches,
@@ -6868,6 +6991,7 @@ function etatObjectifs(): EtatObjectif {
     butinEnRoute: jeu.bataille.bandes.some((b) => b.pv > 0 && b.camp !== undefined && !!b.rentre && (b.butin ?? 0) > 0),
     escorte: jeu.escorte && { rang: jeu.escorte.rang, arret: jeu.escorte.arret, perdue: jeu.escorte.repart !== undefined },
     campsVides: campsVides(),
+    famillesPrises: (jeu.familles?.liste ?? []).filter((f) => f.prise).length, racine: jeu.racine, voleurs: voleurs(jeu.bataille.bandes).length,
     campDecouvert: (id: string) => { const c = jeu.brigands?.camps.find((x) => x.id === id); return c ? !map.hidden.has(c.region) : campsVides().includes(id); },
     piste: jeu.piste?.derniere !== undefined ? trace(jeu.piste.pas[jeu.piste.derniere]) : undefined,
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),

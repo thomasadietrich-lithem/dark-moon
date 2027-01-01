@@ -22,7 +22,8 @@ function objectifs(ou: string, sc: Pick<Scenario, "objectifs" | "objectif_final"
 const MALADES = [8, 10];
 /** Les cases des missions, ramenées sur la petite carte des essais (16 : sous la brume ; 9 : à prendre). */
 const ramener = (o: Obj): Obj => (o.m?.type === "piege" ? { ...o, m: { ...o.m, region: 9, depuis: 2 } } : o.m?.type === "piste" ? { ...o, m: { ...o.m, regions: [16, 17] } } : o.m?.regions ? { ...o, m: { ...o.m, regions: MALADES } } : o.m?.type === "sort_village" ? { ...o, m: { ...o.m, region: MALADES[0] } } : o.m?.relier !== undefined ? { ...o, m: { ...o.m, relier: 3 } } : { ...o, m: o.m?.region === undefined ? o.m : { ...o.m, region: o.m.type === "lieu" ? 16 : o.m.type === "renover_lieu" ? 3 : 9 } });
-const CAMPAGNE = [...MISSIONS, ...CAMPAGNE_2].flatMap((s) => objectifs(`mission ${s.mission}`, s));
+const CAMPAGNE = [...MISSIONS, ...CAMPAGNE_2].flatMap((s) => [...objectifs(`mission ${s.mission}`, s),
+  ...(s.fin_selon ? [{ ou: `mission ${s.mission}, village brûlé`, id: "final", texte: s.fin_selon.brulee.texte, m: s.fin_selon.brulee.mesure }] : [])]);
 const LIBRES = TRAMES.flatMap((t) => objectifs(`partie libre ${t.id}`, t as never));
 const TIREES = Array.from({ length: 60 }, (_, g) => g + 1).flatMap((g) => objectifs(`graine ${g}`, genererPartie(g).scenario));
 const TOUS = [...CAMPAGNE, ...LIBRES, ...TIREES].map(ramener);
@@ -45,7 +46,7 @@ function monde(o: { age?: number; tout?: boolean; terres?: boolean; escouade?: b
     acquis: (t) => { const x = TECHNOS.find((y) => y.id === t)!; return x.ligne === "age" ? x.niveau <= age : !!o.tout && x.age <= age; },
     prevue: () => false, assezDeCases: () => terres, stock: () => 0,
     escouades: o.escouade ? [{ id: 1, tuile: 3, enMarche: false }] : [], escouadesPrevues: o.escouade ? 1 : 0, escouadesMax: age >= 2 ? 1 : 0,
-    choisie: o.choisie ? 1 : null, bande: () => o.bandes?.[0], bandes: o.bandes ?? [], attaqueDeLune: () => false, incendie: o.incendie, maillon: 9,
+    choisie: o.choisie ? 1 : null, bande: () => o.bandes?.[0], bandes: o.bandes ?? [], attaqueDeLune: () => false, incendie: o.incendie, maillon: 9, familles: [9, 16], voleurs: o.bandes ?? [],
     eclaireurEnRoute: false, taxePrete: true, escorte: { ici: 2, devant: 4, seule: true },
     // campagne 2 : 9 est la lande à mandragore
     mal: { infectees: MALADES, aPortee: () => true, assez: () => !!o.tout, rechutees: [8], soignee: () => false, landes: [{ id: 9, cueillette: false, prete: true }] },
