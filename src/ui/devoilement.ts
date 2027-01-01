@@ -4,6 +4,7 @@
  * au début ou à la fin d'un objectif, quand un événement est réglé, ou à une saison ; elle gigote alors et son astuce
  * « Nouveau : … » arrive. La partie libre allume tout, sans astuce de notion.
  */
+import { COMPTEUR_DEVOILE } from "../core/compteurs";
 import type { EtatDevoilement, RegleDevoilement } from "../data/scenarios/s01";
 
 /** Éléments de l'interface par élément de dévoilement. */
@@ -18,6 +19,8 @@ const DOM: Record<string, string[]> = {
 };
 
 export interface ContexteDevoilement {
+  /** D463 : ressources dont le compteur est dû (l'âge les ouvre et la carte en porte). */
+  compteurs?: ReadonlySet<string>;
   objDebut: Record<string, number>;
   objFin: Record<string, number>;
   evenementsFaits: string[];
@@ -84,6 +87,13 @@ export class Devoilement {
     const out: RegleDevoilement[] = [];
     for (const r of this.regles) {
       const a = r.allume;
+      // D463 : un compteur n'attend jamais un objectif quand l'âge ouvre déjà sa ressource
+      const du = COMPTEUR_DEVOILE[r.el];
+      if (du && r.depart !== "allume" && !this.allumes.includes(r.el) && c.compteurs?.has(du)) {
+        this.allumes.push(r.el);
+        out.push(r);
+        continue;
+      }
       if (!a || this.allumes.includes(r.el)) continue;
       const cle = a.objectif === "_fin" ? "final" : a.objectif;
       const parObjectif = cle !== undefined && (a.moment === "fin" ? c.objFin : c.objDebut)[cle] !== undefined;

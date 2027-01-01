@@ -34,6 +34,7 @@ import "./etoiles_choix.test";
 import "./delais.test";
 import "./reserves_hautes.test";
 import "./moralite.test";
+import "./compteurs.test"; // D463
 import "./place_lieu.test";
 import "./entree_melee.test";
 import "./chevauche.test";

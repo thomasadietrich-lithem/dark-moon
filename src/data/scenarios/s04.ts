@@ -1099,8 +1099,8 @@ export const S04: Scenario = {
    "el": "pierre",
    "depart": "cache",
    "allume": {
-    "objectif": "carriere",
-    "moment": "debut"
+    "objectif": "age3",
+    "moment": "fin"
    },
    "cibles": [
     "res_pie"

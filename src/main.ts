@@ -37,7 +37,8 @@ function evInfluence(id: string) {
 import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { EV_GENERIQUES } from "./data/scenarios/generiques";
 import { EV_PRODUCTION } from "./data/scenarios/production";
-import { moralite, valeurMorale, type ChoixMoral } from "./core/moralite";
+import { compteursDus } from "./core/compteurs";
+import { choixForce, moralite, valeurMorale, type ChoixMoral } from "./core/moralite";
 import { EV_RESERVES } from "./data/scenarios/reserves_hautes";
 import { DUREE_HAUTE, choisirHaute, suivreHautes, perteHaute, ECART_ACCIDENT, REMEDES_GARDES } from "./core/reserves_hautes";
 import { ACCIDENT_DEBUT, reparation, choisirAccident, type EffetProduction } from "./core/production_abimee";
@@ -3365,7 +3366,7 @@ function draw(): void {
       dessinerCibles(eo, t);
       // dévoilement : une notion s'allume (début / fin d'objectif, affaire réglée, saison) ; elle gigote et s'annonce
       const pls = prochaineLuneDeSang(horloge.jour);
-      for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits.filter((x) => !evtOuverts.has(x)), saison: saisonDu(horloge.jour), joursAvantLuneSang: pls === null ? null : pls - horloge.jour, attaquesApparues: Object.entries(jeu.attaquesEcrites ?? {}).filter(([, v]) => v === -1).map(([k]) => k) })) {
+      for (const r of dev.verifier({ compteurs: compteursDus(jeu.age, jeu.stocks, map.fiches.map((f) => f.ressource)), objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits.filter((x) => !evtOuverts.has(x)), saison: saisonDu(horloge.jour), joursAvantLuneSang: pls === null ? null : pls - horloge.jour, attaquesApparues: Object.entries(jeu.attaquesEcrites ?? {}).filter(([, v]) => v === -1).map(([k]) => k) })) {
         if (!r.sans_allumage) cibles.pousser(r.cibles ?? [], 10);
         astuces.ajouterNotions((r.astuces ?? []).map((a) => ({ ...a, cibles: r.sans_allumage ? [] : r.cibles ?? [] })));
         // C191 : fenêtre d'explication critique (influence en mission 2), jeu en pause jusqu'à « Compris »
@@ -3736,7 +3737,8 @@ function centrer(): void {
 
 /** État de l'économie pour la barre du bas et le menu économique. */
 function etatEco(): EtatEco {
-  const debloque = new Set<Stock>(STOCKS.filter((k) => AGE_STOCK[k] <= 1));
+  // D463 : sur téléphone, une case « non débloquée » disparaît ; l'âge suffit, sans attendre la première région de cette ressource
+  const debloque = new Set<Stock>([...STOCKS.filter((k) => AGE_STOCK[k] <= 1), ...compteursDus(jeu.age, jeu.stocks, map.fiches.map((f) => f.ressource))]);
   const batiments = Object.fromEntries(STOCKS.map((k) => [k, [] as { nom: string; niveaux: number[] }[]])) as EtatEco["batiments"];
   const ajoute = (k: Stock, nom: string, n: number) => {
     let b = batiments[k].find((x) => x.nom === nom);
@@ -5997,7 +5999,7 @@ function appliquerOption(e: Evenement, i: number): void {
   // C258 (Thomas, 2026-12-19 15 h 12) : ce qu'un choix rapporte (ou fait perdre) va aussi dans les notifications
   const recus: string[] = [];
   // D339 : le choix est gardé pour la fin de la partie
-  const vMorale = valeurMorale(e, i);
+  const vMorale = evenement && choixForce(e, i, evenement.fermees) ? 0 : valeurMorale(e, i); // D456 : un choix forcé ne compte pas
   const gardeMorale: ChoixMoral | null = vMorale ? { ev: e.id, o: i, jour: horloge.jour, v: vMorale, morts: (e.o[i][3] as { morts?: number } | undefined)?.morts, titre: e.t, option: e.o[i][0] } : null;
   if (gardeMorale) (jeu.choixMoraux ??= []).push(gardeMorale);
   // C569 (Thomas, 2026-12-22 11 h 13, « Oui, les deux ») : choix « ? » = une petite fenêtre dit ce qui est arrivé, avec

@@ -17,7 +17,20 @@ export function valeurMorale(e: Pick<Evenement, "id" | "o">, i: number): number 
   return MORALE[e.id]?.[i] ?? 0;
 }
 
-/** Score de 0 (impitoyable) à 100 (juste), 50 au départ ; null si aucun choix ne compte. */
+/**
+ * D456 (Thomas, 2027-01-01 17 h 32 : « avoir la possibilité d'être complètement impitoyable ou complètement juste ») : un
+ * choix dur pris quand toutes les sorties moins dures étaient grisées ne dit rien du joueur ; il ne compte pas.
+ */
+export function choixForce(e: Pick<Evenement, "id" | "o">, i: number, fermees: ReadonlySet<number>): boolean {
+  if (valeurMorale(e, i) >= 0) return false;
+  const douces = e.o.map((_, k) => k).filter((k) => valeurMorale(e, k) >= 0);
+  return douces.length > 0 && douces.every((k) => fermees.has(k));
+}
+
+/**
+ * Score de 0 (impitoyable) à 100 (juste), 50 au départ ; null si aucun choix ne compte. D456 : dès deux choix, tous du même
+ * bord, la jauge va jusqu'au bout ; un seul choix reste prudent.
+ */
 export function moralite(l: readonly ChoixMoral[] | undefined): Moralite | null {
   if (!l?.length) return null;
   const somme = l.reduce((n, c) => n + c.v, 0), total = l.reduce((n, c) => n + Math.abs(c.v), 0);
@@ -28,7 +41,7 @@ export function moralite(l: readonly ChoixMoral[] | undefined): Moralite | null 
   const autre = tri.find((c) => Math.sign(c.v) !== Math.sign(m[0].v));
   if (m.length === 3 && autre && !m.includes(autre) && m.every((c) => Math.sign(c.v) === Math.sign(m[0].v))) m[2] = autre;
   return {
-    score: Math.round(50 + (50 * somme) / (total + 1)),
+    score: Math.round(50 + (50 * somme) / (total + (l.length > 1 ? 0 : 1))),
     justes: l.filter((c) => c.v > 0).length, durs: l.filter((c) => c.v < 0).length, impitoyables: l.filter((c) => c.v <= -2).length,
     marquants: m.sort((a, b) => a.jour - b.jour),
   };

@@ -184,6 +184,8 @@ export class FenetreEvenement {
   ouvert = false;
   private let: HTMLDivElement | null = null;
 
+  /** D456 : options grisées (trop chères ou impossibles) de la dernière fenêtre ouverte. */
+  readonly fermees = new Set<number>();
   /** D419 : remèdes en réserve ; un choix qui en donne plus qu'il n'y en a est grisé. */
   remedes: () => number = () => Infinity;
   /** D442 : une escouade libre peut-elle partir pour ce choix ? */
@@ -205,6 +207,7 @@ export class FenetreEvenement {
   ouvrir(e: Evenement, sur: string, choisir: (i: number) => void, refermer?: () => void): void {
     this.ouvert = true;
     this.refermer = refermer ?? null;
+    this.fermees.clear();
     const r = this.root;
     r.innerHTML = "";
     const lv = Math.max(0, Math.min(3, e.usure ?? 0));
@@ -376,6 +379,7 @@ export class FenetreEvenement {
         b.insertAdjacentHTML("beforeend", mystere ? `<span class="fx mys">?</span>` : fx("p", eff));
       }
       b.disabled = !ok;
+      if (!ok) this.fermees.add(i);
       // deux temps (Thomas, 2026-12-17) : un premier clic choisit l'option, un second (ou « Confirmer ») la valide
       b.onclick = () => {
         if (this.direct || reac || choisie === i) {
