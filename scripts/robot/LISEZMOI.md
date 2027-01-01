@@ -35,7 +35,7 @@ règles sont vérifiées à chaque image. Résultat dans `dist/controle/` : `rap
 
 Un défaut nouveau bloque la mise en ligne. Cinq règles sont seulement « à relire », parce qu'elles dépendent aussi de la
 façon de jouer du robot : objectif rempli d'avance, objectif sans progrès, ennemis trop tardifs, temps trop calme,
-durée médiane hors de la cible de `cibles.json` (le passage rapide s'arrête à 450 jours : missions 4 et 5 jugées la nuit).
+durée médiane, textes lus, hors de la cible de `cibles.json` (le passage rapide s'arrête à 450 jours : missions 4 et 5 jugées la nuit).
 
 Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu'elle est gagnable.
 - **Parties libres perdues** (D420, accord de Thomas du 31/12) : une partie libre perdue au contrôle est rejouée trois fois par le même joueur, avec de petites hésitations. Encore perdue au moins deux fois : elle bloque. Sinon elle va en « À relire ». Un chapitre de campagne perdu bloque toujours.
@@ -43,6 +43,9 @@ Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu
 - **Trajets (C576)** : `npm run controle` vérifie aussi, sur les missions 1 à 5 et 6 parties libres, que les trajets d'escouade ne passent ni sur l'eau hors d'un pont, ni en barque sans la recherche, ni sous la brume, et suivent l'axe des ponts (4 px au plus). Un défaut bloque la mise en ligne. Code : scripts/robot/trajets.mjs.
 - **Tirages** (D190) : `npm run controle` lance 18 parties libres depuis le mode admin et l'écran des parties du jour ; la partie et le parchemin doivent être ceux de l'intrigue choisie.
 - **Croisements** (Thomas, 23/12 18 h 06) : `npm run controle` lance aussi des centaines de rencontres entre une escouade et une bande (face à face, case traversée, sens inverse, bande qui entre pendant le départ). Deux troupes qui se touchent sans combat bloquent la mise en ligne ; seul le repli d'un combat engagé est permis. Code : scripts/robot/croisements.mjs.
+
+- **Durée de chaque chapitre (D444)** : `npm run controle:durees` joue chaque chapitre écrit, campagne 2 comprise, trois fois en joueur moyen et trois fois en habile. La durée jugée est celle d'un joueur qui connaît les textes. Sous 85 % de la cible (`connus` dans `cibles.json`), la mise en ligne est bloquée. Un chapitre tout juste écrit sans cible fait échouer `npm test`. Dérogation : `derogations` dans `cibles.json`, accordée par Thomas seulement, avec une version de fin ; elle est écrite dans chaque rapport. On ne rallonge jamais un chapitre par une attente ou un objectif de remplissage. Code : durees.mjs.
+- **Campagne 2 (D444)** : `npm run controle:c2` la joue avec les mêmes règles que la campagne 1. Ne pas refaire ici les essais communs (trajets, rencontres, tirages) : le contrôle de la campagne 1 les fait.
 
 ## Ce qui est frustrant (D321)
 
