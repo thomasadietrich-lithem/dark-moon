@@ -429,6 +429,45 @@ Resources:
                   StringEquals:
                     "kms:ViaService": !Sub "ssm.${RegionJeux}.amazonaws.com"
 
+  # ---------- Utilitaire du bureau de Thomas (Outils LTH\TABLEAU_DE_BORD.bat), avec le code du telephone ----------
+  # Lit seulement le mot de passe du tableau de bord commun et l'adresse du tableau. Rien d'autre.
+  RoleBureau:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lth-deploiement-pilotage
+      Description: Utilitaire du bureau de Thomas - lire le mot de passe et l'adresse du tableau de bord commun (code du telephone obligatoire).
+      MaxSessionDuration: 3600
+      Tags: [{ Key: projet, Value: lth }]
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:user/lth-deployer" }
+            Action: sts:AssumeRole
+            Condition:
+              Bool:
+                "aws:MultiFactorAuthPresent": "true"
+      Policies:
+        - PolicyName: lire-le-tableau-commun
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: MotDePasse
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${RegionJeux}:${AWS::AccountId}:parameter/lth/pilotage/mot-de-passe"
+              - Sid: Dechiffrer
+                Effect: Allow
+                Action: kms:Decrypt
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    "kms:ViaService": !Sub "ssm.${RegionJeux}.amazonaws.com"
+              - Sid: Adresse
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub "arn:aws:cloudformation:${RegionJeux}:${AWS::AccountId}:stack/lth-pilotage/*"
+
   # ---------- Argent : un budget pour tout le compte, AVANT credits (lecons NeuroVision) ----------
   BudgetCompte:
     Type: AWS::Budgets::Budget
@@ -478,5 +517,7 @@ Outputs:
     Value: !GetAtt RoleMoonCrown.Arn
   RolePilotage:
     Value: !GetAtt RolePilotage.Arn
+  RoleBureau:
+    Value: !GetAtt RoleBureau.Arn
   Budget:
     Value: !If [ACourriel, "lth-compte-mensuel (avant credits)", "aucun : pas de courriel donne"]

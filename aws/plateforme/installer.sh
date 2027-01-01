@@ -127,7 +127,7 @@ rm -rf "$TMP"
 
 # --- 5. Preuves : on relit ce qui vient d'etre cree -------------------------------------------------------
 echo
-for r in lth-github-caveroller lth-github-mooncrown lth-github-pilotage; do
+for r in lth-github-caveroller lth-github-mooncrown lth-github-pilotage lth-deploiement-pilotage; do
   aws iam get-role --role-name "$r" --query 'Role.RoleName' --output text >/dev/null 2>&1 && vert "[ok] Role $r present" || stop "Role $r absent."
 done
 aws iam list-open-id-connect-providers --query 'OpenIDConnectProviderList[].Arn' --output text | grep -q token.actions.githubusercontent.com \
