@@ -2350,12 +2350,12 @@ function accueillir(tuile: number): void {
  */
 /** Cases à vous reliées à la citadelle à pied (terre et ponts), lacs reliés compris : la règle de « Isolée ». */
 /** D447 : route dont parle le chapitre, entière une fois son objectif rempli (voir src/data/routes_recit.ts). */
-function routeDuRecit(): { regions: number[]; entiere: boolean } | null {
+function routeDuRecit(): { regions: number[]; entiere: boolean; passages?: [number, number][] } | null {
   if (jeu.mode === "libre") return null;
   const r = ROUTES_RECIT[SC.id];
   if (!r) return null;
   const i = OBJECTIFS.findIndex((o) => o.id === r.objectif);
-  return { regions: r.regions, entiere: i >= 0 && jeu.objectif > i };
+  return { regions: r.regions, passages: r.passages, entiere: i >= 0 && jeu.objectif > i };
 }
 function relieesCitadelle(): Set<number> {
   const relais = (id: number): boolean => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id) && !map.caseDEau(id);

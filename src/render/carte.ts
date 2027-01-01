@@ -937,7 +937,7 @@ export class AnimatedMap {
     g.drawImage(this.pistesCalque, 0, 0, MW, MH);
   }
   /** D447 : route dont parle l'histoire (pavés gris), abîmée puis entière ; posée par main.ts, null sinon. */
-  routeRecit: { regions: number[]; entiere: boolean } | null = null;
+  routeRecit: { regions: number[]; entiere: boolean; passages?: [number, number][] } | null = null;
   private routeRecitPts: { cle: string; pts: [number, number][] } | null = null;
   private routeRecitCalque: HTMLCanvasElement | null = null;
   private routeRecitCle = "";
@@ -947,7 +947,7 @@ export class AnimatedMap {
     const cleT = r.regions.join(",") + "|" + this.ponts.length;
     if (this.routeRecitPts?.cle !== cleT) {
       const centre = (id: number): [number, number] => { const f = this.fiches[id]; return this.terreProche(f.x, f.y + 6, id) as [number, number]; };
-      this.routeRecitPts = { cle: cleT, pts: tracerRouteRecit(r.regions, this.ids, this.eau, this.ponts, MW, MH, centre) };
+      this.routeRecitPts = { cle: cleT, pts: tracerRouteRecit(r.regions, this.ids, this.eau, this.ponts, MW, MH, centre, r.passages) };
       this.routeRecitCle = "";
     }
     const K = 2;
