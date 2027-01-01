@@ -134,7 +134,7 @@ import { croixJauge, dessinerJauge } from "./render/jauges";
 import { armesGardees } from "./core/armes";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
-import { placesDeuxBandes } from "./render/deux_bandes";
+import { placesDeuxBandes, placesPlusieurs } from "./render/deux_bandes";
 import { EntreesMelee, departCamp, eauSurLigne, type Chemin } from "./render/entree_melee";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
@@ -728,6 +728,7 @@ const FONDU_BANDE = 0.6;
 /** D446 : jours avant qu'un raid se montre dans son camp, le temps que la garde s'écarte (son départ s'annonce 4 jours). */
 const RAID_SORT = 1.8;
 const PLACES_PAIRE = new Map<string, ReturnType<typeof placesDeuxBandes>>();
+const PLACES_GROUPE = new Map<string, ReturnType<typeof placesPlusieurs>>();
 
 /** Escouade choisie (on l'a touchée) : la prochaine case touchée devient sa destination. */
 let escouadeChoisie: number | null = null;
@@ -7643,7 +7644,7 @@ const routeVue = new Map<number, string | undefined>();
 /** Les numéros de bande repartent de 1 à chaque partie : rien de l'affichage d'une partie ne doit rester pour la suivante. */
 function oublierBandesVues(): void {
   for (const m of [reposBandes, fonduBandes, fonduT, vueEn, derniereA, derniereE, glisseE, annonceFront, routeVue]) m.clear();
-  entreesMelee.vider(); PLACES_PAIRE.clear();
+  entreesMelee.vider(); PLACES_PAIRE.clear(); PLACES_GROUPE.clear();
   bandesVues.clear();
 }
 let tGlisse = 0, jGlisse = 0;
@@ -7996,12 +7997,16 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   // encore dans son camp, à côté de la garde : les deux se partagent la région, et le raid se met du côté où il part (ou
   // d'où il revient)
   const passage = new Map<number, { id: number; autre: number }>();
+  const faite = (b: Bande) => (b.depart === undefined || b.arrivee === undefined ? 0 : (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart));
+  const part = (b: Bande) => b.vers !== undefined && b.vers !== b.tuile;
   for (const b of libres) {
-    if (b.vers === undefined || b.vers === b.tuile) continue;
-    const reste = (t: number) => libres.some((o) => o !== b && o.tuile === t && (o.vers === undefined || o.vers === t));
-    const p = b.depart === undefined || b.arrivee === undefined ? 0 : (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart);
-    if (p < 0.6 && reste(b.tuile)) { (parCase.get(b.tuile) ?? []).push(b.id); passage.set(b.tuile, { id: b.id, autre: b.vers }); }
-    else if (reste(b.vers)) passage.set(b.vers, { id: b.id, autre: b.tuile });
+    if (!part(b)) continue;
+    // encore là : elle y reste, ou n'en est pas sortie (plusieurs peuvent partir à la fois, contrôle 0.0.476)
+    if (faite(b) < 0.6 && libres.some((o) => o !== b && o.tuile === b.tuile && (!part(o) || faite(o) < 0.6))) {
+      if (!parCase.has(b.tuile)) parCase.set(b.tuile, []);
+      parCase.get(b.tuile)!.push(b.id);
+      passage.set(b.tuile, { id: b.id, autre: b.vers! });
+    } else if (libres.some((o) => o !== b && o.tuile === b.vers && !part(o))) passage.set(b.vers!, { id: b.id, autre: b.tuile });
   }
   const place = (b: { id: number }, tuile: number): [number, number] => {
     const ids = (parCase.get(tuile) ?? [b.id]).slice().sort((u, v) => u - v);
@@ -8020,6 +8025,13 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       let L = PLACES_PAIRE.get(cle);
       if (!L) PLACES_PAIRE.set(cle, L = placesDeuxBandes([x, y], [f.x, f.y], (u, v) => map.regionAt(u, v) === tuile && !map.surEau(u, v)));
       return horsBrume(...map.terreProche(...(b.id === m.id ? L.passe : L.reste), tuile), tuile);
+    }
+    if (n > 2) {
+      const ou = ids.map((id) => { const o = libres.find((q) => q.id === id)!; return !part(o) ? undefined : o.vers === tuile ? o.tuile : o.vers; });
+      const cle = `${tuile},${ids.map((id, k) => `${id}>${ou[k] ?? ""}`).join()},${map.gele ? 1 : 0}`;
+      let L = PLACES_GROUPE.get(cle);
+      if (!L) PLACES_GROUPE.set(cle, L = placesPlusieurs([x, y], ou.map((t) => (t === undefined ? undefined : [map.fiches[t].x, map.fiches[t].y])), (u, v) => map.regionAt(u, v) === tuile && !map.surEau(u, v)));
+      return horsBrume(...map.terreProche(...L[i], tuile), tuile);
     }
     const a = (tuile % 7) * 0.9 + (i * Math.PI * 2) / n;
     return horsBrume(...map.terreProche(x + Math.cos(a) * 30, y + Math.sin(a) * 20, tuile), tuile);
@@ -8045,7 +8057,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // D446 (contrôle 0.0.475, mission 8) : deux bandes dans une même région, l'une annonce son départ : elle aussi se met
     // de côté, à allure de marche, au lieu de garder la place où l'autre vient se ranger
     const pose = reposBandes.get(b.id);
-    if (pose && b.vers !== undefined && b.depart !== undefined && jour < b.depart && passage.get(b.tuile)?.id === b.id) {
+    if (pose && b.vers !== undefined && b.depart !== undefined && jour < b.depart && passage.has(b.tuile) && (parCase.get(b.tuile)?.length ?? 0) > 1) {
       const but = place(b, b.tuile), dist = Math.hypot(but[0] - pose[0], but[1] - pose[1]);
       if (dist > 0.5 && dist <= GLISSE_MAX) {
         const k = Math.min(1, (djGlisse * 25 + dtGlisse * 6) / dist);
