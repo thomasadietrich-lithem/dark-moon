@@ -95,6 +95,7 @@ import { guider, mesureDe, viserBande, type EtatGuide, type Guide, type MesureGu
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
+import { ROUTES_RECIT } from "./data/routes_recit";
 import { WidgetObjectif } from "./ui/objectif";
 import type { GainFete } from "./ui/fete";
 import { AlerteFamine } from "./ui/alerte";
@@ -2387,6 +2388,72 @@ function accueillir(tuile: number): void {
  * sert pas de passage. Les cases à vous qu'on n'atteint pas sont isolées : rien n'y avance, tout reprend au retour.
  */
 /** Cases à vous reliées à la citadelle à pied (terre et ponts), lacs reliés compris : la règle de « Isolée ». */
+/** D447 : route dont parle le chapitre, entière une fois son objectif rempli (voir src/data/routes_recit.ts). */
+type RouteAffichee = { regions: number[]; entiere: boolean; passages?: [number, number][] };
+/** D447 : routes en pierre à dessiner (chapitre : trajet écrit ; partie libre : Hautecombe et la vieille route). */
+function routeDuRecit(): RouteAffichee[] {
+  if (jeu.mode === "libre") return routesLibres();
+  const r = ROUTES_RECIT[SC.id];
+  if (!r) return [];
+  const i = OBJECTIFS.findIndex((o) => o.id === r.objectif);
+  return [{ regions: r.regions, passages: r.passages, entiere: i >= 0 && jeu.objectif > i }];
+}
+/** Plus court chemin de régions (voisins à pied, sans lac), limité à `permis` s'il est donné. */
+function cheminRegions(de: number, a: number, permis?: Set<number>): number[] | null {
+  const prec = new Map<number, number>([[de, -1]]), file = [de];
+  while (file.length) {
+    const u = file.shift()!;
+    if (u === a) break;
+    for (const v of map.voisinsTerre(u)) {
+      if (prec.has(v) || map.fiches[v]?.biome === "lac" || (permis && !permis.has(v))) continue;
+      prec.set(v, u); file.push(v);
+    }
+  }
+  if (!prec.has(a)) return null;
+  const out: number[] = [];
+  for (let v = a; v !== -1; v = prec.get(v)!) out.push(v);
+  return out.reverse();
+}
+/** Mémoire des routes des parties libres, remise à zéro à chaque nouvelle partie (objet SC différent). */
+let routeLibre: { sc: unknown; hautecombe?: number[]; relie?: boolean; village?: number[] } = { sc: null };
+function routesLibres(): RouteAffichee[] {
+  if (routeLibre.sc !== SC) routeLibre = { sc: SC };
+  const region = (id: string): number | undefined => {
+    const m = (SC.objectifs.find((o) => o.id === id)?.mesure ?? {}) as { region?: number; relier?: number };
+    return typeof m.region === "number" ? m.region : typeof m.relier === "number" ? m.relier : undefined;
+  };
+  const cit = map.citadelle;
+  // « Deux moitiés » : la route suit nos régions de la citadelle à Hautecombe ; entière tant qu'elles sont reliées
+  const H = region("dm_route");
+  if (H !== undefined && cit >= 0) {
+    const reliees = relieesCitadelle();
+    const garde = routeLibre.hautecombe;
+    if (reliees.has(H)) {
+      if (!routeLibre.relie || !garde || !garde.every((r) => reliees.has(r))) routeLibre.hautecombe = cheminRegions(cit, H, reliees) ?? garde;
+      routeLibre.relie = true;
+    } else if (routeLibre.relie) routeLibre.relie = false; // lien perdu : on garde le dernier chemin, abîmé
+    if (routeLibre.hautecombe && routeLibre.hautecombe.length >= 2 && (routeLibre.relie || garde)) return [{ regions: routeLibre.hautecombe, entiere: !!routeLibre.relie }];
+    // avant la première liaison : deux bouts abîmés, à la citadelle et à Hautecombe, jamais de tracé entre les deux
+    const p = cheminRegions(cit, H);
+    if (!p || p.length < 5) return [];
+    return [{ regions: [p[0], p[1]], entiere: false }, { regions: [p[p.length - 1], p[p.length - 2]], entiere: false }];
+  }
+  // « Le village » : la vieille route citadelle, relais, Orsange, montrée jusqu'à la première région encore dans la brume,
+  // abîmée jusqu'à ce qu'Orsange soit revendiqué
+  const R = region("vi_relais"), O = region("vi_orsange");
+  if (R !== undefined && O !== undefined && cit >= 0) {
+    if (!routeLibre.village) {
+      const a = cheminRegions(cit, R), b = cheminRegions(R, O);
+      routeLibre.village = a && b ? [...a, ...b.slice(1)] : [];
+    }
+    const v = routeLibre.village;
+    const k = v.findIndex((r) => map.hidden.has(r));
+    const vus = k < 0 ? v : v.slice(0, k);
+    // entière une fois Orsange revendiqué (objectif vi_retour), comme les routes des chapitres
+    return vus.length >= 2 ? [{ regions: vus, entiere: map.statuts.get(O) === "possede" }] : [];
+  }
+  return [];
+}
 function relieesCitadelle(): Set<number> {
   const relais = (id: number): boolean => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id) && !map.caseDEau(id);
   const vu = new Set<number>([map.citadelle]);
@@ -2896,6 +2963,7 @@ function draw(): void {
     }
     map.peintures = peintures;
     map.pistesDe = map.tuilesPeintes;
+    map.routeRecit = routeDuRecit();
     // pleine lune sans bois : les feux de la citadelle s'éteignent, la peur monte, une fois par nuit (Thomas, 2026-12-17)
     const sansFeu = map.nuit > 0.5 && jeu.stocks.bois < 1;
     map.sansFeu = sansFeu && map.citadelle >= 0 ? peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0, centreCase(map.citadelle)) : null;
