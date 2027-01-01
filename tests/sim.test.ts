@@ -230,12 +230,12 @@ test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async 
   assert.equal(etoilesFin(ref5 * 1.19, 10, 0, 0, ref5), 5);
   assert.equal(etoilesFin(ref5 * 1.3, 10, 0, 0, ref5), 4);
   assert.equal(etoilesFin(ref5 * 1.5, 10, 0, 0, ref5), 3);
-  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 495);
+  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 510);
   // Peur qui s'emballe (Thomas, 2026-12-23) : pas en missions 1 et 2, +3 / +6 / +9 par mois après 1,5 × la référence
   const { seuilEmballement, peurEmballement, pasEmballement } = await import("../src/core/sablier");
   assert.equal(seuilEmballement("campagne", 2, []), null);
   assert.equal(seuilEmballement("campagne", 5, []), Math.round(ref5 * 1.5));
-  assert.equal(seuilEmballement("libre", 1, ["pp_ferme"]), Math.round(495 * 1.5));
+  assert.equal(seuilEmballement("libre", 1, ["pp_ferme"]), Math.round(510 * 1.5));
   assert.equal(pasEmballement(100, 315), 0);
   assert.equal(pasEmballement(315, 315), 1);
   assert.equal(peurEmballement(3), 3);

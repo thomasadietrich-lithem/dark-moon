@@ -1,6 +1,6 @@
 {
  "id": "partage",
- "revision": 5,
+ "revision": 6,
  "famille": "etendre",
  "rythme": "crescendo",
  "titre": "Le partage",
@@ -8,32 +8,60 @@
  "regle": "S'étendre vite, partout, avec trop peu de soldats. Chaque région prise compte pour le partage et ouvre une frontière de plus à défendre.",
  "depart": {
   "age": [
-   2,
-   3
+   4,
+   4
   ],
+  "exigences": 2,
   "stocks": {
-   "or": 40,
-   "bois": 20,
-   "nourriture": 30
+   "or": 60,
+   "bois": 25,
+   "nourriture": 30,
+   "argile": 10,
+   "pierre": 5,
+   "fer": 3
   },
+  "habitants": 25,
   "influence": {
    "a": 30,
    "m": 25,
    "c": 25
   },
   "peur": 25,
+  "recherches": [
+   "troupes2"
+  ],
   "cases": [
    {
     "min": 1,
     "ressources": [
      "bois"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "argile"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "elevage"
     ]
    },
    {
     "min": 1,
     "ressources": [
-     "nourriture",
-     "elevage"
+     "pierre"
     ]
    }
   ]
@@ -97,15 +125,30 @@
   },
   {
    "id": "pa_regions",
-   "texte": "Tenir onze régions pour le partage, citadelle comprise",
+   "texte": "Tenir treize régions pour le partage, citadelle comprise",
    "categorie": "ter",
    "difficulte": 3,
    "mesure": {
     "type": "regions",
-    "but": 11
+    "but": 13
    },
    "action_attendue": "revendication",
-   "ampleur": "projet"
+   "ampleur": "projet",
+   "gain": {
+    "or": 40
+   }
+  },
+  {
+   "id": "pa_age",
+   "texte": "Passer à l'Âge V, pour mériter le domaine du vieux seigneur",
+   "categorie": "soc",
+   "difficulte": 3,
+   "mesure": {
+    "type": "age",
+    "but": 5
+   },
+   "action_attendue": "recherche",
+   "ampleur": "etape"
   },
   {
    "id": "pa_pillards",
@@ -789,7 +832,6 @@
   "Le vieux seigneur est mort sans enfant. Son domaine ira à celui qui en tiendra assez de régions le jour du partage. Vous avez peu d'hommes, et beaucoup de frontières.": "The old lord died childless. His domain will go to whoever holds enough of its regions on the day of the sharing. You have few men, and many borders.",
   "La pierre du vieux seigneur": "The Old Lord's Stone",
   "Revendiquer la pierre du vieux seigneur, qui marque le bord du domaine": "Claim the old lord's stone, which marks the edge of the estate",
-  "Tenir onze régions pour le partage, citadelle comprise": "Hold eleven regions for the sharing, citadel included",
   "Détruire la bande qui attaque vos frontières": "Destroy the band attacking your borders",
   "Détruire la bande qui marche sur la citadelle avant le partage": "Destroy the band marching on the citadel before the sharing",
   "Vous avez fait couper la main du fermier Baudouin. Il ne peut plus labourer, et ses enfants mendient.": "You had Farmer Baudouin's hand cut off. He can no longer plough, and his children beg.",
@@ -850,6 +892,8 @@
   "L'arpenteur a mesuré les champs devant témoins. Votre voisin vous salue de nouveau, par-dessus la haie.": "The surveyor measured the fields before witnesses. Your neighbour greets you again over the hedge.",
   "Vous avez laissé faire l'arpenteur. Il a vendu ses grands pas à votre voisin, et vous avez perdu un chemin.": "You let the surveyor decide. He sold his long strides to your neighbour, and you lost a path.",
   "Agrandir la réserve de bois jusqu'à 80, avant de vous étendre": "Enlarge the wood store to hold 80, before you expand",
-  "Lever une taxe d'urgence, pour payer l'arpenteur": "Raise an emergency tax, to pay the surveyor"
+  "Lever une taxe d'urgence, pour payer l'arpenteur": "Raise an emergency tax, to pay the surveyor",
+  "Passer à l'Âge V, pour mériter le domaine du vieux seigneur": "Reach Age V, to earn the old lord's estate",
+  "Tenir treize régions pour le partage, citadelle comprise": "Hold thirteen regions for the sharing, citadel included"
  }
 }

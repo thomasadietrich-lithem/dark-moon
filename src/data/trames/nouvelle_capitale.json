@@ -1,0 +1,1056 @@
+{
+ "id": "nouvelle_capitale",
+ "revision": 1,
+ "famille": "gouverner",
+ "rythme": "etapes",
+ "titre": "La nouvelle capitale",
+ "synopsis": "La capitale est tombée en une nuit. Ses survivants marchent vers votre ville et vous demandent de prendre sa place. Les squelettes qui l'ont détruite les suivent.",
+ "regle": "Le fer vient d'une Forge à bâtir sur le gisement. Loger les nobles rapporte de l'or pour l'Âge V, loger tout le monde apaise la ville.",
+ "depart": {
+  "age": [
+   4,
+   4
+  ],
+  "exigences": 2,
+  "stocks": {
+   "or": 60,
+   "bois": 25,
+   "nourriture": 30,
+   "argile": 10,
+   "pierre": 5
+  },
+  "habitants": 25,
+  "influence": {
+   "a": 35,
+   "m": 28,
+   "c": 25
+  },
+  "peur": 25,
+  "recherches": [
+   "troupes2"
+  ],
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "argile"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "elevage"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "pierre"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "filon",
+   "anneau": [
+    1,
+    6
+   ],
+   "ressources": [
+    "fer"
+   ],
+   "possede": false,
+   "nom": "Le gisement de fer du roi"
+  },
+  {
+   "id": "camp",
+   "anneau": [
+    3,
+    7
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@filon"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "nc_filon",
+   "texte": "Revendiquer le gisement de fer du roi",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede",
+    "region": "@filon"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "etape"
+  },
+  {
+   "id": "nc_forge",
+   "texte": "Construire une Forge sur le gisement, pour armer la ville",
+   "categorie": "bat",
+   "difficulte": 2,
+   "mesure": {
+    "type": "construit",
+    "id": "mine",
+    "but": 1
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
+   "id": "nc_garder",
+   "texte": "Garder 20 /f ou plus pendant deux mois, pour le convoi de la capitale",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "garder",
+    "ressource": "nourriture",
+    "but": 20,
+    "jours": 60
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape",
+   "gain": {
+    "or": 40
+   }
+  },
+  {
+   "id": "nc_age",
+   "texte": "Passer à l'Âge V, pour devenir la nouvelle capitale",
+   "categorie": "soc",
+   "difficulte": 3,
+   "mesure": {
+    "type": "age",
+    "but": 5
+   },
+   "action_attendue": "recherche",
+   "ampleur": "etape",
+   "gain": {
+    "or": 40
+   }
+  },
+  {
+   "id": "nc_chevaliers",
+   "texte": "Rechercher les Chevaliers, pour former une garde royale",
+   "categorie": "arm",
+   "difficulte": 3,
+   "mesure": {
+    "type": "recherche",
+    "id": "troupes3"
+   },
+   "action_attendue": "recherche",
+   "ampleur": "etape"
+  }
+ ],
+ "objectif_final": "Détruire les squelettes qui ont pris la capitale",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "nc_fin"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "nc_a1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@camp",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "nc_filon",
+   "delai_jours": 45
+  },
+  {
+   "id": "nc_a2",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@camp",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "nc_garder",
+   "delai_jours": 25
+  },
+  {
+   "id": "nc_a3",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@camp",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "nc_age",
+   "delai_jours": 40
+  },
+  {
+   "id": "nc_a4",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@camp",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "nc_chevaliers",
+   "delai_jours": 40
+  },
+  {
+   "id": "nc_f0",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@camp",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5
+  },
+  {
+   "id": "nc_fin",
+   "famille": "morts",
+   "cranes": 4,
+   "tuile": "@camp",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 28,
+   "prioritaire": true
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "nc_fer",
+    "reserve": "ouverture",
+    "objectif": "nc_filon",
+    "rattrape": true
+   },
+   {
+    "id": "nc_convoi",
+    "reserve": "ouverture",
+    "objectif": "nc_garder",
+    "rattrape": true
+   },
+   {
+    "id": "nc_couronne",
+    "reserve": "ouverture",
+    "objectif": "nc_age",
+    "rattrape": true
+   },
+   {
+    "id": "nc_listes",
+    "reserve": "histoire"
+   },
+   {
+    "id": "nc_pierres",
+    "reserve": "histoire"
+   },
+   {
+    "id": "nc_capitaine",
+    "reserve": "histoire"
+   },
+   {
+    "id": "nc_comte",
+    "reserve": "suite",
+    "apres": "nc_convoi",
+    "options": [
+     0
+    ]
+   },
+   {
+    "id": "nc_cloches",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 45,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "nc_cuisinier",
+    "reserve": "fond"
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "nc_fer",
+   "t": "Les mineurs du roi",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Douze mineurs de la capitale se cachent dans le gisement de fer. Ils savent travailler le fer, mais ils ont fui le jour de l'attaque.",
+   "o": [
+    [
+     "Les enchaîner au travail",
+     {},
+     {
+      "p": 2,
+      "m": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "fer": 2
+      },
+      "retour": {
+       "texte": "Vous avez enchaîné les mineurs du roi dans le gisement de fer. L'un d'eux est mort de fatigue, et les autres travaillent à côté de lui.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "Leur promettre un toit et un salaire",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "fer": 1
+      },
+      "retour": {
+       "texte": "Les mineurs du roi ont maintenant un toit et un salaire. Ils vous ont apporté les épées qu'ils cachaient.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "fer": 1
+       }
+      }
+     }
+    ],
+    [
+     "Les chasser comme déserteurs",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez chassé les mineurs du roi. Les squelettes les ont rattrapés sur la route, et vos éclaireurs ont retrouvé leurs outils.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_bat_mine.png",
+   "critique": true
+  },
+  {
+   "id": "nc_convoi",
+   "t": "Les nobles ou les familles",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le convoi de la capitale est là. Les nobles veulent toutes les maisons libres, et promettent de l'or. Les familles dorment déjà dehors.",
+   "o": [
+    [
+     "Loger les nobles d'abord",
+     {},
+     {
+      "p": 2,
+      "a": -3
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 26
+      },
+      "retour": {
+       "texte": "Vous avez logé les nobles de la capitale avant les familles. Un nourrisson est mort de froid contre la porte d'un comte.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "Partager les maisons entre tous",
+     {
+      "nou": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "population": 1
+      },
+      "retour": {
+       "texte": "Nobles et familles de la capitale partagent les mêmes maisons. Une comtesse a vendu ses bagues pour payer le pain de ses voisins.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "or": 12
+       }
+      }
+     }
+    ],
+    [
+     "Fermer la porte au convoi",
+     {},
+     {
+      "p": 3,
+      "a": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez fermé la porte au convoi de la capitale. Les charrettes sont toujours devant vos murs, mais plus personne n'en descend.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_evt_voyageurs.png",
+   "critique": true
+  },
+  {
+   "id": "nc_couronne",
+   "t": "La couronne dans un sac",
+   "th": "sec",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Une servante du palais a caché la couronne dans un sac d'avoine. Le roi est mort, mais son fils de six ans est vivant, et il dort chez elle.",
+   "o": [
+    [
+     "Fondre la couronne, cacher l'enfant",
+     {},
+     {
+      "p": 2,
+      "a": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 30
+      },
+      "retour": {
+       "texte": "Vous avez fondu la couronne et caché le fils du roi. L'enfant a raconté à tout le marché qui était son père.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "Élever l'enfant à la citadelle",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le fils du roi grandit à la citadelle. Il a posé la couronne sur la table du conseil, et il a demandé à apprendre à lire.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "or": 16
+       }
+      }
+     }
+    ],
+    [
+     "Renvoyer la servante et l'enfant",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez renvoyé la servante et le fils du roi. Des brigands portent maintenant la couronne à tour de rôle.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_ari_tresor.png",
+   "critique": true
+  },
+  {
+   "id": "nc_listes",
+   "t": "Le registre des disparus",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un scribe a noté le nom de chaque habitant mort dans la capitale. Ce matin, un homme vivant a trouvé son propre nom dans le registre.",
+   "o": [
+    [
+     "Garder ses biens, puisqu'il est mort",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 18
+      },
+      "retour": {
+       "texte": "Vous avez gardé les biens de l'homme inscrit parmi les morts. Il mendie devant la maison qui était à lui.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Payer le scribe pour tout vérifier",
+     {
+      "or": 7
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le scribe a vérifié le registre des morts de la capitale. Il a rayé onze noms, et onze familles sont réunies.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Brûler le registre",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez brûlé le registre des morts de la capitale. Des femmes attendent encore leur mari, et personne ne peut leur répondre.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_registre.png"
+  },
+  {
+   "id": "nc_pierres",
+   "t": "La statue du roi",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les survivants ont traîné la statue du roi jusqu'ici. Vos maçons voudraient sa pierre pour les murs. Les survivants prient devant elle chaque soir.",
+   "o": [
+    [
+     "Casser la statue pendant la nuit",
+     {},
+     {
+      "p": 2,
+      "c": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "pierre": 5
+      },
+      "retour": {
+       "texte": "Vous avez cassé la statue du roi pendant la nuit. Les survivants ont reconnu son visage dans votre mur, et ils y posent des fleurs.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Dresser la statue sur la place",
+     {
+      "bois": 8
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "La statue du roi est debout sur votre place. Les survivants de la capitale disent maintenant « chez nous ».",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Laisser la statue dehors",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé la statue du roi hors des murs. Les survivants sortent prier la nuit, et trois ne sont pas rentrés.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_bat_carriere.png"
+  },
+  {
+   "id": "nc_capitaine",
+   "t": "Le dernier garde du roi",
+   "th": "mil",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le dernier garde du palais a fermé la porte trop tôt, et la moitié de la ville est restée dehors. Il demande à être jugé.",
+   "o": [
+    [
+     "L'envoyer se battre en première ligne",
+     {},
+     {
+      "p": 1,
+      "m": -2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "population": 1
+      },
+      "retour": {
+       "texte": "Le dernier garde du roi se bat toujours en première ligne. Il n'a plus de bouclier, et il refuse d'en porter un autre.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Lui faire aider les familles",
+     {
+      "nou": 6
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le dernier garde du roi porte l'eau et le bois des familles de la capitale. Une veuve lui a parlé pour la première fois.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Refuser de le juger",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez refusé de juger le dernier garde du roi. Les familles l'ont jugé elles-mêmes, derrière les écuries.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_mil_garde.png"
+  },
+  {
+   "id": "nc_comte",
+   "t": "La loi du comte",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Vous avez logé les nobles d'abord. Un comte interdit maintenant aux familles de prendre de l'eau au puits de sa rue.",
+   "o": [
+    [
+     "Lui vendre le puits",
+     {},
+     {
+      "p": 2,
+      "a": -2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 14
+      },
+      "retour": {
+       "texte": "Vous avez vendu le puits au comte. Les familles boivent l'eau de la rivière, et deux enfants en sont morts.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Creuser un deuxième puits",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez creusé un deuxième puits pour les familles. L'eau y est meilleure, et le comte envoie son valet en chercher.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Laisser faire le comte",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé le comte garder le puits. Une nuit, les familles y ont jeté sa vaisselle, puis son valet.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_puits.png"
+  },
+  {
+   "id": "nc_cloches",
+   "t": "Les portes ouvertes la nuit",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les survivants de la capitale dorment tout habillés, la porte ouverte, prêts à fuir. Vos habitants ont peur, et font comme eux.",
+   "o": [
+    [
+     "Faire fermer les portes de force",
+     {},
+     {
+      "p": -1,
+      "m": 2
+     },
+     {
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez fait fermer les portes des survivants. La nuit, ils restent assis devant, avec leurs chaussures aux pieds.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Payer des veilleurs dans chaque rue",
+     {
+      "or": 6
+     },
+     {
+      "p": -3
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Des veilleurs passent dans chaque rue. Hier, une famille de la capitale a retiré ses chaussures pour dormir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Ne rien changer",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous n'avez rien changé pour les survivants qui dorment la porte ouverte. Des voleurs ont vidé huit maisons en une nuit.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_peu_sanslogis.png"
+  },
+  {
+   "id": "nc_cuisinier",
+   "t": "Le cuisinier du palais",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le cuisinier du palais prépare un festin avec votre réserve. Il met le couvert pour les quarante invités du roi, tous morts.",
+   "o": [
+    [
+     "Vendre les places aux nobles",
+     {
+      "nou": 4
+     },
+     {
+      "p": 1,
+      "a": -1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 14
+      },
+      "retour": {
+       "texte": "Vous avez vendu aux nobles les places du festin. Le cuisinier du palais les a appelés par le nom des morts.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Inviter quarante habitants",
+     {
+      "nou": 6
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Quarante habitants ont mangé à la table du roi. Le cuisinier du palais leur a demandé leurs noms, et il les a retenus.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Jeter le cuisinier dehors",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez jeté dehors le cuisinier du palais. Il est retourné à la capitale, servir le repas.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_ari_banquet.png"
+  }
+ ],
+ "fin_texte": "Les squelettes de la capitale sont détruits. Le lendemain, le premier marché royal s'est tenu sous vos murs.",
+ "en": {
+  "Vous avez enchaîné les mineurs du roi dans le gisement de fer. L'un d'eux est mort de fatigue, et les autres travaillent à côté de lui.": "You chained the king's miners in the iron deposit. One of them died of exhaustion, and the others work beside him.",
+  "Les enchaîner au travail": "Put them to work in chains",
+  "Les mineurs du roi ont maintenant un toit et un salaire. Ils vous ont apporté les épées qu'ils cachaient.": "The king's miners now have a roof and a wage. They brought you the swords they were hiding.",
+  "Leur promettre un toit et un salaire": "Promise them a roof and a wage",
+  "Vous avez chassé les mineurs du roi. Les squelettes les ont rattrapés sur la route, et vos éclaireurs ont retrouvé leurs outils.": "You drove out the king's miners. The skeletons caught them on the road, and your scouts found their tools.",
+  "Les chasser comme déserteurs": "Drive them out as deserters",
+  "Les mineurs du roi": "The King's Miners",
+  "Douze mineurs de la capitale se cachent dans le gisement de fer. Ils savent travailler le fer, mais ils ont fui le jour de l'attaque.": "Twelve miners from the capital are hiding in the iron deposit. They know how to work iron, but they fled on the day of the attack.",
+  "Vous avez logé les nobles de la capitale avant les familles. Un nourrisson est mort de froid contre la porte d'un comte.": "You housed the nobles of the capital before the families. A baby froze to death against a count's door.",
+  "Loger les nobles d'abord": "House the nobles first",
+  "Nobles et familles de la capitale partagent les mêmes maisons. Une comtesse a vendu ses bagues pour payer le pain de ses voisins.": "Nobles and families from the capital share the same houses. A countess sold her rings to pay for her neighbours' bread.",
+  "Partager les maisons entre tous": "Share the houses among everyone",
+  "Vous avez fermé la porte au convoi de la capitale. Les charrettes sont toujours devant vos murs, mais plus personne n'en descend.": "You closed the gate to the convoy from the capital. The carts still stand before your walls, but no one climbs down from them.",
+  "Fermer la porte au convoi": "Close the gate to the convoy",
+  "Les nobles ou les familles": "The Nobles or the Families",
+  "Le convoi de la capitale est là. Les nobles veulent toutes les maisons libres, et promettent de l'or. Les familles dorment déjà dehors.": "The convoy from the capital is here. The nobles want every empty house, and promise gold. The families already sleep outside.",
+  "Vous avez fondu la couronne et caché le fils du roi. L'enfant a raconté à tout le marché qui était son père.": "You melted the crown and hid the king's son. The child told the whole market who his father was.",
+  "Fondre la couronne, cacher l'enfant": "Melt the crown, hide the child",
+  "Le fils du roi grandit à la citadelle. Il a posé la couronne sur la table du conseil, et il a demandé à apprendre à lire.": "The king's son is growing up in the citadel. He put the crown on the council table, and asked to learn to read.",
+  "Élever l'enfant à la citadelle": "Raise the child in the citadel",
+  "Vous avez renvoyé la servante et le fils du roi. Des brigands portent maintenant la couronne à tour de rôle.": "You sent away the maid and the king's son. Brigands now take turns wearing the crown.",
+  "Renvoyer la servante et l'enfant": "Send the maid and the child away",
+  "La couronne dans un sac": "The Crown in a Sack",
+  "Une servante du palais a caché la couronne dans un sac d'avoine. Le roi est mort, mais son fils de six ans est vivant, et il dort chez elle.": "A palace maid hid the crown in a sack of oats. The king is dead, but his six-year-old son is alive, and sleeps at her home.",
+  "Vous avez gardé les biens de l'homme inscrit parmi les morts. Il mendie devant la maison qui était à lui.": "You kept the goods of the man listed among the dead. He begs in front of the house that used to be his.",
+  "Garder ses biens, puisqu'il est mort": "Keep his goods, since he is dead",
+  "Le scribe a vérifié le registre des morts de la capitale. Il a rayé onze noms, et onze familles sont réunies.": "The scribe checked the register of the capital's dead. He struck out eleven names, and eleven families are together again.",
+  "Payer le scribe pour tout vérifier": "Pay the scribe to check everything",
+  "Vous avez brûlé le registre des morts de la capitale. Des femmes attendent encore leur mari, et personne ne peut leur répondre.": "You burned the register of the capital's dead. Women still wait for their husbands, and no one can answer them.",
+  "Brûler le registre": "Burn the register",
+  "Le registre des disparus": "The Register of the Missing",
+  "Un scribe a noté le nom de chaque habitant mort dans la capitale. Ce matin, un homme vivant a trouvé son propre nom dans le registre.": "A scribe wrote down the name of everyone who died in the capital. This morning, a living man found his own name in the register.",
+  "Vous avez cassé la statue du roi pendant la nuit. Les survivants ont reconnu son visage dans votre mur, et ils y posent des fleurs.": "You broke up the king's statue at night. The survivors recognised his face in your wall, and lay flowers there.",
+  "Casser la statue pendant la nuit": "Break up the statue at night",
+  "La statue du roi est debout sur votre place. Les survivants de la capitale disent maintenant « chez nous ».": "The king's statue stands in your square. The survivors of the capital now say “home”.",
+  "Dresser la statue sur la place": "Raise the statue in the square",
+  "Vous avez laissé la statue du roi hors des murs. Les survivants sortent prier la nuit, et trois ne sont pas rentrés.": "You left the king's statue outside the walls. The survivors go out to pray at night, and three did not come back.",
+  "Laisser la statue dehors": "Leave the statue outside",
+  "La statue du roi": "The King's Statue",
+  "Les survivants ont traîné la statue du roi jusqu'ici. Vos maçons voudraient sa pierre pour les murs. Les survivants prient devant elle chaque soir.": "The survivors dragged the king's statue all the way here. Your masons want its stone for the walls. The survivors pray before it every evening.",
+  "Le dernier garde du roi se bat toujours en première ligne. Il n'a plus de bouclier, et il refuse d'en porter un autre.": "The king's last guard always fights in the front line. He has lost his shield, and refuses to carry another.",
+  "L'envoyer se battre en première ligne": "Send him to fight in the front line",
+  "Le dernier garde du roi porte l'eau et le bois des familles de la capitale. Une veuve lui a parlé pour la première fois.": "The king's last guard carries water and wood for the families of the capital. A widow spoke to him for the first time.",
+  "Lui faire aider les familles": "Have him help the families",
+  "Vous avez refusé de juger le dernier garde du roi. Les familles l'ont jugé elles-mêmes, derrière les écuries.": "You refused to judge the king's last guard. The families judged him themselves, behind the stables.",
+  "Refuser de le juger": "Refuse to judge him",
+  "Le dernier garde du roi": "The King's Last Guard",
+  "Le dernier garde du palais a fermé la porte trop tôt, et la moitié de la ville est restée dehors. Il demande à être jugé.": "The last palace guard shut the gate too soon, and half the city was left outside. He asks to be judged.",
+  "Vous avez vendu le puits au comte. Les familles boivent l'eau de la rivière, et deux enfants en sont morts.": "You sold the well to the count. The families drink river water, and two children have died of it.",
+  "Lui vendre le puits": "Sell him the well",
+  "Vous avez creusé un deuxième puits pour les familles. L'eau y est meilleure, et le comte envoie son valet en chercher.": "You dug a second well for the families. Its water is better, and the count sends his servant to fetch some.",
+  "Creuser un deuxième puits": "Dig a second well",
+  "Vous avez laissé le comte garder le puits. Une nuit, les familles y ont jeté sa vaisselle, puis son valet.": "You let the count keep the well. One night, the families threw in his dishes, and then his servant.",
+  "Laisser faire le comte": "Let the count have his way",
+  "La loi du comte": "The Count's Law",
+  "Vous avez logé les nobles d'abord. Un comte interdit maintenant aux familles de prendre de l'eau au puits de sa rue.": "You housed the nobles first. A count now forbids the families to draw water from the well in his street.",
+  "Vous avez fait fermer les portes des survivants. La nuit, ils restent assis devant, avec leurs chaussures aux pieds.": "You had the survivors' doors shut. At night, they sit in front of them with their shoes on.",
+  "Faire fermer les portes de force": "Have the doors shut by force",
+  "Des veilleurs passent dans chaque rue. Hier, une famille de la capitale a retiré ses chaussures pour dormir.": "Watchmen walk every street. Yesterday, a family from the capital took off their shoes to sleep.",
+  "Payer des veilleurs dans chaque rue": "Pay watchmen in every street",
+  "Vous n'avez rien changé pour les survivants qui dorment la porte ouverte. Des voleurs ont vidé huit maisons en une nuit.": "You changed nothing for the survivors who sleep with open doors. Thieves emptied eight houses in one night.",
+  "Ne rien changer": "Change nothing",
+  "Les portes ouvertes la nuit": "Doors Open at Night",
+  "Les survivants de la capitale dorment tout habillés, la porte ouverte, prêts à fuir. Vos habitants ont peur, et font comme eux.": "The survivors of the capital sleep fully dressed, doors open, ready to flee. Your townsfolk are afraid, and do the same.",
+  "Vous avez vendu aux nobles les places du festin. Le cuisinier du palais les a appelés par le nom des morts.": "You sold the seats at the feast to the nobles. The palace cook called them by the names of the dead.",
+  "Vendre les places aux nobles": "Sell the seats to the nobles",
+  "Quarante habitants ont mangé à la table du roi. Le cuisinier du palais leur a demandé leurs noms, et il les a retenus.": "Forty townsfolk ate at the king's table. The palace cook asked for their names, and remembered them.",
+  "Inviter quarante habitants": "Invite forty townsfolk",
+  "Vous avez jeté dehors le cuisinier du palais. Il est retourné à la capitale, servir le repas.": "You threw out the palace cook. He went back to the capital to serve the meal.",
+  "Jeter le cuisinier dehors": "Throw the cook out",
+  "Le cuisinier du palais": "The Palace Cook",
+  "Le cuisinier du palais prépare un festin avec votre réserve. Il met le couvert pour les quarante invités du roi, tous morts.": "The palace cook is preparing a feast from your stores. He sets the table for the king's forty guests, all of them dead.",
+  "La nouvelle capitale": "The New Capital",
+  "La capitale est tombée en une nuit. Ses survivants marchent vers votre ville et vous demandent de prendre sa place. Les squelettes qui l'ont détruite les suivent.": "The capital fell in a single night. Its survivors are marching to your town and ask you to take its place. The skeletons that destroyed it are following them.",
+  "Le gisement de fer du roi": "The King's Iron Deposit",
+  "Revendiquer le gisement de fer du roi": "Claim the king's iron deposit",
+  "Construire une Forge sur le gisement, pour armer la ville": "Build a Forge on the deposit, to arm the town",
+  "Garder 20 /f ou plus pendant deux mois, pour le convoi de la capitale": "Keep 20 /f or more for two months, for the convoy from the capital",
+  "Passer à l'Âge V, pour devenir la nouvelle capitale": "Reach Age V, to become the new capital",
+  "Rechercher les Chevaliers, pour former une garde royale": "Research the Knights, to form a royal guard",
+  "Détruire les squelettes qui ont pris la capitale": "Destroy the skeletons that took the capital",
+  "Les squelettes de la capitale sont détruits. Le lendemain, le premier marché royal s'est tenu sous vos murs.": "The skeletons from the capital are destroyed. The next day, the first royal market was held beneath your walls."
+ }
+}

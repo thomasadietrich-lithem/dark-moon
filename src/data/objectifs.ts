@@ -281,6 +281,8 @@ export function chargerObjectifs(sc: Scenario): void {
     const regs = mo?.type === "regions" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.possedees) } : undefined;
     // D68 (Thomas, 2026-12-24) : { type: "population", but, par_region } = nombre d'habitants ; chaque région revendiquée en amène
     const pop = mo?.type === "population" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.population) } : undefined;
+    // D465 : { type: "escouades", but } = escouades levées (la troisième s'ouvre à l'Âge V)
+    const esc = mo?.type === "escouades" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.escouades) } : undefined;
     // D97 : { type: "etages", region, but, prix, appelle } et { type: "dette", but }
     const eta = mo?.type === "etages" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.etages ?? 0) } : undefined;
     const det = mo?.type === "dette" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.dettePayee ?? 0) } : undefined;
@@ -296,7 +298,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    const x: Objectif = { id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? camp ?? mesureEscorte(mo as never) ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) };
+    const x: Objectif = { id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? esc ?? rep ?? att ?? camp ?? mesureEscorte(mo as never) ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) };
     // un objectif tenu qui attend un événement reste acquis : l'événement fait souvent retomber la Peur ou les habitants en bonne santé
     if (mo?.type === "sains" || mo?.type === "peur_sous") { const lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
     return x;
