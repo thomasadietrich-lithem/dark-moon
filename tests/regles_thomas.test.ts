@@ -52,6 +52,25 @@ test("campagnes : aucun nouvel objectif de remplissage (Thomas, 2026-12-23 : « 
   assert.deepEqual([...REMPLISSAGE_ACCEPTE].filter((x) => !trouves.includes(x)), [], "objectif retiré : l'enlever aussi de cette liste");
 });
 
+/** D442 : choix de la campagne 1 qui annoncent un départ que le jeu ne fait pas encore. À vider, jamais à allonger. */
+const DEPARTS_A_CORRIGER = ["s03:brebis", "s04:lac", "s05:rouge_cote"];
+
+test("un choix qui envoie des soldats fait partir une escouade (D442, Thomas, 2027-01-01)", () => {
+  const trouves = new Set<string>();
+  const lire = (v: unknown, ou: string): void => {
+    if (Array.isArray(v)) {
+      const [choix, , , suite] = v as [unknown, unknown, unknown, { envoi?: unknown } | undefined];
+      if (typeof choix === "string" && v.length >= 3 && /^envoyer .*\b(escouades?|soldats?|troupes?|milice|garnison|patrouille)\b/i.test(choix) && !suite?.envoi) trouves.add(ou);
+      for (const x of v) lire(x, ou);
+    } else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (k !== "en") lire(x, "o" in v && "id" in v ? `${ou.split(":")[0]}:${String(v.id)}` : ou);
+  };
+  // les chapitres 1 et 2 de la campagne 2 ont leur propre test, livré avec D442 (mission6.test.ts)
+  for (const s of [...MISSIONS, ...CAMPAGNE_2.filter((x) => ![11, 12].includes(x.mission ?? 0))]) lire(s, s.id);
+  for (const t of TRAMES) lire(t, t.id);
+  for (const [n, x] of Object.entries({ COMMUNS, EV_INFLUENCE, EV_PRODUCTION, EV_RESERVES, EV_GENERIQUES })) lire(x, n);
+  assert.deepEqual([...trouves].sort(), DEPARTS_A_CORRIGER);
+});
+
 test("chaque fichier de test est lancé par npm test (il faut l'importer dans sim.test.ts)", () => {
   const importes = fichiers("tests").filter((f) => f.endsWith(".ts")).map((f) => readFileSync(f, "utf8")).join("\n");
   assert.deepEqual(readdirSync("tests").filter((f) => f.endsWith(".test.ts") && f !== "sim.test.ts" && !importes.includes(`import "./${f.slice(0, -3)}";`)), []);
