@@ -91,17 +91,23 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
     ev("b2", "partie_debut", 1, { mode: "campagne", mission: 3 }),
     ev("c1", "partie_debut", 5, { mode: "campagne", mission: 1, test: true }),
     ev("d1", "releve", 3, { jour: 400 }),
+    ev("s2", "session", 2, { test: true }),
+    { e: "verification", run: "deploiement", t: now, test: true, device: "verification-deploiement" },
     { e: "releve", jour: 9 }, null,
   ], now);
   const by = Object.fromEntries(out.runs.map((r) => [r.mode + r.mission + "/" + r.end, r]));
-  assert.equal(out.runs.length, 4, "partie d'essai, morceau sans début et lignes sans numéro écartés");
+  assert.equal(out.runs.length, 5, "morceau sans début et lignes sans numéro écartés");
+  // 01/01/2027 : les essais (mode admin) ne sont plus jetés, ils sont marqués ; l'envoi de vérification reste écarté
+  assert.deepEqual(out.runs.filter((r) => r.essai).map((r) => [r.mission, r.end]), [[1, "en cours"]], "partie du mode admin gardée, marquée essai");
+  assert.ok(!JSON.stringify(out).includes("verification"), "l'envoi d'essai de la mise à jour GitHub n'apparaît nulle part");
   assert.deepEqual({ etoiles: by["campagne1/victoire"].etoiles, minutes: by["campagne1/victoire"].minutes, age: by["campagne1/victoire"].age, objectifs: by["campagne1/victoire"].objectifs, evenements: by["campagne1/victoire"].evenements, jour: by["campagne1/victoire"].jour }, { etoiles: 4, minutes: 14.5, age: 2, objectifs: 1, evenements: 1, jour: 200 });
   assert.equal(by["campagne2/défaite"].cause, "peur");
   assert.ok(by["libre1/abandon"], "sans nouvelle depuis plus d'un jour : abandon");
   assert.ok(by["campagne3/en cours"], "partie récente sans fin : en cours");
   assert.deepEqual(out.choix.map(({ id, choix, mission, device }) => ({ id, choix, mission, device })), [{ id: "loup", choix: 1, mission: 1, device: "KFJC7" }]);
   assert.equal(out.objectifs.length, 1);
-  assert.deepEqual(out.sessions, [{ day: "2026-12-18", device: "KFJC7", version: "0.0.260", platform: "web" }]);
+  assert.deepEqual(out.sessions.filter((x) => !x.essai), [{ day: "2026-12-18", device: "KFJC7", version: "0.0.260", platform: "web" }]);
+  assert.equal(out.sessions.filter((x) => x.essai).length, 1, "lancement après une partie d'essai : gardé, marqué");
   assert.ok(out.runs.every((r) => /^[A-HJ-NP-Z2-9]{5}$/.test(r.device)), "seul le code joueur sort, jamais le numéro d'appareil");
   assert.ok(!JSON.stringify(out).includes("appareil-"), "aucun numéro d'appareil dans data.json");
   assert.equal(playerCode("appareil-a"), "KFJC7", "même calcul que playerCode dans le jeu");
@@ -125,7 +131,9 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
     { ...b, e: "avis", run: "t2", t: now - 5 * M, test: true, note: 1 },
   ], now);
   assert.equal(out.runs[0].graine, 1234, "la graine de la partie est gardée");
-  assert.equal(out.avis.length, 2, "un avis par partie (le dernier), essais écartés");
+  assert.equal(out.avis.length, 3, "un avis par partie (le dernier), essais gardés");
+  assert.deepEqual(out.avis[0], { day: out.avis[0].day, device: "KFJC7", version: out.avis[0].version, platform: out.avis[0].platform, mode: "campagne", mission: 0, graine: 0, note: 1, issue: "défaite", texte: "", essai: true }, "avis d'essai marqué");
+  out.avis.shift();
   assert.deepEqual([out.avis[1].note, out.avis[1].texte, out.avis[1].mission], [5, "Super mission", 2]);
   assert.deepEqual([out.avis[0].mode, out.avis[0].graine, out.avis[0].note, out.avis[0].issue], ["libre", 99, 5, "défaite"], "note bornée à 5");
   assert.equal(out.bugs.length, 2, "les bugs d'essai restent (marqués)");
