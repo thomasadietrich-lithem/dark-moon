@@ -45,7 +45,7 @@ for (let a = 0; a < amis; a++) {
       const m = libre ? "libre" : String(mission);
       let t = t0 + p * 0.6 * H;
       const graine = libre ? pick([48213, 90577, 31002]) : 0;
-      events.push({ ...base, e: "partie_debut", run: id, t, mode, mission, graine });
+      events.push({ ...base, e: "partie_debut", run: id, t, mode, mission, graine, ...(a === 0 && d > 15 ? { test: true } : {}) }); // ami-0 passe en mode admin à la fin
       const os = objs(m), es = evts(m);
       const reussite = 0.75 - mission * 0.09 + assidu * 0.2;
       let rang = 0, jour = 0, minutes = 0, fini = false;

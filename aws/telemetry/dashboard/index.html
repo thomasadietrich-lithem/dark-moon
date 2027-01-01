@@ -85,10 +85,11 @@
     <label>Mode<select id="f-mode"></select></label>
     <label>Plateforme<select id="f-platform"></select></label>
     <label>Joueur<select id="f-player"></select></label>
+    <label>Essais<select id="f-essai"><option value="">Compris</option><option value="sans">Écartés</option><option value="seuls">Seuls</option></select></label>
   </div>
   <div class="tuiles" id="tuiles"></div>
   <div class="grille" id="grille"></div>
-  <footer>Statistiques envoyées seulement par les joueurs qui ont dit oui. Un code de cinq signes remplace chaque appareil ; les prénoms sont les étiquettes posées ici. Les parties d'essai (atelier) sont écartées.</footer>
+  <footer>Statistiques envoyées seulement par les joueurs qui ont dit oui. Un code de cinq signes remplace chaque appareil ; les prénoms sont les étiquettes posées ici. Les parties d'essai (atelier, mode admin) sont marquées « essai » : le filtre Essais les garde ou les écarte.</footer>
 </main>
 <div id="bulle"></div>
 <script>
@@ -182,10 +183,10 @@ let PLOTS = [];
 const carte = (title, sub, plot, extra, large) => `<section class="carte${large ? " large" : ""}"><h2>${esc(title)}</h2><p>${esc(sub)}</p><div class="plot" data-i="${PLOTS.push(plot) - 1}"></div>${extra}</section>`;
 
 function render() {
-  const f = { periode: +$("f-periode").value, version: $("f-version").value, mode: $("f-mode").value, platform: $("f-platform").value, player: $("f-player").value };
+  const f = { periode: +$("f-periode").value, version: $("f-version").value, mode: $("f-mode").value, platform: $("f-platform").value, player: $("f-player").value, essai: $("f-essai").value };
   const lastDay = [...DATA.runs.map((r) => r.last || r.day), ...DATA.sessions.map((s) => s.day)].reduce((m, d) => (d > m ? d : m), "");
   const from = f.periode && lastDay ? new Date(Date.parse(lastDay) - (f.periode - 1) * 86400000).toISOString().slice(0, 10) : "";
-  const keep = (r) => (!from || r.day >= from) && (!f.version || r.version === f.version) && (!f.mode || (r.mode ?? "campagne") === f.mode || r.mode === undefined) && (!f.platform || r.platform === f.platform) && (!f.player || r.device === f.player);
+  const keep = (r) => (!from || r.day >= from) && (!f.version || r.version === f.version) && (!f.mode || (r.mode ?? "campagne") === f.mode || r.mode === undefined) && (!f.platform || r.platform === f.platform) && (!f.player || r.device === f.player) && (!f.essai || (f.essai === "seuls") === !!r.essai);
   const runs = DATA.runs.filter(keep), n = runs.length;
   const choix = DATA.choix.filter(keep), objectifs = DATA.objectifs.filter(keep);
   const sessions = DATA.sessions.filter((s) => keep({ ...s, mode: undefined }));
@@ -196,7 +197,7 @@ function render() {
   $("tuiles").innerHTML = [
     [new Set([...runs.map((r) => r.device), ...sessions.map((s) => s.device)]).size, "joueurs (appareils)"],
     [sessions.length, "lancements du jeu"],
-    [n, "parties"],
+    [n, `parties${runs.some((r) => r.essai) ? ` (dont ${runs.filter((r) => r.essai).length} d'essai)` : ""}`],
     [duree(minutes), "temps de jeu en partie"],
     [pct(runs.filter((r) => r.end === "victoire").length, fins.length) + " %", "victoires (parties finies)"],
     [pct(runs.filter((r) => r.end === "abandon").length, n) + " %", "parties abandonnées"],
@@ -379,6 +380,7 @@ Promise.all([lire("data.json"), lire("tags.json"), lire("noms.json")]).then(([d,
   fillPlayers();
   $("f-player").addEventListener("change", render);
   $("f-periode").addEventListener("change", render);
+  $("f-essai").addEventListener("change", render);
   render();
 }).catch(() => { $("grille").innerHTML = `<div class="carte large vide">Les données ne sont pas encore disponibles (premier calcul dans les 10 minutes qui suivent la mise en ligne).</div>`; });
 </script>
