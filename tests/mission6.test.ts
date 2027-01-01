@@ -10,17 +10,26 @@ import { S11 } from "../src/data/scenarios/s11";
 import { S12 } from "../src/data/scenarios/s12";
 
 const ligne = { voisins: (i: number) => [i - 1, i + 1].filter((x) => x >= 0 && x < 7), possede: (i: number) => i <= 1, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
-const vie = (sortie: boolean): number => {
-  const B = new Bataille(), b = B.ajouterBande("brigands", 3, 3, 0);
-  Object.assign(b, { butFixe: true, but: "cible", cible: 3, corrompt: false, retranchee: 3 });
-  const E: UniteAlliee[] = [{ id: 1, tuile: sortie ? 2 : 3, pv: 300, pvMax: 300 }];
-  if (sortie) assert.ok(B.provoquer(b, 2, 1, ligne, E), "elle se laisse attirer");
-  for (let j = 1; j < 60 && B.bandes.length && (E[0].pv ?? 0) > 0; j += 0.1) { B.avance(j, E, 0, ligne); assert.ok(!b.course, "elle ne recule pas"); }
-  return E[0].pv ?? 0;
+/** Part des combats gagnés par une Milice intacte (108 de vie), la première année, sur 100 tirages. */
+const gagnes = (sortie: boolean): number => {
+  const carte = { ...ligne, possede: (i: number) => i <= 2 }; // la rive est à nous, comme dans le chapitre
+  let g = 0;
+  for (let k = 0; k < 100; k++) {
+    const B = new Bataille();
+    B.rngEtat = k * 7919 + 13;
+    const b = B.ajouterBande("brigands", 3, 3, 0);
+    Object.assign(b, { butFixe: true, but: "cible", cible: 3, corrompt: false, retranchee: 3 });
+    const E: UniteAlliee[] = [{ id: 1, tuile: sortie ? 2 : 3, pv: 108, pvMax: 108 }];
+    if (sortie) assert.ok(B.provoquer(b, 2, 1, carte, E), "elle se laisse attirer");
+    for (let j = 1; j < 60 && b.pv > 0 && (E[0].pv ?? 0) > 0; j += 0.1) { B.avance(j, E, 0, carte); assert.ok(!b.course, "elle ne recule pas"); }
+    if (b.pv <= 0) g++;
+  }
+  return g;
 };
-test("D441 : la bande du pont est bien plus dure chez elle qu'attirée en face", () => {
-  const chezElle = vie(false), enFace = vie(true);
-  assert.ok(enFace > chezElle + 60, `reste ${Math.round(enFace)} en face, ${Math.round(chezElle)} sur le pont`);
+test("D441 : la bande du pont ne se bat pas chez elle, mais se bat bien une fois attirée en face", () => {
+  const pont = gagnes(false), enFace = gagnes(true);
+  assert.ok(pont <= 5, `sur le pont, ${pont} combats gagnés sur 100`);
+  assert.ok(enFace >= 70, `attirée en face, ${enFace} combats gagnés sur 100`);
 });
 
 test("D441 : la piste compte les pas par les passages, une seule fois par région", () => {
@@ -79,4 +88,9 @@ test("D441 : la bande retranchée, une fois la région d'en face prise, retourne
   b.tuile = 2;
   for (let j = 1; j < 60; j += 0.5) B.avance(j, [], 0, ligne);
   assert.equal(b.tuile, 3);
+});
+
+test("D444 : le choix des travaux ouvre le chapitre, et n'est jamais déjà rempli", () => {
+  assert.equal(S11.objectifs[0].id, "choix_duc");
+  assert.ok(!["armes1", "moulin1"].some((r) => S11.recherches_depart?.includes(r)));
 });

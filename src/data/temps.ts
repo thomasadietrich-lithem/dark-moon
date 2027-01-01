@@ -35,7 +35,8 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m9:maison": [48, 68, 100], "m9:remedes10": [115, 162, 238], "m9:elevages": [48, 68, 100], "m9:braseros5": [45, 64, 94], "m9:final": [54, 76, 112],
   "m10:peur30": [85, 120, 175], "m10:moulin": [22, 32, 48], "m10:reserve3": [111, 157, 231], "m10:final": [180, 255, 375],
   // D326 (2026-12-30) : deux chapitres d'ouverture, robot moyen, 8 parties chacun
-  "m11:moulin_duc": [25, 45, 75], "m11:choix_duc": [32, 45, 66], "m11:raid_duc": [64, 90, 133], "m11:final": [180, 255, 375],
+  // m11 remesuré avec sa suite à l'est (D441, 2027-01-01) : robot moyen, 3 parties gagnées
+  "m11:choix_duc": [26, 45, 75], "m11:raid_duc": [82, 116, 170], "m11:camp_lande": [52, 73, 108], "m11:piege_pont": [150, 211, 310], "m11:piste_camp": [80, 114, 168], "m11:final": [95, 134, 198],
   "m12:escouade": [25, 45, 75], "m12:briqueterie_route": [80, 114, 168], "m12:purifier_route": [174, 246, 362], "m12:route": [42, 60, 88], "m12:escorte": [144, 204, 300], "m12:final": [122, 174, 256],
 };
 

@@ -9,7 +9,7 @@ const CAMP = 33;
 const PONT = 35, RIVE = 23, EST = [24, 25, 36, 37, 48];
 
 export const S11: Scenario = {
-  id: "s11", revision: 3, campagne: CAMPAGNE, mission: 11, ile: "plaine_3",
+  id: "s11", revision: 4, campagne: CAMPAGNE, mission: 11, ile: "plaine_3",
   titre: "La récolte du duc",
   tuile: "Un camp de brigands vole le grain que le duc attend.",
   recit: "La lettre du duc porte le sceau de messire Aymeric, et rien n'explique pourquoi. Elle vous envoie remplir ses greniers, mais un camp de brigands s'est installé sur la lande.",
@@ -40,12 +40,12 @@ export const S11: Scenario = {
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   objectifs: [
-    { id: "moulin_duc", texte: "Rechercher le Moulin pour moudre plus de grain", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
-    // D432 (Thomas, 31/12, « Ok ») : deux voies, une seule suffit. Elles demandent un effort proche depuis le départ du
-    // chapitre (5 briques comprises), et le choix vient avant le premier vol, tant qu'aucune n'est déjà faite
-    { id: "choix_duc", texte: "Agrandir la Réserve ou rechercher l'Armement", categorie: "eco", action_attendue: "construction", mesure: { type: "au_choix", voies: [
-      { texte: "Agrandir la Réserve", mesure: { type: "batiment", id: "depot_nourriture", niveau: 2 } },
-      { texte: "Rechercher l'Armement", mesure: { type: "recherche", id: "armes1" } },
+    // D432, D441 : le Moulin et le choix d'origine réunis, deux travaux sur trois. D444 : il ouvre le chapitre, sinon le
+    // Moulin ou la Réserve, achetés trop tôt, le remplissaient avant qu'il s'affiche
+    { id: "choix_duc", texte: "Mener deux travaux sur trois : Moulin, Réserve II ou Armement", categorie: "eco", action_attendue: "construction", mesure: { type: "au_choix", but: 2, voies: [
+      { texte: "Moulin", mesure: { type: "recherche", id: "moulin1" } },
+      { texte: "Réserve II", mesure: { type: "batiment", id: "depot_nourriture", niveau: 2 } },
+      { texte: "Armement", mesure: { type: "recherche", id: "armes1" } },
     ] } },
     { id: "raid_duc", texte: "Reprendre le grain volé avant qu'il arrive au camp", categorie: "mil", mesure: { type: "raids_chasses", but: 1, camp: "affames" }, action_attendue: "combat" },
     { id: "camp_lande", texte: "Vider le camp des brigands sur la lande", categorie: "mil", mesure: { type: "camp_vide", camp: "affames" }, action_attendue: "combat" },
@@ -56,7 +56,7 @@ export const S11: Scenario = {
   objectif_final_mesure: { type: "camp_vide", camp: "chef" },
   objectif_final_action: "combat",
   evenements_cles: [
-    { id: "c2_brigands_grain", objectif: "choix_duc", moment: "debut", delai_jours: 2 },
+    { id: "c2_brigands_grain", objectif: "choix_duc", moment: "debut", delai_jours: 14 },
     { id: "c2_grenier_interdit", objectif: "raid_duc", moment: "debut", delai_jours: 5, obligatoire_avant: "camp_lande" },
     { id: "c2_nuit_moisson", objectif: "raid_duc", moment: "debut", delai_jours: 22 },
     { id: "c2_part_duc", objectif: "piege_pont", moment: "debut", delai_jours: 12, obligatoire_avant: "_fin" },
