@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 59,
+ "revision": 58,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -19,7 +19,7 @@ export const S03: Scenario = {
   "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
  },
  "duree_visee_min": [
-  8
+  12
  ],
  "defaites": [
   "citadelle",
@@ -314,10 +314,12 @@ export const S03: Scenario = {
    "tx": "Trois bergers redescendent de la lande, mordus aux bras. Le capitaine Gautier jure qu'ils se relèveront avec les autres à la lune rouge.",
    "o": [
     [
-     "Les livrer au bourreau",
-     {},
+     "Payer le bourreau avant la lune",
      {
-      "p": -2
+      "or": 4
+     },
+     {
+      "p": -1
      },
      {
       "retour": {
@@ -325,7 +327,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "Vous avez livré les trois bergers au bourreau, pour rien. Leurs morsures venaient d'un chien du chenil, qui a aussi mordu un valet.",
+       "texte": "Les trois bergers sont morts pour rien. Leurs morsures venaient d'un chien du chenil, qui a aussi mordu un valet.",
        "ecran": true
       },
       "role": "dur"
@@ -537,19 +539,21 @@ export const S03: Scenario = {
    "tx": "Des enfants ont gravé leurs noms sur une pierre levée. Ce matin, le premier nom est barré, et son lit est vide.",
    "o": [
     [
-     "Graver le nom d'un vieillard",
+     "Éloigner les autres enfants",
      {},
      {
-      "p": -2
+      "c": -1
      },
      {
-      "morts": 1,
+      "gain": {
+       "population": -3
+      },
       "retour": {
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez gravé le nom d'un vieillard sur la pierre levée. L'enfant est revenu au matin, et le vieillard n'a plus ouvert ses volets.",
+       "texte": "La charrette qui emmenait les enfants est arrivée vide. Le cocher dit qu'ils sont descendus seuls, près de la pierre levée.",
        "ecran": true
       },
       "role": "dur"

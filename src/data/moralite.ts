@@ -6,7 +6,7 @@
 export const MORALE: Record<string, number[]> = {
   // campagne 1, chapitres 1 et 2
   chien_rive: [1, -1], cendres_camp: [-1, 1],
-  voyageurs: [1, -2], premierhiver: [0, 0, -1], solstice: [1, 1, -1], rats: [0, 0, -1], village_barre: [1, -2, -1], part_meunier: [0, 1, -1],
+  voyageurs: [1, -2], premierhiver: [0, 0, -1], solstice: [1, 1, -1], rats: [0, 0, -1], village_barre: [1, 0, -2], part_meunier: [0, 1, -1],
   // campagne 2, chapitres d'ouverture (missions 11 et 12)
   c2_grenier_interdit: [-2, 1, 1], c2_camp_parole: [1, -1, 0], c2_camp_pierre: [1, 0, -2], c2_nuit_moisson: [-1, 1, 1], c2_sac_vole: [-2, 1, -1], c2_charrette_neige: [1, 1, -2],
   c2_mains_charretier: [-1, -1, 1], c2_lune_route: [1, 1, -2],

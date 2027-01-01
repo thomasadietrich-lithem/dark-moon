@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 51,
+ "revision": 50,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -32,7 +32,7 @@ export const S04: Scenario = {
  },
  "age_depart": 2,
  "duree_visee_min": [
-  11
+  15
  ],
  "defaites": [
   "faction",

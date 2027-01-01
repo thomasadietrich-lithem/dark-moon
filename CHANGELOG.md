@@ -2,8 +2,6 @@
 
 ## 0.0.473
 - D379 : une deuxième carte dans les parties libres, la plaine, avec dix places de départ (STORY TELLING, CARTE, BÂTIMENTS)
-- D229 : cinq choix moraux plus forts ; les feux de la Lune Noire se paient en bois et en nourriture ; les morts d'un choix d'événement ne retirent plus d'étoile (ÉVÉNEMENTS)
-- D438 : chapitre 5, former des Soldats vient avant l'Âge IV (ÉVÉNEMENTS)
 - Texte plus clair quand le compte à rebours d'un objectif « Garder » s'arrête (Textes)
 
 ## 0.0.472
