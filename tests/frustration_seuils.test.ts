@@ -2,20 +2,32 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { gravesSeuils } from "../scripts/robot/frustration";
-import { objectifsLongs } from "../scripts/robot/durees.mjs";
+import { nouveautesDebut, objectifsLongs } from "../scripts/robot/durees.mjs";
+import cibles from "../scripts/robot/cibles.json";
+import { CAMPAGNE_2, MISSIONS } from "../src/data/missions";
+import { ORDRE_C2 } from "../src/data/campagne2";
 
-const S = { nouveautes: { max: 3 }, part_malades: { max: 0.5 } };
-const regles = (debut: string[], part: number, s?: Parameters<typeof gravesSeuils>[2]) => gravesSeuils(debut, part, s).map((g) => g.regle);
+const ordre = ["1", "2", "3"], seuil = { max: 3, jours: 10 };
+const partie = (mission: string, vus: Record<string, number>) => ({ mission, frustration: { vus } });
 
-test("frustration : plus de trois nouveautés en dix jours bloque dès maintenant", () => {
-  assert.deepEqual(regles(["a", "b", "c"], 0), []);
-  assert.deepEqual(regles(["a", "b", "c", "d"], 0), ["trop_de_nouveautes"]);
+test("frustration : trois nouveautés au plus en dix jours, sans compter ce qu'un chapitre plus tôt a montré", () => {
+  const un = partie("1", { a: 0, b: 50 }), deux = (v: Record<string, number>) => nouveautesDebut([un, partie("2", v)], ["1", "2"], ordre, seuil)[1];
+  assert.deepEqual(deux({ a: 0, b: 1, c: 2, d: 3, e: 10 }), { mission: "2", noms: ["c", "d", "e"], juge: true, bloque: false });
+  assert.equal(deux({ c: 2, d: 3, e: 4, f: 5 }).bloque, true);
+  assert.equal(deux({ c: 2, d: 3, e: 4, f: 11 }).bloque, false);
+  // chapitre 1 pas joué : on ne sait pas ce qui est connu
+  assert.deepEqual(nouveautesDebut([partie("2", { c: 1, d: 1, e: 1, f: 1 })], ["2"], ordre, seuil).map((x) => [x.juge, x.bloque]), [[false, false]]);
 });
 
+test("frustration : l'ordre des chapitres suit le jeu", () => {
+  assert.deepEqual(cibles.ordre, [...MISSIONS.map((_, i) => String(i + 1)), ...CAMPAGNE_2.map((s) => String(s.mission))].sort((a, b) => rang(a) - rang(b)));
+});
+const rang = (m: string): number => Number(m) <= 5 ? Number(m) : 10 + ORDRE_C2.indexOf(Number(m));
+
 test("frustration : plus de la moitié des régions malades bloque, sauf si la règle attend", () => {
-  assert.deepEqual(regles([], 0.5, S), []);
-  assert.deepEqual(regles([], 0.6, S), ["trop_de_malades"]);
-  assert.deepEqual(regles([], 0.6, { ...S, part_malades: { max: 0.5, attend: "x" } }), []);
+  assert.equal(gravesSeuils(0.5, { max: 0.5 }).length, 0);
+  assert.equal(gravesSeuils(0.6, { max: 0.5 })[0].regle, "trop_de_malades");
+  assert.equal(gravesSeuils(0.6, { max: 0.5, attend: "x" }).length, 0);
 });
 
 test("frustration : un objectif de plus de 200 jours se juge sur la médiane, la Lune Noire à part", () => {

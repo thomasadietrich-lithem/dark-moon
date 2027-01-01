@@ -1,9 +1,11 @@
 {
+  "ordre": ["1", "2", "3", "4", "5", "11", "12", "6", "7", "8", "9", "10"],
   "lire_prevues": "Durées acceptées par Thomas pour la campagne 2 (« Ok », 2027-01-01, 16 h 42), joueur moyen, textes connus, par numéro de mission. Ne monter la ligne de `connus` qu'une fois le chapitre enrichi par NARRATION.",
   "prevues": { "11": 7, "12": 8, "6": 9, "7": 10, "8": 12 },
   "lire_frustration": "D444 : seuils acceptés par Thomas (« Ok », 2027-01-01, 16 h 42). Une règle avec « attend » ne bloque pas encore, elle est seulement écrite ; enlever « attend » une fois le passage corrigé.",
   "frustration": {
-    "nouveautes": { "max": 3 },
+    "nouveautes": { "max": 3, "jours": 10 },
+    "a_surveiller": { "4:age3": "« Atteindre l'Âge III » : 327 jours en médiane pour le joueur habile (0.0.474), 138 pour le moyen ; rien à changer pour l'instant" },
     "part_malades": { "max": 0.5, "attend": "chapitre 5 de la campagne 2 à adoucir (NARRATION)" },
     "objectif_long": { "max": 200, "sauf": ["5:final"], "attend": "« Garder 15 de nourriture » (chapitre 4) et « Bâtir une Forge » (chapitre 5) à revoir" }
   },

@@ -56,6 +56,26 @@ export function objectifsLongs(bilans, missions, { max, sauf = [], attend }) {
   });
 }
 
+/**
+ * Règle 5 (D444, accord de Thomas) : trois nouveautés au plus dans les dix premiers jours d'un chapitre. Est nouveau ce
+ * qu'aucune partie des chapitres plus tôt n'a montré. Une partie seule peut tomber sur une rencontre rare : on garde ce que
+ * voit au moins la moitié des parties. `juge: false` : un chapitre plus tôt n'a pas été joué, on ne peut pas savoir.
+ */
+export function nouveautesDebut(bilans, missions, ordre, { max, jours }) {
+  const connues = new Set(), out = [];
+  let complet = true;
+  for (const mission of ordre) {
+    const l = bilans.filter((b) => b.mission === mission).map((b) => b.frustration?.vus ?? {});
+    if (missions.includes(mission)) {
+      const noms = [...new Set(l.flatMap((v) => Object.keys(v)))].filter((n) => !connues.has(n) && l.filter((v) => v[n] <= jours).length * 2 >= l.length);
+      out.push({ mission, noms, juge: complet && l.length > 0, bloque: complet && noms.length > max });
+    }
+    if (!l.length) complet = false;
+    for (const v of l) for (const n of Object.keys(v)) connues.add(n);
+  }
+  return out;
+}
+
 export const bloque = (lignes) => lignes.some((x) => ["court", "trop perdu", "pas mesuré"].includes(x.etat));
 
 export function rapportDurees(lignes, profil, nom) {
