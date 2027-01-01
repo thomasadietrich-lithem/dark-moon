@@ -16,7 +16,7 @@ test("durées : chaque chapitre écrit a ses cibles et passe par le contrôle", 
   const connus = cibles.connus as Record<string, { moyen: number; habile: number }>;
   for (const m of chapitres) {
     assert.ok(connus[m]?.moyen > 0 && connus[m]?.habile > 0, `mission ${m} sans cible dans cibles.json`);
-    const joue = (s: string): boolean => s.split("&&").some((x) => new RegExp(`jouer\\.mjs \\S*(?<!\\d)${m}(?!\\d)`).test(x));
+    const joue = (s: string): boolean => s.split(/&&|;/).some((x) => new RegExp(`jouer\\.mjs \\S*(?<!\\d)${m}(?!\\d)`).test(x));
     assert.ok(joue(scripts["controle:durees"]), `mission ${m} absente de controle:durees`);
     assert.ok(joue(`${scripts.controle}&&${scripts["controle:c2"]}`), `mission ${m} absente du contrôle`);
   }
@@ -32,6 +32,14 @@ test("durées : un chapitre trop court bloque, un chapitre à sa cible passe", (
   // pas assez de victoires, ou pas de cible : on ne laisse pas passer sans avoir mesuré
   assert.equal(juger([6.5, 6.5]), "pas mesuré");
   assert.equal(juger([6.5, 6.5, 6.5], {}), "pas mesuré");
+});
+
+test("durées : un chapitre perdu une fois sur trois bloque, une défaite sur neuf passe", () => {
+  const perdue = { mission: "11", issue: "défaite", cause: "peur", bloque: "x", graine: 1, minutes: { rejouee: 2 } };
+  const avec = (v: number, d: number) => jugerDurees([...parties(...Array<number>(v).fill(6.5)), ...Array.from({ length: d }, () => perdue)], ["11"], "moyen", C, "0.0.474")[0].etat;
+  assert.equal(avec(8, 1), "bon");
+  assert.equal(avec(7, 2), "bon");
+  assert.equal(avec(6, 3), "trop perdu");
 });
 
 test("durées : une dérogation s'arrête, ne couvre pas pire, et reste écrite", () => {

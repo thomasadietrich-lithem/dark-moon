@@ -14,7 +14,7 @@ import { controlerCroisements } from "./croisements.mjs";
 import { controlerTirages } from "./tirages.mjs";
 import { controlerReleve } from "./releve.mjs";
 import { controlerCycle } from "./cycle.mjs";
-import { bloque, jugerDurees, rapportDurees, VICTOIRES_MIN } from "./durees.mjs";
+import { bloque, jugerDurees, PARTIES_SI_DEFAITE, rapportDurees, VICTOIRES_MIN } from "./durees.mjs";
 
 const arg = (nom, defaut) => {
   const i = process.argv.indexOf(`--${nom}`);
@@ -180,12 +180,12 @@ if (controle && DEFAITES_TOLEREES === null && profil !== "immobile") {
     console.log(`Partie ${b.mission} perdue, rejouée ${REPRISES} fois : encore perdue ${b.reperdues} fois`);
   }
 }
-// D444 : il faut trois victoires pour juger une durée ; un chapitre qui n'en a pas assez rejoue jusqu'à trois graines de plus
+// D444 : trois parties suffisent si elles sont toutes gagnées ; sinon le chapitre est rejoué jusqu'à neuf parties, pour savoir
+// s'il est vraiment trop souvent perdu (le contrôle « honnête » ne voit pas ce que perd un joueur moyen)
 if (durees) {
-  const gagnees = (m) => bilans.filter((b) => b.mission === m && b.issue === "victoire").length;
-  await Promise.all(missions.map(async (m) => {
-    for (let i = 0; i < 3 && gagnees(m) < VICTOIRES_MIN; i++) {
-      try { bilans.push(await jouer(m, graine0 + graines + i)); } catch (e) { console.log(`ÉCHEC mission ${m}, graine ${graine0 + graines + i} : ${e.message}`); }
+  await Promise.all(missions.filter((m) => bilans.filter((b) => b.mission === m && b.issue === "victoire").length < VICTOIRES_MIN).map(async (m) => {
+    for (let g = graine0 + graines; g < graine0 + PARTIES_SI_DEFAITE; g++) {
+      try { bilans.push(await jouer(m, g)); } catch (e) { console.log(`ÉCHEC mission ${m}, graine ${g} : ${e.message}`); }
     }
   }));
 }

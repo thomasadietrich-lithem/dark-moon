@@ -7,6 +7,8 @@
 export const PLANCHER = 0.85;
 /** Victoires qu'il faut pour juger une médiane. */
 export const VICTOIRES_MIN = 3;
+/** Un joueur moyen ou habile ne perd pas un chapitre une fois sur trois ; à la première défaite, on rejoue jusqu'à ce nombre de parties. */
+export const PERDUES_MAX = 1 / 3, PARTIES_SI_DEFAITE = 9;
 /** Une dérogation ne couvre pas un chapitre devenu plus court encore que sa mesure, à 10 % près. */
 const GLISSEMENT = 0.9;
 
@@ -18,7 +20,7 @@ const rang = (v) => v.split(".").reduce((s, x) => s * 10000 + Number(x), 0);
 
 /**
  * Une ligne par chapitre joué : { mission, minutes, cible, plancher, etat, detail }.
- * etat : « bon », « court » (bloque), « dérogation » (ne bloque pas, toujours écrit), « pas mesuré » (bloque).
+ * etat : « bon », « court » (bloque), « dérogation » (ne bloque pas, toujours écrit), « trop perdu » (bloque), « pas mesuré » (bloque).
  */
 export function jugerDurees(bilans, missions, profil, cibles, version) {
   return missions.map((mission) => {
@@ -26,9 +28,11 @@ export function jugerDurees(bilans, missions, profil, cibles, version) {
     const cible = cibles.connus?.[mission]?.[profil];
     if (!cible) return { mission, etat: "pas mesuré", detail: `aucune cible « ${profil} » pour ce chapitre dans cibles.json` };
     const plancher = Math.round(cible * PLANCHER * 10) / 10;
+    const perdues = l.filter((b) => b.issue === "défaite");
+    if (perdues.length && perdues.length / l.length >= PERDUES_MAX) return { mission, cible, plancher, etat: "trop perdu", detail: `perdu ${perdues.length} fois sur ${l.length} (${[...new Set(perdues.map((b) => `${b.cause} à « ${b.bloque} »`))].join(", ")} ; graines ${perdues.map((b) => b.graine).join(", ")})` };
     if (v.length < VICTOIRES_MIN) return { mission, cible, plancher, etat: "pas mesuré", detail: `${v.length} partie(s) gagnée(s) sur ${l.length}, il en faut ${VICTOIRES_MIN}` };
     const minutes = mediane(v.map((b) => b.minutes.rejouee)), suite = { mission, minutes, cible, plancher };
-    const dit = `${minutes.toFixed(1)} min textes connus, pour ${cible} visées (au moins ${plancher.toFixed(1)})`;
+    const dit = `${perdues.length ? `perdu ${perdues.length} fois sur ${l.length} ; ` : ""}${minutes.toFixed(1)} min textes connus, pour ${cible} visées (au moins ${plancher.toFixed(1)})`;
     if (minutes >= cible * PLANCHER) return { ...suite, etat: "bon", detail: dit };
     const d = cibles.derogations?.[mission];
     if (!d) return { ...suite, etat: "court", detail: dit };
@@ -38,10 +42,10 @@ export function jugerDurees(bilans, missions, profil, cibles, version) {
   });
 }
 
-export const bloque = (lignes) => lignes.some((x) => x.etat === "court" || x.etat === "pas mesuré");
+export const bloque = (lignes) => lignes.some((x) => ["court", "trop perdu", "pas mesuré"].includes(x.etat));
 
 export function rapportDurees(lignes, profil, nom) {
-  const t = { court: "TROP COURT, BLOQUE", "pas mesuré": "PAS MESURÉ, BLOQUE", "dérogation": "trop court, dérogation", bon: "bon" };
+  const t = { court: "TROP COURT, BLOQUE", "trop perdu": "TROP SOUVENT PERDU, BLOQUE", "pas mesuré": "PAS MESURÉ, BLOQUE", "dérogation": "trop court, dérogation", bon: "bon" };
   const n = lignes.filter((x) => x.etat === "dérogation").length;
   return [`# Durée des chapitres, joueur ${profil}, textes connus`, "", ...(n ? [`**${n} chapitre(s) trop court(s) passent par dérogation : à dire à Thomas dans la demande de mise en ligne.**`, ""] : []),
     "| Chapitre | Avis | Détail |", "|---|---|---|", ...lignes.map((x) => `| ${nom(x.mission)} | ${t[x.etat]} | ${x.detail} |`)].join("\n");
