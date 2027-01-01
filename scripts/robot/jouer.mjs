@@ -130,6 +130,8 @@ async function jouer(quoi, graine, bruit = 0) {
       const fin = await page.evaluate(() => window.robot.defauts());
       b.bilan.defauts = defauts.map((d, i) => ({ ...d, fois: fin[i].fois }));
       for (const e of new Set(erreurs)) b.bilan.defauts.push({ regle: "erreur", titre: "Le jeu a planté", bloque: true, detail: e, jour: null, objectif: "", case: null, fois: 1, capture: null });
+      // D444 : trois règles sur ce qui frustre bloquent aussi (pas pour le joueur immobile, qui attend exprès)
+      if (profil !== "immobile") for (const g of b.bilan.frustration?.graves ?? []) b.bilan.defauts.push({ ...g, bloque: true, jour: b.bilan.jours, objectif: "", case: null, fois: 1, capture: null });
       for (const d of b.bilan.defauts) console.log(`DÉFAUT ${JSON.stringify({ partie: quoi, intrigue: b.bilan.intrigue, graine, ...d })}`);
     }
     if (erreurs.length) b.bilan.erreurs = [...new Set(erreurs)].slice(0, 3);
@@ -239,11 +241,12 @@ for (const m of missions) {
 if (durees) {
   const cibles = JSON.parse(await readFile("scripts/robot/cibles.json", "utf8")), { version } = JSON.parse(await readFile("package.json", "utf8"));
   const lignes = jugerDurees(bilans, missions, profil, cibles, version);
-  const texte = rapportDurees(lignes, profil, (m) => cibles.connus?.[m]?.nom ?? `mission ${m}`);
+  const nom = (m) => cibles.connus?.[m]?.nom ?? `mission ${m}`, graves = bilans.flatMap((b) => (b.frustration?.graves ?? []).map((g) => `- ${nom(b.mission)}, graine ${b.graine} : ${g.titre}. ${g.detail}`));
+  const texte = `${rapportDurees(lignes, profil, nom)}${graves.length ? `\n\n**Ce qui frustre, BLOQUE**\n${[...new Set(graves)].join("\n")}` : ""}`;
   mkdirSync(CAPTURES, { recursive: true });
   writeFileSync(`${CAPTURES}/durees_${profil}.md`, `${texte}\n`);
   console.log(`\n${texte}`);
-  if (bloque(lignes)) process.exitCode = 1;
+  if (bloque(lignes) || graves.length) process.exitCode = 1;
 }
 
 if (controle) {
