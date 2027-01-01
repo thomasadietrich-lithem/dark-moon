@@ -70,7 +70,7 @@ test("niveau d'une partie : venu de la graine, il change les stocks de départ",
 test("terrains : chaque carte peinte a son terrain, et les voisines ne traversent ni fleuve ni lac (C471, plus de barques)", async () => {
   const fs = await import("node:fs");
   const { TERRAINS } = await import("../src/data/generation");
-  const cartes = ["avalune_0", ...fs.readdirSync("art/export/cartes").filter((d) => fs.existsSync(`art/export/cartes/${d}/regions.json`))];
+  const cartes = ["avalune_0", ...fs.readdirSync("art/export/cartes").filter((d) => fs.existsSync(`art/export/cartes/${d}/regions.json`)), ...TERRAINS.filter((t) => t.ile).map((t) => t.cle)];
   assert.deepEqual(TERRAINS.map((t) => t.cle).sort(), cartes.sort(), "relancer python3 scripts/terrains.py");
   for (const t of TERRAINS) {
     t.voisins.forEach((l, i) => l.forEach((j) => {
@@ -101,10 +101,10 @@ test("terrains : src/data/terrains.json a été refait après le dernier changem
   const { createHash } = await import("node:crypto");
   const { TERRAINS } = await import("../src/data/generation");
   for (const t of TERRAINS as (typeof TERRAINS[number] & { empreinte?: string })[]) {
-    const d = t.cle === "avalune_0" ? "art/export" : `art/export/cartes/${t.cle}`;
+    const d = t.cle === "avalune_0" ? "art/export" : `art/export/${t.ile ? "iles" : "cartes"}/${t.cle}`;
     const ou = (f: string) => (fs.existsSync(`${d}/${f}`) ? `${d}/${f}` : `art/export/${f}`);
     const h = createHash("sha1");
-    for (const f of ["art/export/regions.png", `${d}/regions.json`, ou("ponts.json"), ou("carte_eau.png")]) h.update(fs.readFileSync(f));
+    for (const f of [t.ile ? `${d}/regions.png` : "art/export/regions.png", `${d}/regions.json`, ou("ponts.json"), ou("carte_eau.png")]) h.update(fs.readFileSync(f));
     assert.equal(t.empreinte, h.digest("hex").slice(0, 16), `${t.cle} : relancer python3 scripts/terrains.py`);
   }
 });
@@ -459,4 +459,9 @@ test("une histoire qui fait garder son or commence toujours près de la nourritu
     assert.ok(nourritureProche(t, p.citadelle, p.exigences), `graine ${g} : nourriture trop loin (région ${p.citadelle})`);
   }
   assert.ok(vues > 50);
+});
+
+test("D379 : « Le cordeau » garde assez de régions ouvertes pour ses six braseros (contrôle du 1er janvier 2027)", () => {
+  // 4140 et 8568 : place 12 de la plaine, la palissade n'en laissait que cinq
+  for (const g of [21, 4140, 8568]) assert.deepEqual(problemes(genererPartie(g)), []);
 });

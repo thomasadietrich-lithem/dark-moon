@@ -770,6 +770,7 @@
   "C540 (Thomas, 2026-12-21) : plusieurs points à défendre. Choix d'après l'essai foyers_candidats_0_0_346.txt (fil DÉMO). 16 ouvre une 3e porte (18) à l'ouest, en plus de 25 et 38.",
   "carte {0} absente",
   "règle {0} {1}",
+  "objectif {0} : pas assez de régions pour {1} braseros",
   "objectif {0} : la région {1} ne s'atteint pas à pied",
   "case de départ {0} pas encore exploitable",
   "case de départ {0} hors d'atteinte",
