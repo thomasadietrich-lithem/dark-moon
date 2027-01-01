@@ -27,7 +27,8 @@ import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
-import { BIOME_NOM, type Statut } from "./data/carte";
+import { BIOME_NOM, RESSOURCE_NOM, type Statut } from "./data/carte";
+import { apercuChantier } from "./core/apercu";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
 import { versionLibre } from "./data/scenarios/influence_libre";
 /** Fiche d'influence à afficher : sans personnage de la campagne en partie libre (fil ÉVÉNEMENTS, 2026-12-22). */
@@ -618,6 +619,8 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
       ? [{ picto: "population", haut: true }, { picto: "or", haut: true }, { picto: "nourriture", haut: false }, { picto: "bois", haut: false }]
       : bat.produit ? [{ picto: PICTO_STOCK[bat.produit], haut: true }]
       : bat.id.startsWith("depot_") ? [{ picto: PICTO_STOCK[bat.id.slice(6) as Stock], haut: true }] : undefined,
+    // D466, B : les vrais chiffres, au niveau que le bâtiment aura une fois fini (D461 : celui de la recherche)
+    gains: bloque ? undefined : apercuChantier(jeu, id, bat, ligne && arbre && ligne in LIGNES_ENTIERES ? Math.max(n, niveauLigne(arbre.acquis, ligne)) : n),
     duree: dureeNiveau(n),
     prix: prixBatiment(bat, n),
     valider: () => {
@@ -2283,6 +2286,20 @@ function ouvrirRoueAge(): void {
   ouvrirRoue(id, sx, sy, ch.map((c) => (c.passage ? { ...c, deplie: true } : c)));
 }
 
+/** D466, B : ce qu'on lit au centre de la roue, le nom de la région et son état. */
+function centreRoue(): { titre: string; etat: string } | null {
+  const id = map.selected ?? -1, f = map.fiches[id];
+  if (!f) return null;
+  if (id === map.citadelle) return { titre: tr("Citadelle"), etat: `${tr("Âge")} ${ROMAIN[jeu.age]}` };
+  const titre = tr(BIOME_NOM[f.biome] ?? "Région"), b = jeu.batiments.get(id), st = map.statuts.get(id);
+  if (maladie.infectee(id)) return { titre, etat: tr("Infectée") };
+  if (st === "corruption" || st === "corrompu") return { titre, etat: tr("Corrompue") };
+  const bat = b && b.niveau > 0 ? Object.values(BATIMENT_RESSOURCE).find((x) => x.id === b.id) : undefined;
+  if (bat) return { titre, etat: `${tr(bat.nom)} ${ROMAIN[b!.niveau]}` };
+  const res = f.ressource ? RESSOURCE_NOM[f.ressource] : undefined;
+  return { titre, etat: res && tr(res) !== titre ? tr("{r}, rien de bâti").replace("{r}", tr(res)) : tr("Rien de bâti") };
+}
+
 let rafraichirRoue = 0;
 function ouvrirRoue(id: number, sx: number, sy: number, ch: Choix[]): void {
   if (!radial) return;
@@ -3489,6 +3506,7 @@ function draw(): void {
         sonEtat = { ...sonEtat, chantiers: n, famine: fam, palier, influence: inf };
       }
       ressources.maj();
+      ressources.apercu(radial?.prixOuvert() ?? null);
       // morts de faim : animation sur la population
       // C378 (Thomas, 2026-12-20 16 h 07) : voir la Peur baisser : un crâne « −N » vert monte au-dessus de la case
       for (const r of (jeu.peurRecul ??= []).splice(0)) {
@@ -8844,6 +8862,7 @@ function startMap(): void {
     volumes: () => son.reglerVolumes(),
   });
   radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));
+  radial.centre = centreRoue;
   radial.surFond = (x, y) => {
     if (phase !== "carte" || (atelier && atelier.mode !== "jeu")) return;
     const r = canvas.getBoundingClientRect();

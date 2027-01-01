@@ -3667,7 +3667,8 @@ export class AnimatedMap {
       const bat = this.batiments.get(f.id);
       const res = f.ressource ?? null;
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? res ?? (f.ressource ? "aucune" : "friche")), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) ? "" : bat?.picto === "citadelle" ? (this.sousRoue ? "" : tr("Citadelle")) : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
+      // D466 : sous la roue ouverte, le nom s'écrit au centre de la roue, pas à côté
+      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) || (this.sousRoue && this.statuts.get(f.id) === "possede") ? "" : bat?.picto === "citadelle" ? (this.sousRoue ? "" : tr("Citadelle")) : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

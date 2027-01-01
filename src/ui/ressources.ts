@@ -1,4 +1,6 @@
 import { enReserve } from "../core/manque";
+import { resteApres, signe, soldeMois } from "../core/apercu";
+import { CSS_CHAINE, dessinerChaine, lignePertes, type Chaine } from "./eco_chaine";
 import { bilanMorts, type BilanMorts, type Cause } from "../core/morts";
 import { reserveRouge } from "../core/faits";
 import { MOIS } from "../core/calendrier";
@@ -11,7 +13,7 @@ import { MOIS } from "../core/calendrier";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
-import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, STOCKS, type Stock } from "../data/batiments";
+import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
 import type { Horloge } from "../core/calendrier";
 import type { Mois } from "../core/jeu";
 interface EnCours {
@@ -242,7 +244,26 @@ export class BarreRessources {
       .res.tel .sep,.res.tel button.non{display:none}
       .res.tel button.bas{background:rgba(80,14,14,.78);border-color:rgba(255,106,80,.8);box-shadow:0 0 10px rgba(255,90,70,.45)}
       .res.tel button.bas .nb{color:#ff8a70}
-      .res.tel button.bas .jg div{background:#e2483a}`;
+      .res.tel button.bas .jg div{background:#e2483a}
+      /* D466, A (Thomas, 2027-01-01) : le solde du mois sous chaque réserve ; les pastilles d'alerte passent à droite, sans rien couvrir */
+      .res .ch{display:contents}
+      .res .net{position:absolute;top:5px;left:6px;font:600 11px Georgia,serif;line-height:1;color:#bdb6a8;text-shadow:0 1px 2px #000;white-space:nowrap}
+      .res .net.p{color:#a6dc82}.res .net.m{color:#ff9a7c}.res .net.r{color:#ffd678}
+      .res.tel .ch{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:30px}
+      .res.tel .ch .nb{font-size:15px;line-height:15px}
+      .res.tel .net{position:static;font-size:12px;line-height:11px}
+      .res.tel button .cai,.res.tel button .flk{top:calc((var(--lh) - 28px) / 2);left:calc(100% + 4px);right:auto}
+      .res.tel button .cai.avec{left:calc(100% + 34px)}
+      .res.tel button .nma.on~.cai{left:calc(100% + 34px)}
+      /* B : pendant qu'un choix de la roue est ouvert, les réserves qu'il paie passent devant et disent ce qui restera */
+      .res.apv{z-index:16}
+      .res.apv button{pointer-events:none;opacity:.35}
+      .res.apv button.paie{opacity:1;border-color:#ffd678;box-shadow:0 0 8px rgba(255,214,120,.55)}
+      .eco .hd .og{flex:1;min-width:0;flex-wrap:nowrap;padding:0;border:0;gap:6px}
+      .eco .hd .og button{flex:0 1 56px;min-width:38px;height:40px;padding:0;justify-content:center;border-color:rgba(255,214,120,.2);background:rgba(255,255,255,.03)}
+      .eco .hd .og button.on{background:rgba(255,214,120,.2);border-color:#ffd678}
+      .eco .hd>button{flex:none;width:44px;height:44px;border-radius:22px;padding:0;font-size:16px}
+      ${CSS_CHAINE}`;
     document.head.appendChild(css);
     this.root.className = "res";
     for (const k of STOCKS) {
@@ -272,13 +293,13 @@ export class BarreRessources {
         b.append(dessin(PICTO_STOCK[k], 30, 1), jg, nb, nm);
       } else if (apart) {
         b.className = "apart";
-        b.append(dessin(PICTO_STOCK[k], 34, 1), nb);
+        b.append(dessin(PICTO_STOCK[k], 34, 1), this.avecSolde(k, nb));
       } else {
         const jg = document.createElement("div");
         jg.className = "jg";
         fill = document.createElement("div");
         jg.appendChild(fill);
-        b.append(dessin(PICTO_STOCK[k], 30, 1), jg, nb);
+        b.append(dessin(PICTO_STOCK[k], 30, 1), jg, this.avecSolde(k, nb));
       }
       // D287 (Thomas, 29/12) : la population ouvre l'onglet Population, pas l'économie générale
       b.onclick = () => this.ouvrir(apart && k !== "population" ? null : k);
@@ -295,19 +316,62 @@ export class BarreRessources {
     this.eco.className = "eco";
     const hd = document.createElement("div");
     hd.className = "hd";
-    const h = document.createElement("h2");
-    h.textContent = tr("Économie");
     const x = document.createElement("button");
     x.textContent = "✕";
     x.onclick = () => this.fermer();
-    hd.append(h, x);
+    x.title = tr("Fermer");
     this.onglets.className = "og";
+    hd.append(this.onglets, x);
     this.corps.className = "cp";
-    this.eco.append(hd, this.onglets, this.corps);
+    this.eco.append(hd, this.corps);
     document.body.appendChild(this.eco);
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this.ouvert) this.fermer();
     });
+  }
+
+  /** D466, A : le chiffre de la réserve, et dessous son solde du mois. */
+  private soldes = new Map<Stock, HTMLElement>();
+  private avecSolde(k: Stock, nb: HTMLElement): HTMLElement {
+    const d = document.createElement("span");
+    d.className = "ch";
+    const n = document.createElement("span");
+    n.className = "net";
+    d.append(nb, n);
+    this.soldes.set(k, n);
+    return d;
+  }
+
+  /** D466, B : prix du choix ouvert dans la roue (null : aucun) ; chaque réserve payée dit ce qui restera. */
+  private prixVu: Prix | null = null;
+  private ruban = "";
+  apercu(o: { prix: Prix; boite: DOMRect } | null): void {
+    const k = o ? JSON.stringify([o.prix, Math.round(o.boite.left), Math.round(o.boite.top)]) : "";
+    if (k === this.ruban) return;
+    this.ruban = k;
+    this.prixVu = o?.prix ?? null;
+    this.last = "";
+    this.maj();
+    // le ruban passe parfois sur la colonne : les réserves qu'il couvre s'effacent, les autres restent devant
+    for (const { el } of this.cases.values()) {
+      const r = el.getBoundingClientRect(), b = o?.boite;
+      el.style.visibility = b && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top ? "hidden" : "";
+    }
+  }
+
+  /** Une ligne sous le chiffre : « reste 6 » ou « manque 4 » pendant un achat, sinon le solde du mois. */
+  private majSoldes(e: EtatEco): void {
+    const reste = this.prixVu ? resteApres(this.prixVu, e.stocks) : null;
+    this.root.classList.toggle("apv", !!reste);
+    for (const [s, c] of this.cases) {
+      const r = reste?.[s];
+      c.el.classList.toggle("paie", r !== undefined);
+      const n = this.soldes.get(s);
+      if (!n) continue;
+      const v = soldeMois(e.production[s], e.consommation[s]);
+      n.textContent = r === undefined ? signe(v) : r >= 0 ? tr("reste {n}").replace("{n}", String(r)) : tr("manque {n}").replace("{n}", String(-r));
+      n.className = `net ${r === undefined ? (v > 0 ? "p" : v < 0 ? "m" : "") : r >= 0 ? "r" : "m"}`;
+    }
   }
 
   /** Place la barre en bas du cadre de la carte. */
@@ -362,22 +426,27 @@ export class BarreRessources {
     this.placerEco(rx, ry, rw, rh);
   }
 
+  private cadre: [number, number, number, number] = [0, 0, 0, 0];
   private placerEco(rx: number, ry: number, rw: number, rh: number): void {
+    const taille = this.cadre[2] !== rw || this.cadre[3] !== rh;
+    this.cadre = [rx, ry, rw, rh];
     if (this.ouvert) {
       const e = this.eco.style;
-      const w = Math.min(rw - 30, 680), hh = Math.min(rh - 30, 620);
+      const w = Math.min(rw - 30, 680), hh = Math.min(rh - 16, 620);
       e.left = `${rx + (rw - w) / 2}px`;
       e.top = `${ry + (rh - hh) / 2}px`;
       e.width = `${w}px`;
       e.height = `${hh}px`;
+      if (taille) this.dessinerVue(); // la chaîne se dessine à la taille de la fenêtre
     }
   }
 
   maj(): void {
     const e = this.etat();
-    const k = JSON.stringify([[...this.enVol], STOCKS.map((s) => Math.floor(e.stocks[s])), [...e.debloque], [...(e.absentes ?? [])], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement, [...(e.hiver ?? [])]]);
+    const k = JSON.stringify([[...this.enVol], STOCKS.map((s) => Math.floor(e.stocks[s])), [...e.debloque], [...(e.absentes ?? [])], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.round(10 * (e.production[s] - e.consommation[s]))), e.logement, [...(e.hiver ?? [])]]);
     if (k === this.last) return;
     this.last = k;
+    this.majSoldes(e);
     for (const [s, c] of this.cases) {
       const v = enReserve(e.stocks[s] - (this.enVol.get(s) ?? 0));
       const ok = e.debloque.has(s);
@@ -624,6 +693,7 @@ export class BarreRessources {
       this.ouvert = true;
       this.eco.classList.add("on");
       this.horloge.bloquer("eco", true);
+      this.placerEco(...this.cadre); // à sa taille avant de dessiner la chaîne
     }
     this.dessinerVue();
   }
@@ -641,8 +711,10 @@ export class BarreRessources {
     const vue: Stock = this.vue ?? "or";
     const tab = (label: string, v: Stock, p?: string) => {
       const b = document.createElement("button");
-      if (p) b.appendChild(dessin(p, 20, 1));
-      b.append(label);
+      if (p) b.appendChild(dessin(p, 32, 1));
+      else b.append(label);
+      b.title = label;
+      b.setAttribute("aria-label", label);
       b.classList.toggle("on", vue === v);
       if (!APART.includes(v) && !e.debloque.has(v)) b.classList.add("non");
       b.onclick = () => this.ouvrir(v);
@@ -712,19 +784,25 @@ export class BarreRessources {
   }
 
   private vueOr(e: EtatEco): void {
-    const rentre = e.sources?.or ?? [];
-    const part = e.chaqueMois.or ?? [];
-    const rev = rentre.reduce((a, x) => a + x.v, 0), dep = part.reduce((a, x) => a + x.v, 0);
-    this.cartes([
-      { titre: tr("Trésor"), val: fmt(e.stocks.or), ecart: this.ecart("or", e) },
-      { titre: tr("Revenus"), val: `+${fmt(rev)} / ${tr("mois")}`, cls: "pl" },
-      { titre: tr("Dépenses"), val: `${dep ? "−" : ""}${fmt(dep)} / ${tr("mois")}`, cls: dep ? "mo" : "" },
-    ]);
-    this.courbes(e, "or"); // D23 (Thomas) : le graphique avant les détails ; D72 : l'or seul
-    this.deux(
-      this.tableau([tr("Ce qui rapporte"), tr("Chaque mois")], rentre.map((x) => ({ p: PICTO_POSTE[x.poste] ?? "or", nom: tr(x.poste), v: [`+${fmt(x.v)}`], cls: "gain" }))),
-      this.tableau([tr("Où il part"), tr("Chaque mois")], part.map((x) => ({ p: PICTO_POSTE[x.poste] ?? "or", nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))),
-    );
+    const ligne = (x: { poste: string; v: number }) => ({ picto: dessin(PICTO_POSTE[x.poste] ?? "or", 30, 1), nom: tr(x.poste), v: x.v });
+    this.chaine(e, "or", {
+      entrees: (e.sources?.or ?? []).map(ligne),
+      sorties: (e.chaqueMois.or ?? []).map(ligne),
+      videEntrees: tr("Rien pour l'instant"),
+      videSorties: tr("Rien pour l'instant"),
+      centre: { picto: dessin("or", 42, 1), valeur: fmt(e.stocks.or), solde: soldeMois(e.production.or, e.consommation.or) },
+    });
+  }
+
+  /** D466, C (Thomas, 2027-01-01) : la chaîne entière et la courbe (D22, D23), sans défiler. */
+  private chaine(e: EtatEco, s: Stock, c: Chaine): void {
+    const W = this.corps.clientWidth - 28, H = this.corps.clientHeight - 20;
+    const pertes = c.pertes?.length ? lignePertes(c.pertes) : null;
+    const libre = H - 6 - (pertes ? 22 : 0);
+    const courbe = Math.max(96, Math.min(190, Math.round(libre * 0.43)));
+    this.corps.appendChild(dessinerChaine(c, W, Math.max(120, Math.min(300, libre - courbe))));
+    if (pertes) this.corps.appendChild(pertes);
+    this.courbes(e, s, courbe);
   }
 
   private vuePopulation(e: EtatEco): void {
@@ -759,24 +837,22 @@ export class BarreRessources {
 
   private vueRessource(s: Stock, e: EtatEco): void {
     const ok = e.debloque.has(s);
-    this.cartes([
-      { titre: tr("Stock"), val: ok ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : "—", ecart: ok ? this.ecart(s, e) : null, note: ok ? undefined : `${tr("Âge")} ${AGES[AGE_STOCK[s]]}` },
-      { titre: tr("Production"), val: `+${fmt(e.production[s])} / ${tr("mois")}`, cls: "pl" },
-      { titre: tr("Consommation"), val: `${e.consommation[s] ? "−" : ""}${fmt(e.consommation[s])} / ${tr("mois")}`, cls: e.consommation[s] ? "mo" : "" },
-    ]);
-    this.courbes(e, s); // D23 (Thomas) : le graphique avant les détails, comme avant la 0.0.394
-    const prod = e.parBatiment?.[s] ?? [];
-    this.deux(
-      this.tableau([tr("Ce qui produit"), tr("Nombre"), tr("Chaque mois")], prod.map((b) => ({ p: PICTO_BATIMENT[b.id] ?? PICTO_STOCK[s], nom: tr(b.nom), v: [String(b.n), `+${fmt(b.v)}`], cls: "gain" })), tr("Aucun bâtiment")),
-      this.tableau([tr("Où elle part"), tr("Chaque mois")], (e.chaqueMois[s] ?? []).map((x) => ({ p: PICTO_POSTE[x.poste] ?? PICTO_STOCK[s], nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))),
-    );
-    // D275 : les malus de production, sous les deux tableaux, seulement s'il y en a
-    const ml = e.malus?.[s] ?? [];
-    if (ml.length) this.corps.appendChild(this.tableau([tr("Production perdue"), tr("Chaque mois")], ml.map((x) => ({ p: PICTO_STOCK[s], nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))));
+    this.chaine(e, s, {
+      entrees: (e.parBatiment?.[s] ?? []).map((b) => ({ picto: dessin(PICTO_BATIMENT[b.id] ?? PICTO_STOCK[s], 30, 1), nom: tr(b.nom), note: tr(b.n > 1 ? "{n} régions" : "{n} région").replace("{n}", String(b.n)), v: b.v })),
+      sorties: (e.chaqueMois[s] ?? []).map((x) => ({ picto: dessin(PICTO_POSTE[x.poste] ?? PICTO_STOCK[s], 30, 1), nom: tr(x.poste), v: x.v })),
+      videEntrees: tr("Aucun bâtiment"),
+      videSorties: tr("Rien pour l'instant"),
+      centre: {
+        picto: dessin(PICTO_STOCK[s], 42, ok ? 1 : 0.4), valeur: ok ? fmt(e.stocks[s]) : "—", place: ok ? fmt(e.capacite[s]) : undefined,
+        solde: ok ? soldeMois(e.production[s], e.consommation[s]) : null, taux: ok ? e.stocks[s] / e.capacite[s] : undefined,
+        note: ok ? undefined : `${tr("Âge")} ${AGES[AGE_STOCK[s]]}`,
+      },
+      pertes: (e.malus?.[s] ?? []).map((x) => ({ nom: tr(x.poste), v: x.v })),
+    });
   }
 
   /** D22 (Thomas, 2026-12-23 18 h 13) : les courbes reviennent sous le tableau validé. */
-  private courbes(e: EtatEco, quoi: Stock): void {
+  private courbes(e: EtatEco, quoi: Stock, haut = 0): void {
     const s: Stock | null = quoi === "or" || quoi === "population" ? null : quoi;
     const box = document.createElement("div");
     box.className = "duo";
@@ -785,11 +861,12 @@ export class BarreRessources {
     lg.innerHTML = s
       ? `<b>${tr("Mois par mois")}</b><span><i style="background:#8fd06a"></i>${tr("Gain du mois")}</span><span><i style="background:#e9a070"></i>${tr("Perte du mois")}</span><span><i style="background:#ff5a46"></i>${tr("Manque")}</span><span><i style="background:#f2d27a"></i>${tr("Stock")}</span>`
       : `<b>${tr("Mois par mois")}</b><span><i style="background:${quoi === "or" ? "#f2c14e" : "#8fc7e8"}"></i>${tr(quoi === "or" ? "Or" : "Population")}</span>`;
-    box.appendChild(lg);
+    if (!haut || haut >= 180) box.appendChild(lg); // D466 : sur téléphone, la courbe se lit sans sa légende
     const gr = document.createElement("div");
     gr.className = "gr";
-    gr.style.minHeight = "130px";
-    gr.style.height = "130px";
+    const hg = haut ? haut - (haut >= 180 ? 42 : 18) - (e.historique.length ? 0 : 16) : 130;
+    gr.style.minHeight = gr.style.height = `${hg}px`;
+    if (haut) Object.assign(box.style, { margin: "0", flex: "none" });
     box.appendChild(gr);
     if (!e.historique.length) {
       const n = document.createElement("small");
@@ -800,7 +877,7 @@ export class BarreRessources {
     this.corps.appendChild(box);
     requestAnimationFrame(() => {
       if (!gr.isConnected) return;
-      const W = Math.max(280, gr.clientWidth), H = Math.max(110, gr.clientHeight);
+      const W = Math.max(280, gr.clientWidth), H = Math.max(haut ? 60 : 110, gr.clientHeight);
       if (s) {
         const ext: EnCours = { cap: e.capacite[s], prod: e.production[s], conso: e.consommation[s], stock: e.stocks[s] };
         gr.appendChild(this.graphe(e.historique.map((h) => h[s]), e.debloque.has(s), W, H, true, e.moisActuel, ext));
@@ -923,7 +1000,7 @@ export class BarreRessources {
     const soldeExt = ext ? ext.prod - ext.conso : 0;
     const haut = Math.max(10, ...net, ...(complet ? solde : []), cap, ext?.stock ?? 0, soldeExt);
     const bas = Math.max(0, ...net.map((x) => -x), ...(complet ? solde.map((x) => -x) : []), -soldeExt);
-    const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => (haut + bas) / p <= 6) ?? 1000;
+    const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => (haut + bas) / p <= Math.max(2, Math.min(6, Math.floor((H - mt - mb) / 13)))) ?? 1000;
     const hMax = Math.ceil(haut / pas) * pas, bMax = Math.ceil(bas / pas) * pas;
     const ky = (H - mt - mb) / (hMax + bMax || 1);
     const y0 = mt + hMax * ky;
