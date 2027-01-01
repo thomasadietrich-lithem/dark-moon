@@ -3,6 +3,7 @@
  * code : même mission, même graine, même profil = même partie. Il ne force jamais un objectif et ne fait que ce que
  * l'écran permet au joueur : roue des cases, exploration, éclaireur, caisses, options d'événement, ordres de marche.
  */
+import { regionDevant } from "../../src/core/escorte";
 import { PROFILS, type Prises, type Profil } from "./prises";
 import { Armee } from "./armee";
 import { BATIMENT_DE, Domaine, type Envie } from "./domaine";
@@ -177,6 +178,8 @@ class Cerveau {
     const sc = this.p.sc(), o = this.p.objectifs()[i];
     if (!o || o.id === "final") return { id: "final", m: ((sc as { objectif_final_mesure?: Mesure }).objectif_final_mesure ?? { type: "tour" }) };
     const s = sc.objectifs.find((x) => x.id === o.id);
+    const voies = (s?.mesure as { voies?: { mesure: Mesure }[] } | undefined)?.voies;
+    if (voies) return { id: o.id, m: voies[this.graine % voies.length].mesure }; // D432 : une voie par graine
     return { id: o.id, m: s?.mesure && typeof s.mesure === "object" ? (s.mesure as Mesure) : {} };
   }
 
@@ -184,10 +187,12 @@ class Cerveau {
   private attendre = false;
   private viser(): void {
     const { id, m } = this.mesure();
-    this.armee.chasser = id === "bande1" || ["attaque_detruite", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
     this.attendre = !!this.profil.immobile && (id === "tenir" || id === "reserve80" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || id === "reserve80" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
+    const esc = this.p.jeu().escorte;
+    this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
     this.armee.passage = this.dom.passage();
     this.armee.poster = m.type === "escouade_postee";
   }
@@ -298,7 +303,7 @@ class Cerveau {
     // la bande tient un lieu nommé encore dans la brume : l'explorer d'abord, comme le montre le chevron
     const repaire = t === "attaque_detruite" && m.attaque ? this.p.animes().etat.lieuAttaque?.(m.attaque) : undefined;
     if (repaire !== undefined && this.p.map().hidden.has(repaire)) return [jeu.escouades.length ? null : d.escouade(true), d.versCase(repaire, false, true)];
-    if (this.armee.chasser || this.armee.poster) return [jeu.escouades.length ? null : d.escouade(true)];
+    if (this.armee.chasser || this.armee.poster || t === "escorte") return [jeu.escouades.length ? null : d.escouade(true)];
     return [];
   }
 

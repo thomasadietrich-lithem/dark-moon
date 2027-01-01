@@ -46,7 +46,7 @@ function monde(o: { age?: number; tout?: boolean; terres?: boolean; escouade?: b
     prevue: () => false, assezDeCases: () => terres, stock: () => 0,
     escouades: o.escouade ? [{ id: 1, tuile: 3, enMarche: false }] : [], escouadesPrevues: o.escouade ? 1 : 0, escouadesMax: age >= 2 ? 1 : 0,
     choisie: o.choisie ? 1 : null, bande: () => o.bandes?.[0], bandes: o.bandes ?? [], attaqueDeLune: () => false, incendie: o.incendie, maillon: 9,
-    eclaireurEnRoute: false, taxePrete: true,
+    eclaireurEnRoute: false, taxePrete: true, escorte: { ici: 2, devant: 4, seule: true },
     // campagne 2 : 9 est la lande à mandragore
     mal: { infectees: MALADES, aPortee: () => true, assez: () => !!o.tout, rechutees: [8], soignee: () => false, landes: [{ id: 9, cueillette: false, prete: true }] },
   };
@@ -102,7 +102,7 @@ test("animations → objectifs : rien ne s'anime sans servir l'objectif", () => 
     for (const n of g.ui) assert.ok(elementUtile(n, o.m!), `${ici} : ${n} s'anime sans rapport`);
     for (const q of g.chemin) assert.ok(boutonUtile(lireChemin(q), o.m!), `${ici} : le bouton ${q} s'anime sans rapport`);
     for (const id of g.cases) {
-      const non = caseInutile({ id, ressource: e.cases[id].ressource, aNous: e.possede(id), cachee: e.cachee(id), citadelle: id === 0, batie: false, brasero: false, escouade: e.escouades.some((x) => x.tuile === id), ennemi: e.bandes.includes(id), feu: e.incendie === id, escouadesLevees: e.escouades.length > 0 }, o.m!, !e.assezDeCases(e.age + 1));
+      const non = caseInutile({ id, ressource: e.cases[id].ressource, aNous: e.possede(id), cachee: e.cachee(id), citadelle: id === 0, batie: false, brasero: false, escouade: e.escouades.some((x) => x.tuile === id), ennemi: e.bandes.includes(id), feu: e.incendie === id, charrette: id === e.escorte?.ici || id === e.escorte?.devant, escouadesLevees: e.escouades.length > 0 }, o.m!, !e.assezDeCases(e.age + 1));
       assert.equal(non, null, `${ici} : la case ${id} s'éclaire, mais ${non}`);
     }
   }

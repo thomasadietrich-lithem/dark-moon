@@ -3,6 +3,8 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
+import type { EtatBrigands } from "./brigands";
+import type { EtatEscorte } from "./escorte";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
 import type { SuiviHautes } from "./reserves_hautes";
@@ -131,6 +133,14 @@ export class Jeu {
   mortsImposes = 0;
   /** D99 : morts par cause (faim et froid, escouade, région tombée, ravages, événement), pour le robot. */
   causesMorts: Record<string, number> = {};
+  /** D373 : habitants partis, datés sur 30 jours, et total de la partie. Un départ n'est pas une mort. */
+  departsRecents: MortDatee[] = [];
+  departsTotal = 0;
+  compterDeparts(cause: string, n: number, jour: number): void {
+    if (n <= 0) return;
+    this.departsRecents = [...(this.departsRecents ?? []).filter((d) => jour - d.j < JOURS_RECENTS), { j: jour, c: cause, n }];
+    this.departsTotal = (this.departsTotal ?? 0) + n;
+  }
   /** D402 : les morts des 30 derniers jours, datés, pour l'onglet Population. */
   mortsRecentes: MortDatee[] = [];
   compterMorts(cause: string, n: number, jour = 0): void {
@@ -395,6 +405,10 @@ export class Jeu {
   /** s05 : cases perdues (siège, corruption) et jours où une case perdue ou en feu est revenue au joueur. */
   perdues: number[] = [];
   reprises: number[] = [];
+  /** D427 : camps de brigands, régions qu'ils ont prises, raids chassés ou rentrés. */
+  brigands?: EtatBrigands;
+  /** D432 : la charrette escortée, son chemin et ses sacs. */
+  escorte?: EtatEscorte;
   /** C540 : foyers d'ennemis (brief troupes §14) et secteur de la dernière attaque. */
   foyers?: { tuile: number; force: number; depuis: number; eteint?: boolean }[];
   dernierSecteur?: number;
@@ -439,7 +453,7 @@ export class Jeu {
   feux: Record<number, { debut: number; duree: number }> = {};
   /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
   enPause(tuile: number): boolean {
-    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile];
+    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.perdues ?? []).includes(tuile) || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile];
   }
   /** D141 : le bâtiment de cette case ne produit pas en ce moment (hiver pour champs et pêcheurs, Lune Noire, pause). */
   caseArretee(tuile: number): boolean {
@@ -989,7 +1003,7 @@ export class Jeu {
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
   cranesAuDebut?: number;
   /** Choix durs (2026-12-22) : lignes de la cloche à venir, jour tiré à la graine ; gardées dans la sauvegarde. */
-  echos?: { jour: number; titre: string; texte: string; /** D114 : événement et option d'origine, pour la fenêtre « Conséquence ». */ ev?: string; o?: number; ecran?: boolean; /** D343 : issue d'un choix « ? », à montrer dans tous les modes. */ tiree?: boolean; proche?: boolean; perte_pct?: Record<string, number>; effets?: { a?: number; m?: number; c?: number; p?: number }; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }[];
+  echos?: { jour: number; titre: string; texte: string; /** D114 : événement et option d'origine, pour la fenêtre « Conséquence ». */ ev?: string; o?: number; ecran?: boolean; /** D343 : issue d'un choix « ? », à montrer dans tous les modes. */ tiree?: boolean; proche?: boolean; perte_pct?: Record<string, number>; effets?: { a?: number; m?: number; c?: number; p?: number }; gain?: Record<string, number>; morts?: number; /** D425 : force du camp de brigands (+1, −1), ou « rend » : il se vide sans assaut. */ camp?: number | "rend"; maladie?: EffetMaladie }[];
   /** s05 rév. 54 : bandes détruites (toutes, par famille) à l'ouverture de l'objectif en cours. */
   /** D243 : taxes déjà levées quand l'objectif en cours s'est ouvert. */
   impotsAuDebut?: number;

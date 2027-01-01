@@ -1,7 +1,7 @@
 /** Les escouades : défendre les terres, reprendre les cases perdues, aller chercher les bandes d'un objectif, se soigner. */
 import type { Prises, Profil } from "./prises";
 import type { Escouade } from "../../src/core/jeu";
-import { GRADES, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, multAnnee, type Bande } from "../../src/core/combat";
+import { GRADES, statsBande, STATS_RANG, gradeDe, hommesDebout, multAnnee, type Bande } from "../../src/core/combat";
 
 interface Cible { tuile: number; bandes: Bande[]; poids: number; quoi: string }
 
@@ -25,6 +25,8 @@ export class Armee {
 
   /** D263 : régions de l'objectif « purifier », même loin de nos terres. */
   nids: number[] = [];
+  /** D432 : région devant la charrette à escorter. */
+  escorter: number | null = null;
   /** Cases qui portent un foyer allumé. */
   private foyers(): number[] {
     return ((this.p.jeu().foyers ?? []) as { tuile: number; eteint?: boolean }[]).filter((f) => !f.eteint).map((f) => f.tuile);
@@ -67,7 +69,7 @@ export class Armee {
     const total = bandes.reduce((t, b) => t + b.pvMax, 0) || 1;
     const garde = this.possede(tuile) ? 0.8 : 1;
     for (let j = 0; j < 80; j++) {
-      const degE = bandes.reduce((t, b, i) => t + hommesDebout(pv[i], STATS_FAMILLE[b.famille].pvMembre * mult) * STATS_FAMILLE[b.famille].degats * mult, 0) * garde;
+      const degE = bandes.reduce((t, b, i) => t + hommesDebout(pv[i], statsBande(b).pvMembre * mult) * statsBande(b).degats * mult, 0) * garde;
       let degA = hommesDebout(a, s.pvHomme) * s.degats * g * (1 + 0.25 * Math.min(2, soutiens));
       for (let i = 0; i < pv.length && degA > 0; i++) {
         const pris = Math.min(pv[i], degA);
@@ -119,6 +121,8 @@ export class Armee {
       const vise = this.nids.includes(id);
       if (vise || this.possede(id) || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: vise || id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
     }
+    // D432 : avec la charrette, une région devant ; une bande sur nos terres passe avant, et la charrette attend
+    if (this.escorter !== null && !out.some((c) => c.tuile === this.escorter)) out.push({ tuile: this.escorter, bandes: [], poids: 7.5, quoi: "escorter" });
     // campagne 2, chapitre 5 : une escouade trouve les malades cachés de la région où elle va
     for (const [k, inf] of Object.entries(jeu.maladie?.infectees ?? {})) {
       const id = Number(k);
@@ -203,7 +207,7 @@ export class Armee {
         continue;
       }
       // D154 : une escouade en forme, au repos sur nos terres, provoque une bande voisine qu'elle bat
-      if (!this.casanier && e.vers === undefined && !ici.length && vie >= 0.8 && this.possede(e.tuile)) {
+      if (!this.casanier && this.escorter === null && e.vers === undefined && !ici.length && vie >= 0.8 && this.possede(e.tuile)) {
         const pres = new Set(this.p.map().voisinsTerre(e.tuile));
         const cible = this.visibles().find((b) => pres.has(b.tuile) && !prises.has(b.tuile)
           && this.pronostic(e, [b], e.tuile, this.soutiens(e.tuile, e)) >= this.profil.prudence);
@@ -222,7 +226,7 @@ export class Armee {
         // (D263 : pareil pour un sol corrompu, sinon une escouade blessée y restait des mois sans se soigner)
         if (vie < VIE_PURIFIER && !c.bandes.length && (c.quoi === "purifier" || this.foyers().includes(c.tuile))) continue;
         if (prises.has(c.tuile) || (c.tuile !== e.tuile && !this.p.atteignable(e.tuile, c.tuile))) continue;
-        const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : vie;
+        const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : c.quoi === "escorter" ? 1 : vie; // la route est à nous : elle s'y soigne aussi
         if (reste >= this.profil.prudence * (c.poids >= 9 ? 0.5 : c.poids <= 3 ? 1.6 : 1)) { ordre = c; break; }
       }
       if (ordre) {

@@ -1,4 +1,5 @@
 declare const __PIECE_OR__: string;
+import { dessinerEscorte, type EscorteDessinee } from "./escorte";
 import { modeTelephone } from "../ui/ecran";
 import { calquesFoyer, dessinerFoyer, FONDU_PURIFIE, type FoyerVu } from "./foyer_os";
 /**
@@ -148,6 +149,8 @@ export class AnimatedMap {
   /** Chantiers qui viennent de finir : poussière et reflet (lot 2 de l'audit de l'expérience du joueur). */
   fins: FinChantier[] = [];
   /** Caisses de prospection à ramasser (C219), en coordonnées de carte. */
+  /** D432 : la charrette escortée. */
+  escorte: EscorteDessinee | null = null;
   caisses: { stock: string; x: number; y: number; clignote?: boolean }[] = [];
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
@@ -156,6 +159,8 @@ export class AnimatedMap {
   dessinerMaladie: ((g: CanvasRenderingContext2D, px: number, couche: "sol" | "dessus") => void) | null = null;
   /** D334 : la pastille « Infectée » est au même endroit que le nom de la région touchée. */
   sansNom?: (id: number) => boolean;
+  /** D423 : la roue est ouverte ; le nom « Citadelle » passerait sous « Stockage ». */
+  sousRoue = false;
   dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume") => void) | null = null;
   /** Cases reliées à une case (terre ou pont). */
   private anneaux: number[] = [];
@@ -3521,6 +3526,7 @@ export class AnimatedMap {
       }
       g.restore();
     }
+    if (this.escorte) dessinerEscorte(g, this.escorte, t, px);
     // C219 : caisses de prospection ; K4 (Thomas, 2026-12-19 12 h 01, fil PICTOS) : pile de 3 caisses, flaque de lumière
     // dorée au sol et liseré clair autour de la silhouette, pour bien les voir sur la carte
     for (const C of this.caisses) {
@@ -3591,7 +3597,7 @@ export class AnimatedMap {
       const bat = this.batiments.get(f.id);
       const res = f.ressource ?? null;
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? res ?? (f.ressource ? "aucune" : "friche")), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
+      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) ? "" : bat?.picto === "citadelle" ? (this.sousRoue ? "" : tr("Citadelle")) : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

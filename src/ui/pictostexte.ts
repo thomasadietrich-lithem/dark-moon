@@ -14,11 +14,17 @@ export function aDesPictos(t: string): boolean {
   return RE.test(t);
 }
 
-function icone(k: string): HTMLCanvasElement {
+/** Picto en couleur d'une taille donnée, en pixels (fil d'actualité, D373). */
+export function imagePicto(k: string, px: number): HTMLCanvasElement {
+  const c = icone(k, px);
+  Object.assign(c.style, { width: `${px}px`, height: `${px}px`, verticalAlign: "", margin: "0" });
+  return c;
+}
+
+function icone(k: string, n = 22): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.className = "pt";
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const n = 22;
   c.width = c.height = Math.round(n * dpr);
   Object.assign(c.style, { width: "1.15em", height: "1.15em", verticalAlign: "-0.22em", display: "inline-block", margin: "0 .08em" });
   const g = c.getContext("2d")!;

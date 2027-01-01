@@ -135,6 +135,7 @@ if (process.argv.includes("--tests")) {
       // succès : une image par succès (fil « Concevoir les succès du jeu »)
       __SUCCES__: JSON.stringify(Object.fromEntries(readdirSync("art/succes").filter((f) => f.endsWith(".webp")).map((f) => [f.slice(0, -5), uri(`art/succes/${f}`, "image/webp")]))),
       // variateurs des parties libres (D12) : un picto par règle, id → image
+      __CHARRETTE__: JSON.stringify(uri("art/export/escorte/charrette.webp", "image/webp")),
       __VARIATEURS__: JSON.stringify(Object.fromEntries(readdirSync("art/export/variateurs").filter((f) => f.endsWith(".webp")).map((f) => [f.slice(0, -5), uri(`art/export/variateurs/${f}`, "image/webp")]))),
       __LIBRE_REGION__: JSON.stringify(uri("art/menus/libre_region.webp", "image/webp")),
       __POLICES__: JSON.stringify(Object.fromEntries(["fell", "fell_it", "fell_sc", "cormorant_600"].map((k) => [k, uri(`art/polices/${k}.woff2`, "font/woff2")]))),

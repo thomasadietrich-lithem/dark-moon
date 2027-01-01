@@ -61,6 +61,8 @@ export class WidgetObjectif {
   private val = document.createElement("span");
   /** s04 rév. 25 (C350) : les lignes cochées une à une, au-dessus du cadre. */
   private prt = document.createElement("div");
+  /** D432 (Thomas, 1/1) : objectif au choix, les deux voies côte à côte avec « ou » entre elles. */
+  private vx = document.createElement("div");
   private last = "";
 
   constructor() {
@@ -73,6 +75,17 @@ export class WidgetObjectif {
       .obj .prt span{display:flex;align-items:center;gap:6px}
       .obj .prt i{font-style:normal;display:inline-block;width:13px;height:13px;border:1px solid rgba(255,214,120,.6);border-radius:3px;text-align:center;line-height:12px;font-size:11px;color:#8fd06a}
       .obj .prt .ok{color:#a8d88a}
+      .obj .vx{display:none}
+      .obj.cx .vx{display:flex;align-items:center;gap:6px;min-width:0}
+      .obj.cx>b,.obj.cx .jg,.obj.cx .val{display:none}
+      .obj .vx>div{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 8px;border-radius:10px;border:1px solid rgba(255,214,120,.45);background:rgba(255,214,120,.08);font-size:14px;white-space:nowrap}
+      .obj .vx>div.ok{border-color:#8fd06a;color:#cfeebb}
+      .obj .vx u{text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
+      .obj .vx canvas{flex:none;margin:-3px 0}
+      .obj .vx em{font-style:normal;color:#ffd678;font-size:12px;flex:none}
+      .obj .vx>i{font-style:italic;color:#ffe09a;font-size:14px;flex:none}
+      .obj.cx:not(.tel) .lg{position:absolute;right:12px;top:8px}
+      .obj.tel.cx .vx{flex:1}
       .obj small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;display:flex;align-items:center;gap:6px}
       .obj small .pi{display:inline-flex;gap:2px;opacity:1}
       .obj small .pi svg,.obj small .pi canvas{width:17px!important;height:17px!important;display:block;margin:-4px 0}
@@ -146,9 +159,11 @@ export class WidgetObjectif {
     const jg = document.createElement("div");
     jg.className = "jg";
     jg.appendChild(this.barre);
+    this.val.className = "val";
+    this.vx.className = "vx";
     lg.append(jg, this.val);
     this.prt.className = "prt";
-    this.root.append(this.titre, this.texte, lg, this.prt);
+    this.root.append(this.titre, this.texte, this.vx, lg, this.prt);
     document.body.appendChild(this.root);
     // cliquable : la liste des trois objectifs en grand (Thomas, 2026-12-16)
     this.grand.className = "objg";
@@ -549,7 +564,8 @@ export class WidgetObjectif {
     else this.pleinDepuis = null;
     const coches = o.parties ? e.partiesCochees?.(o.id) ?? [] : [];
     const encore = i >= 0 ? o.encore?.(e) ?? null : null;
-    const key = `${i}|${v}|${coches.join()}|${encore ?? ""}`;
+    const voies = i >= 0 ? o.voies?.map((x) => ({ x, n: Math.min(x.but, x.mesure(e)) })) : undefined;
+    const key = `${i}|${v}|${coches.join()}|${encore ?? ""}|${voies?.map((q) => q.n).join() ?? ""}`;
     if (key === this.last) return;
     if (i >= 0 && i !== this.indexAnnonce) {
       this.indexAnnonce = i;
@@ -569,10 +585,23 @@ export class WidgetObjectif {
         else if (SVG_OBJ[k]) pi.insertAdjacentHTML("beforeend", SVG_OBJ[k]);
         else pi.appendChild(icone(k, 18));
       }
-      if (pi.childNodes.length) this.titre.appendChild(pi);
+      if (pi.childNodes.length && !voies) this.titre.appendChild(pi);
     }
     poserTexte(this.texte, tr(encore ?? o.titre));
     this.defiler();
+    this.root.classList.toggle("cx", !!voies);
+    this.vx.replaceChildren(...(voies ?? []).flatMap(({ x, n }, k) => {
+      const c = document.createElement("div"), t = document.createElement("u"), em = document.createElement("em");
+      c.classList.toggle("ok", n >= x.but);
+      t.textContent = tr(x.titre);
+      // un niveau à atteindre n'est pas un compte : « 1 / 2 » ferait croire à une moitié déjà faite
+      em.textContent = n >= x.but ? "✓" : x.but > 1 && x.guide?.type !== "batiment" && x.guide?.type !== "recherche" ? `${n} / ${x.but}` : "";
+      c.append(...pictosMesure(x.guide).slice(0, 1).map((q) => icone(q, 20)), t, em);
+      if (!k) return [c];
+      const ou = document.createElement("i");
+      ou.textContent = tr("ou");
+      return [ou, c];
+    }));
     this.prt.innerHTML = "";
     // C354 (Thomas, 2026-12-20 10 h 32) : pas de lignes écrites, la jauge se coupe en autant de parts (une par faction)
     this.prt.classList.remove("on");

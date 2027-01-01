@@ -1,3 +1,4 @@
+import { enReserve } from "../core/manque";
 import { bilanMorts, type BilanMorts, type Cause } from "../core/morts";
 import { reserveRouge } from "../core/faits";
 import { MOIS } from "../core/calendrier";
@@ -70,7 +71,7 @@ export interface EtatEco {
   /** C591 : nombre de Maisons. */
   maisons?: number;
   /** C591 : santé du mois dernier (malades et maladies : pas encore dans le jeu, 0). */
-  sante?: { malades: number; morts: BilanMorts };
+  sante?: { malades: number; morts: BilanMorts; /** D373 */ departs?: { mois: number; total: number } };
 }
 
 const AGES = ["", "I", "II", "III", "IV", "V"];
@@ -374,11 +375,11 @@ export class BarreRessources {
 
   maj(): void {
     const e = this.etat();
-    const k = JSON.stringify([[...this.enVol], STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], [...(e.absentes ?? [])], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement, [...(e.hiver ?? [])]]);
+    const k = JSON.stringify([[...this.enVol], STOCKS.map((s) => Math.floor(e.stocks[s])), [...e.debloque], [...(e.absentes ?? [])], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement, [...(e.hiver ?? [])]]);
     if (k === this.last) return;
     this.last = k;
     for (const [s, c] of this.cases) {
-      const v = Math.max(0, Math.floor(e.stocks[s] - (this.enVol.get(s) ?? 0)));
+      const v = enReserve(e.stocks[s] - (this.enVol.get(s) ?? 0));
       const ok = e.debloque.has(s);
       c.el.classList.toggle("non", !ok);
       c.el.style.display = e.absentes?.has(s) ? "none" : "";
@@ -751,6 +752,7 @@ export class BarreRessources {
         { p: flocon, nom: tr("Morts de froid"), ...morts("froid") },
         { p: "tombe", nom: tr("Morts de maladie"), ...morts("maladie") },
         { p: "epees", nom: tr("Autres morts"), ...morts("autres") },
+        { p: "fuite", nom: tr("Habitants partis"), v: [String(sa.departs?.mois ?? 0), String(sa.departs?.total ?? 0)], cls: sa.departs?.mois ? "perte" : "" },
       ]),
     );
   }
@@ -1103,7 +1105,7 @@ export class BarreRessources {
         const mo = enCours ? moisActuel : (((moisActuel - (v.length - i)) % 12) + 12) % 12;
         const l = (a: string, b: string, cls = "") => `<div><span>${a}</span><b class="${cls}">${b}</b></div>`;
         tip.innerHTML = `<h5>${tr(MOIS[mo])}${enCours ? ` · ${tr("en cours")}` : ""}</h5>` + (m
-          ? l(tr("Stock"), String(Math.round(m.stock))) + l(tr("Production"), `+${m.prod}`, "pl") + l(tr("Consommation"), `−${m.conso}`, "mo") + (m.manque ? l(tr("Manque"), `−${m.manque}`, "rouge") : "")
+          ? l(tr("Stock"), String(Math.round(m.stock))) + l(tr("Production"), `+${m.prod}`, "pl") + l(tr("Consommation"), `−${m.conso}`, "mo") + (m.manque ? l(tr("Manque"), `−${Math.ceil(m.manque)}`, "rouge") : "")
           : l(tr("Stock"), String(Math.round(ext!.stock))) + l(tr("Production"), `+${ext!.prod}`, "pl") + l(tr("Consommation"), `−${ext!.conso}`, "mo"));
         tip.style.display = "block";
         const x = X(i);

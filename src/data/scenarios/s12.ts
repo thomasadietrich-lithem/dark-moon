@@ -6,7 +6,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle } from "./c2";
 const INFESTEES = [43, 44, 46], ROUTE = [42, ...INFESTEES];
 
 export const S12: Scenario = {
-  id: "s12", revision: 1, campagne: CAMPAGNE, mission: 12, ile: "plaine_3",
+  id: "s12", revision: 2, campagne: CAMPAGNE, mission: 12, ile: "plaine_3",
   titre: "La route du seigle",
   tuile: "Escortez le seigle du duc à travers une plaine infestée.",
   recit: "Le duc envoie son seigle à Corvaux, où la récolte a manqué, et la neige arrive. La route traverse la plaine, et des squelettes en tiennent trois régions.",
@@ -20,15 +20,17 @@ export const S12: Scenario = {
   regions_fermees: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 24, 25, 35, 37],
   lieux: [{ id: "grenier_sud", nom: "Grenier du duc", region: 42 }],
   cases_depart: [{ region: 31, niveau: 1 }, { region: 28, niveau: 1 }, { region: 30 }, { region: 18, niveau: 1 }],
-  paix_jours: 60, contact_jours: 35, bandes_max: [[0, 2], [3, 3]], plafond_cranes: [[0, 1], [2, 2], [5, 3]], surprises_max: 2, foyers: [16, 33],
+  paix_jours: 60, contact_jours: 35, bandes_max: [[0, 2], [3, 1], [4, 0], [5, 3]], plafond_cranes: [[0, 1], [2, 2], [5, 3]], surprises_max: 2, foyers: [16, 33],
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
-  lune_sang_date: { objectif: "route", moment: "fin", delai_mois: 0.34 },
+  lune_sang_date: { objectif: "escorte", moment: "fin", delai_mois: 0.34 },
   objectifs: [
     { id: "escouade", texte: "Former une escouade pour garder la route", categorie: "mil", mesure: { type: "escouades", but: 1 }, action_attendue: "construction" },
     { id: "briqueterie_route", texte: "Bâtir une Briqueterie", categorie: "eco", mesure: { type: "construit", id: "briqueterie", but: 1 }, action_attendue: "construction" },
     { id: "purifier_route", texte: "Purifier les trois régions infestées de la route", categorie: "ter", mesure: { type: "purifier", regions: INFESTEES }, action_attendue: "combat" },
     { id: "route", texte: "Tenir les quatre régions de la route", categorie: "ter", mesure: { type: "possede_tous", regions: ROUTE }, action_attendue: "construction" },
+    // D432 (« ok » de Thomas, 01/01/2027) : la charrette avance si l'escouade est avec elle, et les terres sont moins défendues
+    { id: "escorte", texte: "Escorter la charrette du duc jusqu'au bout de la route", categorie: "mil", mesure: { type: "escorte", regions: ROUTE }, action_attendue: "combat" },
   ],
   objectif_final: "Repousser les squelettes venus du nord, puis de l'est",
   objectif_final_mesure: { type: "attaque_detruite", attaque: "sang_nord", attaques: ["sang_nord", "sang_est"] },
@@ -38,6 +40,9 @@ export const S12: Scenario = {
     { id: "harceleurs", quand: "objectif", objectif: "purifier_route", delai_jours: 12, famille: "morts", cranes: 1, tuile: 16, but: "case_ressource" },
     { id: "route_ouverte", quand: "apres_evenement", evenement: "c2_charrette_neige", si_choix: { evenement: "c2_charrette_neige", options: [0] }, delai_jours: 3, famille: "morts", cranes: 2, tuile: 33, but: "territoire" },
     { id: "retour_route", quand: "objectif", objectif: "route", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
+    // pendant l'escorte : une bande vise la charrette, une autre vos terres ; une seule escouade doit choisir
+    { id: "embuscade", quand: "objectif", objectif: "escorte", delai_jours: 5, famille: "morts", cranes: 2, tuile: 33, but: "escorte", prioritaire: true },
+    { id: "maraude", quand: "objectif", objectif: "escorte", delai_jours: 16, famille: "morts", cranes: 1, tuile: 16, but: "case_ressource", prioritaire: true },
     { id: "sang_nord", quand: "lune_sang", rang: 1, famille: "morts", cranes: 3, tuile: 16, but: "citadelle", prioritaire: true },
     // le second côté attaque quelques jours après le premier : une seule escouade doit pouvoir traverser la plaine
     { id: "sang_est", quand: "apres_evenement", evenement: "c2_lune_route", delai_jours: 9, famille: "morts", cranes: 2, tuile: 47, but: "case_ressource", prioritaire: true },

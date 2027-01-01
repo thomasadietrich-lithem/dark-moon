@@ -16,6 +16,8 @@ export interface MesureGuide {
   regions?: number[];
   /** D326 : plusieurs bandes à battre l'une après l'autre ; `attaque` est la première. */
   attaques?: string[];
+  /** D432 : « au_choix » : les voies possibles, une seule suffit. */
+  voies?: { texte: string; mesure: MesureGuide }[];
 }
 
 /** « attaque_detruite » à plusieurs bandes : la mesure vise la première qui n'est pas encore battue. */
@@ -63,6 +65,10 @@ export interface EtatGuide {
   /** Lieu nommé d'où sort cette attaque (parties libres) : le texte le cite, on peut donc y mener le joueur avant de voir la bande. */
   lieuAttaque?(attaque: string): number | undefined;
   bandes: number[];
+  /** D425 : régions où un camp de brigands est debout. */
+  camps?: number[];
+  /** D432 : régions de la charrette escortée et de la suivante ; `seule` : l'escouade n'est pas avec elle ; `bande` : région à libérer. */
+  escorte?: { ici: number; devant: number; seule: boolean; bande?: number };
   /** L'attaque sort à la lune de sang. */
   attaqueDeLune(attaque: string): boolean;
   /** Case en feu ou perdue à reprendre. */
@@ -347,6 +353,12 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   },
   bandes_detruites: (_, e) => mener(e.bandes, e),
   ennemis_elimines: (_, e) => mener(e.bandes, e),
+  // D425 : les pillards sortis du camp, pas la garde qui y reste ; puis le camp, et la dernière bande s'il s'est rendu
+  raids_chasses: (_, e) => mener(e.bandes.filter((b) => !e.camps?.includes(b)), e),
+  // la bande qui menace la charrette d'abord ; sinon l'escouade rejoint la charrette ; rien tant qu'elle roule
+  escorte: (_, e) => (e.escorte?.bande !== undefined ? mener([e.escorte.bande], e) : !e.escouades.length ? recruter(1, e) : e.escorte?.seule ? mener([e.escorte.ici, e.escorte.devant], e) : rien()),
+  au_choix: (m, e) => plus(...(m.voies ?? []).map((v) => guider(v.mesure, e))),
+  camp_vide: (m, e) => mener(m.region !== undefined && e.camps?.includes(m.region) ? [m.region] : e.bandes, e),
   reprendre: (_, e) => mener(e.incendie === undefined ? e.bandes : [e.incendie], e),
   aucune_case_isolee: (m, e) => {
     const b = e.bande("coupe_route");
@@ -401,7 +413,9 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "factions_sous": return ["#fioles"];
     case "purifier": return ["purifier"];
     case "peur_sous": return ["braseros"];
-    case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
+    case "escorte": return ["drapeau"];
+    case "au_choix": return [...new Set((m.voies ?? []).flatMap((v) => pictosMesure(v.mesure)))];
+    case "raids_chasses": case "camp_vide": case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
     case "lune": return ["#lune"];
     case "renover_lieu": case "etages": return ["tour"];
     default: return [];

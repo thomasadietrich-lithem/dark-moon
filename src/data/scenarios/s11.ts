@@ -3,59 +3,62 @@ import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle } from "./c2";
 
 const GRENIER = 9;
+/** Camp des brigands, sur la lande voisine de la région 21. */
+const CAMP = 33;
 
 export const S11: Scenario = {
-  id: "s11", revision: 1, campagne: CAMPAGNE, mission: 11, ile: "plaine_3",
+  id: "s11", revision: 2, campagne: CAMPAGNE, mission: 11, ile: "plaine_3",
   titre: "La récolte du duc",
-  tuile: "Remplissez les greniers du duc avant que l'hiver n'arrive.",
-  recit: "La lettre du duc porte le sceau de messire Aymeric, et rien n'explique pourquoi. Elle vous envoie dans la plaine, remplir les greniers du duc avant l'hiver.",
+  tuile: "Un camp de brigands vole le grain que le duc attend.",
+  recit: "La lettre du duc porte le sceau de messire Aymeric, et rien n'explique pourquoi. Elle vous envoie remplir ses greniers, mais un camp de brigands s'est installé sur la lande.",
   fin_texte: "Le seigle du grenier fermé part le premier, avant votre blé. L'intendant du duc note chaque sac, et une seule destination : Corvaux.",
-  depart: { or: 50, bois: 25, nourriture: 22, population: 14, argile: 0 },
+  depart: { or: 50, bois: 25, nourriture: 22, population: 14, argile: 5 },
   age_depart: 2, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["elevage1"], peur_depart: 20, influence_depart: { a: 35, m: 25, c: 25 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 108 },
   carte: citadelle("plaine_3", 10),
-  regions_visibles: [10, 0, 1, 2, 9, 11, 8, 19, 21],
+  regions_visibles: [10, 0, 1, 2, 9, 11, 8, 19, 21, CAMP],
   regions_fermees: [4, 5, 6, 7, 14, 15, 16, 17, 18, 26, 27, 28, 29, 30, 31, 32, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
   lieux: [{ id: "grenier_nord", nom: "Grenier du duc", region: GRENIER }],
   cases_depart: [{ region: 2, niveau: 1 }, { region: 1 }, { region: 9 }, { region: 0, niveau: 1 }],
-  paix_jours: 90, contact_jours: 50, bandes_max: [[0, 2], [2, 3]], plafond_cranes: [[0, 1], [2, 2], [4, 3]], surprises_max: 2, foyers: [33],
+  // D425 (Thomas, 31/12 : « assez sans intérêt », puis « Ok » au camp et aux affamés) : ce chapitre n'a que des brigands,
+  // venus d'un camp visible dès le départ ; chaque vol réussi le fait grossir, et les choix aussi (D426)
+  paix_jours: 90, bandes_max: [[0, 0]], surprises_max: 0,
+  // D431, D432 : 4 crânes au départ (pillards), trop pour une Milice ; chaque raid chassé en retire un (2 au moins), chaque vol
+  // réussi en rend un. C'est donc l'objectif « Reprendre le grain volé » qui ouvre l'assaut. Les raids ont 2 crânes au plus.
+  camps: [{ id: "affames", region: CAMP, force: 4, force_min: 2, force_max: 4, raid_moins: 2, premier_raid: 25, raids_jours: 35 }],
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   objectifs: [
     { id: "moulin_duc", texte: "Rechercher le Moulin pour moudre plus de grain", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
-    { id: "huit_regions", texte: "Tenir huit régions dans la plaine", categorie: "ter", mesure: { type: "regions", but: 8 }, action_attendue: "construction" },
-    // D354 (Thomas, 30/12) : améliorer plutôt que s'étendre
-    { id: "reserve_duc", texte: "Agrandir la Réserve de nourriture au niveau II", categorie: "eco", mesure: { type: "batiment", id: "depot_nourriture", niveau: 2 }, action_attendue: "construction" },
-    // les charrettes du duc passent pendant ce temps : céder sa part fait descendre la réserve et arrête le compte
-    { id: "grain_duc", texte: "Garder 40 /f ou plus pendant deux mois pour le duc", categorie: "eco", mesure: { type: "garder", ressource: "nourriture", but: 40, jours: 60 }, action_attendue: "construction" },
+    // D432 (Thomas, 31/12, « Ok ») : deux voies, une seule suffit. Elles demandent un effort proche depuis le départ du
+    // chapitre (5 briques comprises), et le choix vient avant le premier vol, tant qu'aucune n'est déjà faite
+    { id: "choix_duc", texte: "Agrandir la Réserve ou rechercher l'Armement", categorie: "eco", action_attendue: "construction", mesure: { type: "au_choix", voies: [
+      { texte: "Agrandir la Réserve", mesure: { type: "batiment", id: "depot_nourriture", niveau: 2 } },
+      { texte: "Rechercher l'Armement", mesure: { type: "recherche", id: "armes1" } },
+    ] } },
+    { id: "raid_duc", texte: "Reprendre le grain volé avant qu'il arrive au camp", categorie: "mil", mesure: { type: "raids_chasses", but: 1 }, action_attendue: "combat" },
   ],
-  objectif_final: "Éliminer les deux bandes venues voler le grain",
-  objectif_final_mesure: { type: "attaque_detruite", attaque: "voleurs_grain", attaques: ["voleurs_grain", "voleurs_ouest"] },
+  objectif_final: "Vider le camp des brigands sur la lande",
+  objectif_final_mesure: { type: "camp_vide", region: CAMP },
   objectif_final_action: "combat",
-  attaques: [
-    { id: "eclaireurs_brigands", quand: "objectif", objectif: "reserve_duc", delai_jours: 15, famille: "brigands", cranes: 1, tuile: 23, but: "case_ressource" },
-    { id: "pillards_champs", quand: "objectif", objectif: "grain_duc", delai_jours: 20, famille: "brigands", cranes: 2, tuile: 19, but: "case_ressource" },
-    { id: "voleurs_grain", quand: "apres_evenement", evenement: "c2_brigands_grain", delai_jours: 2, famille: "brigands", cranes: 2, tuile: 20, but: "case_ressource", prioritaire: true },
-    { id: "voleurs_ouest", quand: "apres_evenement", evenement: "c2_brigands_grain", delai_jours: 12, famille: "brigands", cranes: 2, tuile: 0, but: "case_ressource", prioritaire: true },
-  ],
   evenements_cles: [
-    { id: "c2_grenier_interdit", objectif: "huit_regions", moment: "debut", delai_jours: 25 },
-    { id: "c2_nuit_moisson", objectif: "reserve_duc", moment: "debut", delai_jours: 30 },
-    { id: "c2_part_duc", objectif: "grain_duc", moment: "debut", delai_jours: 15, obligatoire_avant: "_fin" },
-    { id: "c2_brigands_grain", objectif: "grain_duc", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_brigands_grain", objectif: "choix_duc", moment: "debut", delai_jours: 2 },
+    { id: "c2_grenier_interdit", objectif: "raid_duc", moment: "debut", delai_jours: 5, obligatoire_avant: "_fin" },
+    { id: "c2_nuit_moisson", objectif: "raid_duc", moment: "debut", delai_jours: 22 },
+    { id: "c2_part_duc", objectif: "raid_duc", moment: "debut", delai_jours: 40, obligatoire_avant: "_fin" },
+    // le premier choix revient à la fin, avant l'assaut : les familles nourries viennent parler, les familles chassées jettent une pierre
+    { id: "c2_camp_parole", objectif: "_fin", moment: "debut", delai_jours: 1, si_camp: "affames", si_choix: { evenement: "c2_grenier_interdit", options: [1, 2] } },
+    { id: "c2_camp_pierre", objectif: "_fin", moment: "debut", delai_jours: 1, si_camp: "affames", si_choix: { evenement: "c2_grenier_interdit", options: [0] } },
   ],
   evenements: [
     {
       id: "c2_grenier_interdit", t: "Le grenier interdit", th: "peuple", ty: "K", gravure: "obj_cles",
       tx: "Trente familles affamées attendent devant un grenier du duc, plein de seigle. L'intendant du duc interdit de l'ouvrir et refuse de dire pourquoi.",
       o: [
-        ["Faire chasser les familles par vos soldats", {}, { m: 1, p: 1 }, { retour: { jours: [10, 15], ecran: true, texte: "Vos soldats ont chassé les familles du grenier. Une vieille femme est morte sur la route, et l'intendant du duc a posé un second cadenas." } }],
-        ["Nourrir les familles avec votre réserve", { nou: 12 }, {}, { gain: { pop: 2 }, retour: { jours: [15, 25], texte: "Vous avez nourri les familles, et deux hommes travaillent maintenant pour vous. Ils ont vu ce seigle arriver la nuit, dans des charrettes sans blason." } }],
-        ["Forcer la porte du grenier", {}, {}, { mystere: { jours: [2, 4], issues: [
-          { effets: { a: 2 }, gain: { nou: 10 }, texte: "Vous avez forcé la porte du grenier, et les familles ont mangé. L'intendant du duc a envoyé votre nom à la cour." },
-          { effets: { p: 1 }, morts: 1, texte: "Vous avez forcé la porte du grenier. Les gardes du duc se sont défendus, et un de vos hommes est mort." },
-        ] } }],
+        ["Faire chasser les familles par vos soldats", {}, {"m": 1, "p": 1}, {"retour": {"jours": [10, 15], "ecran": true, "texte": "Vos soldats ont chassé les familles du grenier. Une vieille femme est morte sur la route, et les autres ont rejoint le camp des brigands.", "camp": 1}}],
+        ["Nourrir les familles avec votre réserve", {"nou": 12}, {}, {"gain": {"pop": 2}, "retour": {"jours": [15, 25], "ecran": true, "texte": "Vous avez nourri les familles, et deux hommes travaillent maintenant pour vous. Au camp des brigands, on a appris que vous donniez du pain.", "camp": -1}}],
+        ["Forcer la porte du grenier", {}, {}, {"mystere": {"jours": [2, 4], "issues": [{"effets": {"a": 2}, "gain": {"nou": 10}, "texte": "Vous avez forcé la porte du grenier, et les familles ont mangé. L'intendant du duc a envoyé votre nom à la cour."}, {"effets": {"p": 1}, "morts": 1, "texte": "Vous avez forcé la porte du grenier. Les gardes du duc se sont défendus, et un de vos hommes est mort."}]}}],
       ],
     },
     {
@@ -84,8 +87,28 @@ export const S11: Scenario = {
     },
     {
       id: "c2_brigands_grain", t: "Les charrettes vides", th: "mil", ty: "K", gravure: "mon_brigands",
-      tx: "Deux bandes de brigands arrivent avec des charrettes vides. Tant qu'une bande occupe une de vos régions, elle vole votre nourriture chaque jour.",
-      o: [["Défendre la réserve et les champs", {}, {}]],
+      tx: "Des brigands quittent le camp de la lande avec des charrettes vides. Votre grain renforce leur camp, et chaque bande chassée l'affaiblit.",
+      o: [
+        ["Défendre la réserve et les champs", {}, {}],
+      ],
+    },
+    {
+      id: "c2_camp_parole", t: "La femme du camp", th: "peuple", ty: "K", gravure: "peu_paysanne",
+      tx: "Une femme du camp vient vous parler, les mains vides. Ses voleurs sont des familles chassées des greniers du duc, et elles demandent à entrer chez vous.",
+      o: [
+        ["Ouvrir vos portes aux familles", {"nou": 20}, {"a": 2}, {"gain": {"pop": 4}, "retour": {"jours": [1, 1], "ecran": true, "texte": "Les familles du camp sont entrées chez vous avant la nuit. Une dernière bande a refusé de rendre ses fourches, et elle arrive.", "camp": "rend"}}],
+        ["Renvoyer la femme et préparer l'assaut", {}, {"m": 1, "p": 1}, {"retour": {"jours": [5, 8], "ecran": true, "texte": "Vous avez renvoyé la femme au camp. Elle a compté vos soldats en partant."}}],
+        ["Exiger d'abord le grain volé", {}, {}, {"mystere": {"jours": [3, 6], "issues": [{"effets": {}, "gain": {"nou": 12}, "camp": -1, "texte": "Les familles ont rendu une partie du grain volé. Plusieurs hommes ont quitté le camp plutôt que de voir ça."}, {"effets": {"p": 1}, "camp": 1, "texte": "Le camp a gardé le grain et relevé sa palissade. La femme n'est jamais revenue vous parler."}]}}],
+      ],
+    },
+    {
+      id: "c2_camp_pierre", t: "La pierre dans la cour", th: "peuple", ty: "K", gravure: "peu_sanslogis",
+      tx: "Quelqu'un jette dans votre cour une pierre enveloppée dans un sac du duc. Les familles que vous avez chassées vivent maintenant au camp, et elles veulent du grain.",
+      o: [
+        ["Laisser du grain au bord de la lande", {"nou": 20}, {"a": 1}, {"retour": {"jours": [5, 8], "ecran": true, "texte": "Vous avez laissé des sacs au bord de la lande. Au matin, les sacs avaient disparu, et une partie du camp aussi.", "camp": -1}}],
+        ["Doubler la garde sur les murs", {}, {"m": 1, "p": 1}, {"retour": {"jours": [5, 8], "ecran": true, "texte": "Vos soldats ont gardé les murs toute la nuit. Personne n'est venu, et personne n'a dormi."}}],
+        ["Brûler leurs tentes pendant la nuit", {}, {}, {"mystere": {"jours": [2, 4], "issues": [{"effets": {"p": 1}, "camp": -1, "texte": "Vos soldats ont brûlé la moitié des tentes. Le lendemain, des enfants dormaient dans la cendre."}, {"effets": {"m": 1}, "morts": 1, "texte": "Les guetteurs du camp ont vu vos torches de loin. Un de vos hommes n'est pas rentré."}]}}],
+      ],
     },
   ],
   devoilement: [...TOUT_OUVERT],

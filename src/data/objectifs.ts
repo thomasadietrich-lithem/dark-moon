@@ -46,6 +46,13 @@ export interface EtatObjectif {
   lunesSangPassees?: number;
   /** s03 rév. 21 : attaques écrites dont la bande est détruite. */
   attaquesDetruites?: string[];
+  /** D425 : bandes de pillards chassées depuis le début (un camp vidé avant vaut la mesure : plus aucun pillard n'en sortira), et camp de brigands vide (détruit ou rendu, plus aucune de ses bandes). */
+  raidsChasses?: number;
+  /** D432 : un raid rentre vers son camp avec du grain volé. */
+  butinEnRoute?: boolean;
+  campVide?: boolean;
+  /** D432 : régions parcourues par la charrette escortée, et ce qui l'arrête. */
+  escorte?: { rang: number; arret?: string; perdue?: boolean };
   /** s04 : impôts exceptionnels levés dans la mission. */
   impotsLeves?: number;
   /** D243 : taxes levées depuis l'ouverture de l'objectif en cours. */
@@ -111,6 +118,8 @@ export interface Objectif {
   reste?: boolean;
   /** D178 : les jours sont passés mais il reste une chose à faire : ce texte remplace le titre et le compteur. */
   encore?: (e: EtatObjectif) => string | null;
+  /** D432 : objectif au choix, les voies possibles ; une seule suffit. */
+  voies?: Objectif[];
   /** Mesure écrite, pour les éléments animés et les pictos (src/core/guide.ts). */
   guide?: MesureGuide;
 }
@@ -163,12 +172,32 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
   }
 }
 
+/** D425 : mesures du camp de brigands. */
+function mesureCamp(m?: { type?: string; but?: number }): Pick<Objectif, "but" | "mesure" | "encore"> | undefined {
+  if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (e.campVide ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }
+  return m?.type === "camp_vide" ? { but: 1, mesure: (e) => (e.campVide ? 1 : 0) } : undefined;
+}
+
+/** D432 : { type: "escorte", regions } = la charrette va de la première région à la dernière, l'escouade à côté d'elle. */
+function mesureEscorte(m?: { type?: string; regions?: number[] }): Pick<Objectif, "but" | "mesure" | "encore"> | undefined {
+  if (m?.type !== "escorte") return undefined;
+  const but = Math.max(1, (m.regions?.length ?? 2) - 1);
+  return { but, mesure: (e) => Math.min(but, e.escorte?.rang ?? 0), encore: (e) => {
+    if (e.escorte?.perdue) return "Une nouvelle charrette se prépare au grenier";
+    if (e.escorte?.arret === "pillage") return "Chasser la bande qui pille la charrette";
+    return e.escorte?.arret === "attente" ? "Ramener l'escouade près de la charrette" : null;
+  } };
+}
+
 /** Objectifs de la mission en cours ; le tableau est rempli par chargerObjectifs (même objet, pour les écrans). */
 export const OBJECTIFS: Objectif[] = [];
 
 export function chargerObjectifs(sc: Scenario): void {
   OBJECTIFS.length = 0;
-  for (const o of sc.objectifs) {
+  const construire = (o: Scenario["objectifs"][number]): Objectif => {
+    // D432 : { type: "au_choix", voies: [{ texte, mesure }] } = une seule voie remplie suffit
+    const voies = (o.mesure as { voies?: { texte: string; mesure: unknown }[] } | undefined)?.voies?.map((v, k) => construire({ id: `${o.id}_${k}`, texte: v.texte, mesure: v.mesure } as Scenario["objectifs"][number]));
+    if (voies) return { id: o.id, titre: o.texte, guide: mesureDe(o), voies, but: 1, mesure: (e) => (voies.some((v) => v.mesure(e) >= v.but) ? 1 : 0) };
     const m = o.mesure;
     const lieu = m?.type === "lieu" && (m.region !== undefined || (m.x !== undefined && m.y !== undefined)) ? { but: 1, mesure: (e: EtatObjectif) => (e.lieuVu?.(m.x ?? 0, m.y ?? 0, m.region) ? 1 : 0) } : undefined;
     const mo = m as { type?: string; id?: string; niveau?: number } | undefined;
@@ -238,14 +267,18 @@ export function chargerObjectifs(sc: Scenario): void {
     // parties libres (2026-12-22) : la bande d'une attaque écrite est détruite, comme pour la fin
     const batO = mo?.type === "batiment" && mo.id ? { but: mo.niveau ?? 1, mesure: (e: EtatObjectif) => e.base?.[mo.id!] ?? 0 } : undefined;
     const att = mo?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((m as { attaque?: string }).attaque ?? "") ? 1 : 0) } : undefined;
+    // D425 : { type: "raids_chasses", but } = pillards chassés pendant l'objectif
+    const camp = mesureCamp(mo);
     // s05 rév. 54 (Thomas, 2026-12-22 10 h 21) : { type: "tenir_lune", rang, bandes } = la lune écrite de ce rang est
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    const x: Objectif = { id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? camp ?? mesureEscorte(mo as never) ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) };
     // un objectif tenu qui attend un événement reste acquis : l'événement fait souvent retomber la Peur ou les habitants en bonne santé
-    if (mo?.type === "sains" || mo?.type === "peur_sous") { const x = OBJECTIFS[OBJECTIFS.length - 1], lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
-  }
+    if (mo?.type === "sains" || mo?.type === "peur_sous") { const lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
+    return x;
+  };
+  for (const o of sc.objectifs) OBJECTIFS.push(construire(o));
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
   // s03 rév. 4 : { type: "objectif", id } = la mesure d'un objectif connu (lune1 : première lune de sang sans perdre de case)
@@ -271,6 +304,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // D178 (Thomas, 2026-12-26 : « fixer l'objectif tenir le temps de la lune noir ») : { type: "survivre_lune", jours } =
     // `jours` de Lune Noire passés ET plus aucune bande sur les terres du joueur : attendre sans se battre ne suffit pas
     : fm?.type === "survivre_lune" ? (() => { const but = (fm as { jours?: number }).jours ?? 120; return { but, reste: true, encore: (e: EtatObjectif) => (e.terresOccupees && (e.joursNoire ?? 0) >= but ? "Chassez les dernières bandes de vos terres" : null), mesure: (e: EtatObjectif) => Math.min(but - (e.terresOccupees ? 1 : 0), Math.floor(e.joursNoire ?? 0)) }; })()
+    : mesureCamp(fm) ? mesureCamp(fm)!
     : mesureMal(fm as never) ? mesureMal(fm as never)
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
