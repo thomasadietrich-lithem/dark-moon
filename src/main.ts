@@ -110,6 +110,7 @@ import { chiffre, chiffreSpecial, cranesSous, dessinerBande, dessinerOeil, dessi
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
+import { placesDeuxBandes } from "./render/deux_bandes";
 import { EntreesMelee, departCamp, eauSurLigne, type Chemin } from "./render/entree_melee";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
@@ -697,6 +698,9 @@ const reposBandes = new Map<number, [number, number]>();
 /** C562 : fondu (0 à 1) de chaque bande, heure du dernier calcul, et dernier point où elle était visible. */
 const fonduBandes = new Map<number, number>(), fonduT = new Map<number, number>(), vueEn = new Map<number, [number, number]>();
 const FONDU_BANDE = 0.6;
+/** D446 : jours avant qu'un raid se montre dans son camp, le temps que la garde s'écarte (son départ s'annonce 4 jours). */
+const RAID_SORT = 1.8;
+const PLACES_PAIRE = new Map<string, ReturnType<typeof placesDeuxBandes>>();
 
 /** Escouade choisie (on l'a touchée) : la prochaine case touchée devient sa destination. */
 let escouadeChoisie: number | null = null;
@@ -7033,7 +7037,7 @@ const routeVue = new Map<number, string | undefined>();
 /** Les numéros de bande repartent de 1 à chaque partie : rien de l'affichage d'une partie ne doit rester pour la suivante. */
 function oublierBandesVues(): void {
   for (const m of [reposBandes, fonduBandes, fonduT, vueEn, derniereA, derniereE, glisseE, annonceFront, routeVue]) m.clear();
-  entreesMelee.vider();
+  entreesMelee.vider(); PLACES_PAIRE.clear();
   bandesVues.clear();
 }
 let tGlisse = 0, jGlisse = 0;
@@ -7382,6 +7386,17 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     if (!parCase.has(c)) parCase.set(c, []);
     parCase.get(c)!.push(b.id);
   }
+  // D446 (Thomas, 1/1/2027 : « J'ai encore des collisions de troupes ennemies ») : un raid qui annonce son départ se tient
+  // encore dans son camp, à côté de la garde : les deux se partagent la région, et le raid se met du côté où il part (ou
+  // d'où il revient)
+  const passage = new Map<number, { id: number; autre: number }>();
+  for (const b of libres) {
+    if (b.vers === undefined || b.vers === b.tuile) continue;
+    const reste = (t: number) => libres.some((o) => o !== b && o.tuile === t && (o.vers === undefined || o.vers === t));
+    const p = b.depart === undefined || b.arrivee === undefined ? 0 : (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart);
+    if (p < 0.6 && reste(b.tuile)) { (parCase.get(b.tuile) ?? []).push(b.id); passage.set(b.tuile, { id: b.id, autre: b.vers }); }
+    else if (reste(b.vers)) passage.set(b.vers, { id: b.id, autre: b.tuile });
+  }
   const place = (b: { id: number }, tuile: number): [number, number] => {
     const ids = (parCase.get(tuile) ?? [b.id]).slice().sort((u, v) => u - v);
     const n = ids.length, i = Math.max(0, ids.indexOf(b.id));
@@ -7393,6 +7408,13 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       return [rx_, ry_ - 18];
     }
     if (n === 1) return horsBrume(...map.terreProche(x + 22, y, tuile), tuile);
+    const m = passage.get(tuile);
+    if (m && n === 2) {
+      const f = map.fiches[m.autre], cle = `${tuile},${m.autre},${map.gele ? 1 : 0}`;
+      let L = PLACES_PAIRE.get(cle);
+      if (!L) PLACES_PAIRE.set(cle, L = placesDeuxBandes([x, y], [f.x, f.y], (u, v) => map.regionAt(u, v) === tuile && !map.surEau(u, v)));
+      return horsBrume(...map.terreProche(...(b.id === m.id ? L.passe : L.reste), tuile), tuile);
+    }
     const a = (tuile % 7) * 0.9 + (i * Math.PI * 2) / n;
     return horsBrume(...map.terreProche(x + Math.cos(a) * 30, y + Math.sin(a) * 20, tuile), tuile);
   };
@@ -7449,6 +7471,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     const enMarche = b.vers !== undefined && b.depart !== undefined && jour >= b.depart;
     const annonce = b.vers !== undefined && b.depart !== undefined && jour < b.depart;
     let visible = enMarche ? vu(b.tuile) || vu(b.vers!) : montre(b.tuile) || (annonce && vu(b.vers!));
+    // D446 : un raid sort des tentes une fois que la garde lui a fait place
+    if (b.camp !== undefined && !b.rentre && b.ne !== undefined && jour - b.ne < RAID_SORT && !B.combatSur(b.tuile)) visible = false;
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
       const [x1, y1] = place(b, b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));

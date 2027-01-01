@@ -112,6 +112,8 @@ export interface Bande {
   pilleDepuis?: number;
   butin?: number;
   rentre?: boolean;
+  /** D446 : depuis quand elle attend que la région visée se vide. */
+  attendDepuis?: number;
   /** Région du camp. */
   origine?: number;
   /** Corruption v3 : la bande corrompt la case où elle se tient (sinon elle rôde puis repart). */
@@ -482,7 +484,9 @@ export class Bataille {
         // D367 suite (robot, chapitre 4) : la région visée était libre au départ (sa bande la quittait), mais cette bande a
         // été retenue par un combat et y reste. La marche ne finit pas l'une dans l'autre : en annonce, la bande renonce ;
         // en route, elle fait demi-tour sur place (même avancée), si sa région de départ est libre
-        const tenueParAutre = !b.assaut && !b.course && !(b.rentre && b.vers === b.retour) && this.bandes.some((o) => o !== b && o.pv > 0 && o.vers === undefined && o.tuile === b.vers);
+        // D446 : un raid rentre dans son camp gardé, sauf si l'on s'y bat : il attend alors dehors
+        this.attendrePassage(b, jour);
+        const tenueParAutre = !b.assaut && !b.course && !(b.rentre && b.vers === b.retour && !this.combatSur(b.vers)) && this.bandes.some((o) => o !== b && o.pv > 0 && o.vers === undefined && o.tuile === b.vers);
         if (tenueParAutre && b.depart !== undefined && jour < b.depart) { b.vers = b.depart = b.arrivee = undefined; continue; }
         if (tenueParAutre && b.depart !== undefined && !this.prise(b.tuile, b, carte.citadelle)) {
           const D = Math.max(0.01, b.arrivee - b.depart), fait = Math.min(D, Math.max(0, jour - b.depart));
@@ -739,7 +743,8 @@ export class Bataille {
         const T = enMarche && !(u.fuit?.includes(b.id) && b.vers !== e.vers) && !this.combatSur(b.tuile) ? carte.contact?.(e, b) ?? null : null;
         // D367 : la région de la rencontre est déjà tenue par une autre bande (elle s'y bat) : celle-ci n'y entre pas ; elle
         // finit son pas sans changer de cap (C504) et rejoindra le combat quand la place sera libre
-        if (T !== null && T !== b.tuile && this.prise(T, b, carte.citadelle)) { if (b.ordre === undefined && b.vers !== T) b.ordre = T; continue; }
+        // D446 : ou elle y est encore, en train d'annoncer son départ
+        if (T !== null && T !== b.tuile && (this.prise(T, b, carte.citadelle) || this.bandes.some((o) => o !== b && o.pv > 0 && o.tuile === T && o.vers !== undefined && jour < (o.depart ?? 0)))) { if (b.ordre === undefined && b.vers !== T) b.ordre = T; continue; }
         if (T !== null) {
           b.tuile = e.tuile = T;
           b.vers = b.depart = b.arrivee = b.ordre = undefined;
@@ -752,6 +757,8 @@ export class Bataille {
         const meme = e.tuile === b.tuile && (e.vers !== undefined || b.vers !== undefined);
         const croise = e.vers !== undefined && b.vers !== undefined && e.vers === b.tuile && b.vers === e.tuile;
         if (!meme && !croise) continue;
+        // D446 : une autre bande se bat déjà ici : celle qui partait s'en va, au lieu de s'arrêter et repartir sans cesse
+        if (meme && b.vers !== undefined && b.vers !== b.tuile && e.vers === undefined && this.combatSur(b.tuile)) continue;
         // C590 (Thomas, 2026-12-23 11 h 12 : « s'ils traversent tous les deux la frontière en même temps… le combat
         // démarre soit d'un côté, soit de l'autre ») : règle fixe, sans hasard : le combat a lieu dans la case d'où part
         // notre escouade. Elle fait demi-tour (le jeu la ramène en marchant, demiTour), la bande continue jusqu'à elle ;
@@ -940,8 +947,10 @@ export class Bataille {
     // D367 (Thomas, 31/12 : « des collisions entre des escouades d'ennemis […] tombées sur la même tuile ») : comme dans
     // la marche ordinaire (C549), aucune bande n'entre dans une région qu'une autre tient ou vise, quel que soit le motif
     // du départ (réveil, provocation, revendication voisine, combat entendu) ; elle attend, puis fusionne si elle reste bloquée
-    if (this.prise(pas, b, carte.citadelle) && !(b.rentre && pas === b.retour)) return false; // D427 : un raid rentre dans son camp, gardé
+    // D427 : un raid rentre dans son camp, gardé ; D446 : sauf si l'on s'y bat, ou si la garde sort au même moment
+    if (this.prise(pas, b, carte.citadelle) && !(b.rentre && pas === b.retour && !this.combatSur(pas))) return false;
     b.vers = pas;
+    b.attendDepuis = undefined;
     // D84 : une bande provoquée part vite (1 j d'annonce) et marche plus vite : avant, elle mettait près d'un mois
     // D172 (Thomas, 2026-12-26 : « Les 5 bandes n'attaquent pas ») : 15 jours s'écoulaient avant la première attaque
     b.depart = jour + (provoquee ? PROVOCATION_ANNONCE : b.presse ? ASSAUT_ANNONCE : ANNONCE_DEPART);
@@ -973,7 +982,22 @@ export class Bataille {
    *  d'assaut de la Lune Noire ne se laisse arrêter que par une autre bande d'assaut, D172 ; D410 : la citadelle aussi). */
   private prise(x: number, b: Bande, citadelle?: number): boolean {
     void citadelle; // D410 : la citadelle ne fait plus exception
-    return !(b.incendie && b.cible === x) && this.bandes.some((o) => o !== b && o.pv > 0 && (!b.assaut || o.assaut) && (o.vers ?? o.tuile) === x);
+    return !(b.incendie && b.cible === x) && this.bandes.some((o) => o !== b && o.pv > 0 && (!b.assaut || o.assaut) && ((o.vers ?? o.tuile) === x || (o.tuile === x && o.vers === b.tuile)));
+  }
+  /**
+   * D446 (Thomas, 1/1/2027 : « J'ai encore des collisions de troupes ennemies ») : une région est libre dès que sa bande
+   * part, mais celle-ci s'y voit encore pendant l'annonce et la première moitié de sa marche. La suivante attend donc pour
+   * partir : elle passe la frontière quand l'autre est sortie. 12 jours d'attente au plus, pour ne jamais se bloquer.
+   */
+  private attendrePassage(b: Bande, jour: number): void {
+    if (b.vers === undefined || b.depart === undefined || b.arrivee === undefined || jour >= b.depart) return;
+    b.attendDepuis ??= jour;
+    if (jour - b.attendDepuis > 12 + ANNONCE_DEPART) return;
+    for (const o of this.bandes) {
+      if (o === b || o.pv <= 0 || o.tuile !== b.vers || o.vers === undefined || o.depart === undefined || o.arrivee === undefined) continue;
+      const tot = o.depart + 0.65 * (o.arrivee - o.depart) - 0.5 * (b.arrivee - b.depart), retard = tot - b.depart;
+      if (retard > 0) { b.depart += retard; b.arrivee += retard; }
+    }
   }
   /** D254 : jour à partir duquel une autre bande endormie contre nos terres peut se réveiller (sauvegardé avec la bataille). */
   reveilProchain = 0;
@@ -1090,10 +1114,11 @@ export class Bataille {
    */
   private separer(jour: number, carte: { voisins(id: number): number[]; possede(id: number): boolean; citadelle: number; eau?: (id: number) => boolean }, arretees: Set<number>): void {
     const ici = new Map<number, Bande[]>();
-    for (const b of this.bandes) if (b.pv > 0 && b.vers === undefined && !b.assaut) (ici.get(b.tuile) ?? ici.set(b.tuile, []).get(b.tuile)!).push(b);
+    for (const b of this.bandes) if (b.pv > 0 && b.vers === undefined && !b.assaut && !(b.rentre && b.tuile === b.retour)) (ici.get(b.tuile) ?? ici.set(b.tuile, []).get(b.tuile)!).push(b);
     const poids = (x: Bande) => (this.combatSur(x.tuile) ? 4 : 0) + (x.gardien ? 2 : 0) + (x.butFixe ? 1 : 0);
     for (const [t, L] of ici) {
-      if (L.length < 2) continue;
+      // D446 : elles se battent côte à côte, dans la même mêlée ; en faire repartir une la montrait par-dessus les autres
+      if (L.length < 2 || this.combatSur(t)) continue;
       L.sort((u, v) => poids(v) - poids(u) || u.id - v.id);
       const reste = L[0];
       for (const b of L.slice(1)) {
