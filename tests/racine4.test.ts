@@ -1,7 +1,7 @@
 /** D441, « La racine » : la récolte de nuit, les routes à fermer, la terre rendue à la lande. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { arracher, cranesReveilles, finirNuit, minimumCetteNuit, nuitTombe, peutArreter, recolteFinie, recolteNeuve } from "../src/core/recolte";
+import { arracher, cranesReveilles, finirNuit, minimumCetteNuit, nuitTombe, peutArreter, recolteFinie, recolteNeuve, regionDepart } from "../src/core/recolte";
 import { avancerRoutes, basculerRoute, fermee, reculer, routesNeuves, routesVues, type ContexteRoutes, type EtatRoutes } from "../src/core/routes_mal";
 import { RECOLTE, ROUTES_MAL } from "../src/data/racine";
 import { S07 } from "../src/data/scenarios/s07";
@@ -63,4 +63,12 @@ test("routes : trois fermées au plus, jamais traversées, et rouvertes après q
   const t = e.tetes[0];
   t.de = 7; reculer(e, t.region, 30);
   assert.equal(t.region, 7);
+});
+test("final : la bande de la région rendue sort d'elle, même sans lande demandée ; les autres gardent leur sortie", () => {
+  assert.equal(regionDepart(15, 28, false, 6), 28);
+  assert.equal(regionDepart(15, undefined, true, 6), 6);
+  assert.equal(regionDepart(15, undefined, true, null), 15);
+  assert.equal(regionDepart(15, undefined, false, 6), 15);
+  const a = S07.attaques!.find((x) => x.id === "nuit_recolte_3") as { origine?: string };
+  assert.equal(a.origine, "sacrifice");
 });
