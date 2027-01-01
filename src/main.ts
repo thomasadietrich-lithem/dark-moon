@@ -4293,7 +4293,11 @@ function nuitDesMorts(m: { type?: string; regions?: number[] } | undefined, B: t
     const malades = Object.keys(jeu.maladie?.infectees ?? {}).map(Number).filter((r) => r !== map.citadelle && graphe.possede(r) && !ennemiSur(r));
     const regles = [0, 1].includes((jeu.optionsChoisies ?? {}).c2_mort_grange ?? -1) && malades.length > 0;
     N.bandes = sortiesNuit(malades, regles, (r) => graphe.distance(r, map.citadelle), (m.regions ?? []).map((r) => horsTerritoire(r))).map(({ region, cranes }) => {
-      const b = B.ajouterBande("morts", cranes, region, jour), ici = graphe.possede(region);
+      // une bande s'y tient déjà (gardien qu'on purifie, rôdeurs) : elle grossit, au lieu d'une seconde dessinée par-dessus
+      const la = B.bandes.find((x) => x.pv > 0 && x.tuile === region && (x.vers === undefined || x.vers === region)), ici = graphe.possede(region);
+      if (la) B.renforcer(la, Math.max(1, cranes - la.cranes), jour);
+      if (la?.gardien) return la.id;
+      const b = la ?? B.ajouterBande("morts", cranes, region, jour);
       return Object.assign(b, { butFixe: true, but: ici ? "cible" : "citadelle", cible: ici ? region : undefined, corrompt: false }).id;
     });
     son.jouer("alarme");
@@ -5211,7 +5215,9 @@ function combats(): void {
   }
   if (morts.length) {
     // D27 : des morts relevés par la Fossoyeuse qui retombent ne comptent ni comme morts ni pour la Peur
-    const vivants = morts.filter((m) => !jeu.escouades.some((e) => e.id === m && e.mort)).length;
+    const tombees = jeu.escouades.filter((e) => morts.includes(e.id) && !e.mort), vivants = morts.filter((m) => !jeu.escouades.some((e) => e.id === m && e.mort)).length;
+    // les morts d'une escouade se voient là où elle est tombée, comme ceux d'une région perdue (C505)
+    for (const e of tombees) map.gains.push({ picto: "tombe", quantite: -(PRIX_ESCOUADE.population ?? 0), mort: true, t0: performance.now() / 1000, x: map.fiches[e.tuile].x, y: map.fiches[e.tuile].y });
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
     // C364 (Thomas, 2026-12-20 10 h 48) : une escouade tombée fait monter la Peur, et une notification le dit
     if (vivants) jeu.effrayer(5 * vivants, "Escouade perdue");
