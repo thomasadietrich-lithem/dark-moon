@@ -243,7 +243,7 @@
 "id": 30,
 "biome": "bois",
 "ressource": "bois",
-"x": 515,
+"x": 514,
 "y": 511,
 "cachee": false
 },
@@ -251,8 +251,8 @@
 "id": 31,
 "biome": "pre",
 "ressource": "nourriture",
-"x": 730,
-"y": 498,
+"x": 729,
+"y": 499,
 "cachee": false
 },
 {
@@ -339,16 +339,16 @@
 "id": 42,
 "biome": "pre",
 "ressource": "nourriture",
-"x": 574,
-"y": 655,
+"x": 576,
+"y": 654,
 "cachee": false
 },
 {
 "id": 43,
 "biome": "lac",
 "ressource": "peche",
-"x": 627,
-"y": 554,
+"x": 624,
+"y": 551,
 "cachee": false
 },
 {
