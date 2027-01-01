@@ -5,7 +5,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const LANDE_FAMILLE = 6;
 
 export const S07: Scenario = {
-  id: "s07", revision: 5, campagne: CAMPAGNE, mission: 7, ile: "ardents_2",
+  id: "s07", revision: 6, campagne: CAMPAGNE, mission: 7, ile: "ardents_2",
   titre: "La racine",
   tuile: "Trouvez assez de mandragore pour soigner la vallée.",
   recit: "Aucun voyageur n'est entré à Corvaux, et le mal y est quand même. La guérisseuse Hersende ne cherche pas d'où il vient : les malades font la queue à sa porte, et elle n'a presque plus de racine.",
@@ -26,16 +26,25 @@ export const S07: Scenario = {
     { id: "cueillettes", texte: "Bâtir deux Herboristeries sur les landes du nord", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     // D342 : les remèdes avant les champs, sinon cet objectif était déjà rempli en s'ouvrant
     { id: "remedes", texte: "Produire 6 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 6 }, action_attendue: "construction" },
+    // D441 (Thomas, 01/01/2027 : « Pense aux objectifs originaux ») : la récolte de nuit, les routes à fermer, la terre rendue à la lande
+    { id: "recolte", texte: "Récolter neuf racines en trois nuits", categorie: "ter", mesure: { type: "recolte", but: 9, regions: [LANDE_FAMILLE, 15] }, action_attendue: "construction" },
+    { id: "routes", texte: "Empêcher le mal d'atteindre la citadelle pendant quarante jours", categorie: "ter", mesure: { type: "routes_mal", but: 40, entrees: [4, 18, 0] }, action_attendue: "construction" },
     // D353, D354 (Thomas, 30/12) : l'Âge III plutôt que trois champs de plus ; il donne une deuxième escouade avant l'attaque finale
     { id: "age3", texte: "Atteindre l'Âge III", categorie: "eco", mesure: { type: "age", but: 3 }, action_attendue: "construction" },
+    { id: "sacrifice", texte: "Laisser la corruption prendre une de vos régions, puis y planter la racine", categorie: "ter", mesure: { type: "sacrifice" }, action_attendue: "construction" },
   ],
-  objectif_final: "Éliminer les squelettes qui marchent sur la citadelle",
-  objectif_final_mesure: { type: "attaque_detruite", attaque: "nuit_recolte" },
+  objectif_final: "Éliminer les trois bandes sorties des landes",
+  objectif_final_mesure: { type: "attaque_detruite", attaques: ["nuit_recolte", "nuit_recolte_2", "nuit_recolte_3"] },
   objectif_final_action: "combat",
   attaques: [
     { id: "gardiens_lande", quand: "objectif", objectif: "cueillettes", delai_jours: 45, famille: "morts", cranes: 1, tuile: 15, but: "territoire" },
     { id: "lande_rouverte", quand: "objectif", objectif: "remedes", delai_jours: 35, famille: "morts", cranes: 2, tuile: 6, but: "territoire" },
-    { id: "nuit_recolte_2", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 6, famille: "morts", cranes: 2, tuile: 6, but: "territoire" },
+    // elle menace l'Herboristerie pendant que le royaume se prépare à l'Âge III
+    { id: "herboristerie_visee", quand: "objectif", objectif: "age3", delai_jours: 12, famille: "morts", cranes: 2, tuile: 6, but: "herboristerie", vise: 15, prioritaire: true },
+    { id: "pillards_age3", quand: "objectif", objectif: "age3", delai_jours: 34, famille: "morts", cranes: 2, tuile: 20, but: "case_ressource", prioritaire: true },
+    { id: "nuit_recolte_2", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 9, famille: "morts", cranes: 3, tuile: 6, but: "territoire", prioritaire: true },
+    // elle sort de la région que le joueur a rendue à la lande
+    { id: "nuit_recolte_3", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 16, famille: "morts", cranes: 3, tuile: 15, origine: "sacrifice", but: "citadelle", prioritaire: true },
     { id: "nuit_recolte", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 2, famille: "morts", cranes: 3, tuile: 15, but: "citadelle", prioritaire: true },
   ],
   evenements_cles: [
@@ -43,7 +52,7 @@ export const S07: Scenario = {
     { id: "c2_maison_lande", objectif: "cueillettes", moment: "debut", delai_jours: 30 },
     { id: "c2_remedes_intendant", objectif: "remedes", moment: "debut", delai_jours: 5 },
     { id: "c2_trous", objectif: "remedes", moment: "debut", delai_jours: 20 },
-    { id: "c2_nuit_recolte", objectif: "age3", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_nuit_recolte", objectif: "sacrifice", moment: "fin", obligatoire_avant: "_fin" },
   ],
   evenements: [
     {
@@ -90,12 +99,15 @@ export const S07: Scenario = {
     },
     {
       id: "c2_nuit_recolte", t: "La nuit de la récolte", th: "morts", ty: "K", gravure: "horde",
-      tx: "Les cueilleurs ont arraché trop de racines en un jour. Des squelettes sortent de la lande et marchent vers la citadelle.",
+      tx: "La racine a pris dans votre région corrompue, et son cri a couru sous la terre. Des squelettes sortent des trois landes.",
       o: [["Défendre la citadelle", {}, {}]],
     },
   ],
   devoilement: [
     ...TOUT_OUVERT,
     fiche("herboristerie_hiver", "L'Herboristerie en hiver", "La mandragore ne pousse pas en hiver : l'Herboristerie ne prépare alors aucun remède. Gardez-en quelques-uns avant la neige. La réserve en contient dix au plus.", { objectif: "remedes", moment: "debut" }, "lie_landes"),
+    fiche("recolte_nuit", "La récolte de nuit", "La racine se cueille la nuit, et elle crie. Avant chaque racine, le tableau montre combien de squelettes se réveilleront si vous arrêtez là. Il en faut neuf en trois nuits.", { objectif: "recolte", moment: "debut" }, "lie_landes"),
+    fiche("routes_mal", "Les routes du mal", "Le mal montre la route qu'il va prendre. Touchez la pastille d'une route pour la fermer, trois à la fois au plus. Une région coupée ne produit plus rien.", { objectif: "routes", moment: "debut" }, "lie_friche"),
+    fiche("terre_rendue", "Une région à perdre", "Les deux landes sont presque vides, et la racine ne pousse que sur un sol maudit. Touchez une région bâtie, puis « Rendre à la lande ». Le dernier soir, des squelettes sortiront aussi de là.", { objectif: "sacrifice", moment: "debut" }, "lie_landes"),
   ],
 };

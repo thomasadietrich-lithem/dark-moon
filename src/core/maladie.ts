@@ -51,6 +51,8 @@ export interface EtatMaladie {
   ouverts?: number[];
   /** Prochaine apparition spontanée du mal. */
   prochaine?: number;
+  /** Région rendue à la lande : part déjà prise par la corruption (0 à 1). */
+  rendues?: Record<number, number>;
   /** Maison de soins brûlée à moitié (chapitre 5) : elle ne sert plus avant sa réparation. */
   maisonAbimee?: boolean;
 }

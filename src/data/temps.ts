@@ -30,7 +30,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m5:soldats2": [120, 170, 250], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
   // campagne 2 (D233, 2026-12-27) : première mesure, robot moyen, 4 parties par chapitre
   "m6:terres": [32, 45, 67], "m6:moulin": [22, 32, 48], "m6:recherche": [22, 32, 48], "m6:herboristerie": [40, 55, 80], "m6:remedes": [50, 70, 104], "m6:barriere": [70, 95, 135], "m6:malade": [100, 150, 210], "m6:sort_corvaux": [35, 50, 74], "m6:final": [133, 186, 275],
-  "m7:cueillettes": [149, 211, 310], "m7:age3": [114, 162, 238], "m7:remedes": [25, 45, 75], "m7:final": [42, 60, 88],
+  "m7:cueillettes": [149, 211, 310], "m7:recolte": [45, 54, 75], "m7:routes": [44, 54, 78], "m7:age3": [45, 72, 110], "m7:sacrifice": [82, 106, 145], "m7:remedes": [25, 45, 75], "m7:final": [46, 72, 100],
   "m8:villages": [52, 73, 108], "m8:cueillettes": [30, 45, 75], "m8:champs2": [42, 60, 90], "m8:garder": [58, 81, 120], "m8:racine": [35, 50, 74], "m8:visions": [30, 45, 65], "m8:marche": [80, 115, 165], "m8:sauver": [30, 42, 62], "m8:ponts": [46, 52, 75], "m8:sauver2": [30, 42, 62], "m8:final": [70, 98, 145],
   "m9:maison": [48, 68, 100], "m9:remedes10": [115, 162, 238], "m9:elevages": [48, 68, 100], "m9:braseros5": [45, 64, 94], "m9:final": [54, 76, 112],
   "m10:peur30": [85, 120, 175], "m10:moulin": [22, 32, 48], "m10:reserve3": [111, 157, 231], "m10:final": [180, 255, 375],
@@ -73,7 +73,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
  * référence en jours de jeu, au lieu de 540 pour toutes. Référence = 1,1 × la médiane des victoires du robot moyen
  * (campagne 0.0.379 / 0.0.392, parties libres 0.0.363). Au-delà, −1 étoile par tranche de PAS_ETOILE × la référence.
  */
-export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 590, 7: 380, 8: 575, 11: 475, 12: 420 };
+export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 590, 7: 515, 8: 575, 11: 475, 12: 420 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
 export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };

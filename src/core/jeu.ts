@@ -14,6 +14,8 @@ import type { EtatVisions } from "./visions";
 import type { EtatMarche } from "./marche";
 import type { EtatFeux } from "./feux";
 import type { EtatMalade } from "./premier_malade";
+import type { EtatRecolte } from "./recolte";
+import type { EtatRoutes } from "./routes_mal";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
@@ -435,6 +437,10 @@ export class Jeu {
   marche?: EtatMarche;
   feux_corvaux?: EtatFeux;
   premierMalade?: EtatMalade;
+  /** Campagne 2, « La racine » : récolte de nuit, routes du mal, région rendue à la lande. */
+  recolte?: EtatRecolte;
+  routesMal?: EtatRoutes;
+  sacrifice?: { region: number; depuis: number; finie?: boolean; /** Jours où la jeune racine a été gardée, et la bande qui la vise. */ vu?: number; gardee?: number; assaut?: number; voleurs?: number };
   /** La nuit des morts, et les squelettes installés sur une Herboristerie. */
   nuitMorts?: EtatNuit;
   herboPrise?: Record<number, number>;
@@ -484,7 +490,8 @@ export class Jeu {
   feux: Record<number, { debut: number; duree: number }> = {};
   /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
   enPause(tuile: number): boolean {
-    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.perdues ?? []).includes(tuile) || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile];
+    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.perdues ?? []).includes(tuile) || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile]
+      || !!this.routesMal?.fermees.some((f) => f.loin === tuile) || this.sacrifice?.region === tuile;
   }
   /** D141 : le bâtiment de cette case ne produit pas en ce moment (hiver pour champs et pêcheurs, Lune Noire, pause). */
   caseArretee(tuile: number): boolean {

@@ -199,6 +199,7 @@ class Cerveau {
     this.armee.ponts = m.type === "tenir_ponts" ? (this.p.jeu().ponts?.ponts ?? []).filter((x) => !x.passe).map((x) => x.region) : [];
     const J = this.p.jeu(), F = J.feux_corvaux, P = J.premierMalade;
     this.armee.pousser = m.type === "marche" ? (this.p.animes().etat.pousser ?? []).slice(0, 1) : m.type === "feux" && F && m.cotes ? [m.cotes[F.cote]]
+      : m.type === "sacrifice" && J.sacrifice?.finie ? [J.sacrifice.region]
       : m.type === "premier_malade" && P && !P.trouve ? (P.entendus.length < 3 ? m.temoins!.filter((_, i) => !P.entendus.includes(i)) : [P.cachette]) : [];
     this.armee.familles = m.type === "familles" ? (this.p.animes().etat.familles ?? []) : [];
     this.armee.piege = m.type === "piege" && (m as { depuis?: number }).depuis !== undefined ? { region: m.region!, depuis: (m as { depuis?: number }).depuis! } : null;
@@ -206,6 +207,33 @@ class Cerveau {
     this.armee.poster = m.type === "escouade_postee";
   }
 
+  /** D441 : ferme la route annoncée quand elle touche la citadelle, en rouvrant au besoin la plus ancienne loin du mal. */
+  private fermerRoutes(): void {
+    const e = this.p.jeu().routesMal, map = this.p.map(), jour = this.p.horloge().jour;
+    if (!e || e.finie) return;
+    const toucher = (a: number, b: number): void => this.p.toucher((map.fiches[a].x + map.fiches[b].x) / 2, (map.fiches[a].y + map.fiches[b].y) / 2);
+    for (const t of e.tetes) {
+      if (t.vers !== map.citadelle || t.arrive - jour > 5) continue;
+      if (e.fermees.length >= 3) {
+        const mures = e.fermees.filter((f) => jour >= f.jour + 6), f = mures.find((x) => !e.tetes.some((y) => y.region === x.a || y.region === x.b)) ?? mures[0];
+        if (!f) return;
+        toucher(f.a, f.b);
+      }
+      toucher(t.region, t.vers);
+      return;
+    }
+  }
+  /** D441 : la région à rendre à la lande : plutôt celle dont il se passe le mieux ; puis l'Herboristerie. */
+  private sacrifier(): (Envie | null)[] {
+    const s = this.p.jeu().sacrifice, e = this.p.animes().etat, map = this.p.map();
+    const bouton = (id: number, picto: string): Envie | null => {
+      const c = this.p.choixPour(id).find((x) => x.picto === picto && !x.bloque);
+      return c ? { nom: `${c.nom} ${id}`, prix: c.prix, garder: true, faire: () => { c.valider(); return true; } } : null;
+    };
+    if (s) return [s.finie ? bouton(s.region, "herboristerie") : null];
+    const note = (id: number): number => ["bois", "pre"].includes(map.fiches[id].biome) ? 1 : 0;
+    return (e.aRendre ?? []).sort((a, b) => note(a) - note(b) || a - b).slice(0, 1).map((id) => bouton(id, "mandragore"));
+  }
   /** L'objectif en cours est-il déjà rempli (il attend seulement de passer) ? */
   private tenu(i: number): boolean {
     const o = this.p.objectifs()[i];
@@ -273,6 +301,9 @@ class Cerveau {
       return [jeu.escouades.length ? null : d.escouade(true), ...l.filter((r) => map.hidden.has(r)).map((r) => d.versCase(r, false, true))];
     }
     if (t === "visions" || t === "marche" || t === "feux" || t === "premier_malade") return [jeu.escouades.length ? null : d.escouade(true)];
+    if (t === "recolte") return [jeu.escouades.length ? null : d.escouade(true)];
+    if (t === "routes_mal") { this.fermerRoutes(); return []; }
+    if (t === "sacrifice") return this.sacrifier();
     if (t === "tenir_ponts") return [jeu.escouades.length < 2 ? d.escouade(true) : null];
     if (t === "piste") {
       // D441 : vers une région voisine d'une trace fraîche d'abord, comme le dit l'étiquette
