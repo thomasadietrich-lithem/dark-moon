@@ -117,6 +117,12 @@ export const FER_CHEVALIERS = 3;
  */
 export const ARMES_COMBAT = { parEscouade: 1, renfort: 1.2 };
 export const DUREE_ESCOUADE = 15;
+/**
+ * D462 (Thomas, 2027-01-01 17 h 58, « Ok » ; « 10 pièces d'or pour une ferme, c'est lunaire ») : réparer coûte un multiple du
+ * prix du bâtiment à son niveau, pour rester plus cher que lui (D284 : « très élevé », jamais immédiat). En ruine, des
+ * briques en plus dès qu'on en produit ; au moins `orMin` or.
+ */
+export const REPARATION = { abimee: { mult: 1.5, briques: 0, jours: 30 }, ruine: { mult: 3, briques: 5, jours: 60 }, orMin: 10 };
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
 // troupes plus vives (Thomas, 2026-12-17 : « les personnages ne se sont pas engagés immédiatement ») : 15 → 50
 // troupes plus lentes (Thomas, 2026-12-17 : « réduis la vitesse des troupes, de manière générale »)
