@@ -6,7 +6,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const MAISON = 20;
 
 export const S09: Scenario = {
-  id: "s09", revision: 5, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
+  id: "s09", revision: 6, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
   titre: "La maison à l'écart",
   tuile: "Protégez les lépreux que toute la vallée accuse.",
   recit: "Le mal a frappé trois villages le même jour, et la vallée veut un coupable. Elle a choisi les lépreux, qui vivent à l'écart et que personne ne défend.",
@@ -72,7 +72,7 @@ export const S09: Scenario = {
       id: "c2_beau_champ", t: "Le plus beau champ", th: "peuple", ty: "K", gravure: "amb_moisson",
       tx: "Le champ des lépreux est le plus beau de la vallée, et le bourg a faim. Le capitaine Gautier propose de prendre la récolte.",
       o: [
-        ["Prendre toute la récolte", {}, { m: 1, c: -1 }, { gain: { nou: 25 }, retour: { jours: [10, 15], ecran: true, texte: "Vos soldats ont pris toute la récolte, et les lépreux mendient sur la route. Les familles du bourg qui ont mangé ce blé vont mieux." } }],
+        ["Prendre toute la récolte", {}, { m: 1, c: -1 }, { gain: { nou: 25 }, retour: { jours: [10, 15], ecran: true, texte: "Le capitaine Gautier a pris toute la récolte, et les lépreux mendient sur la route. Les familles du bourg qui ont mangé ce blé vont mieux." } }],
         ["Acheter la moitié de la récolte", { or: 8 }, {}, { gain: { nou: 12 }, retour: { jours: [10, 15], texte: "Vous avez acheté la moitié de la récolte aux lépreux. Les familles du bourg qui ont mangé ce blé vont mieux." } }],
         ["Laisser les affamés se servir", {}, {}, { mystere: { jours: [1, 3], issues: [
           { effets: { p: 1 }, texte: "Des affamés ont pillé le champ des lépreux la nuit et piétiné le blé. Un lépreux qui gardait le champ a été battu." },

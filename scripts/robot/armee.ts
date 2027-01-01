@@ -25,6 +25,8 @@ export class Armee {
 
   /** D263 : régions de l'objectif « purifier », même loin de nos terres. */
   nids: number[] = [];
+  /** D441 : bande retranchée à attirer, et région où l'attendre. */
+  piege: { region: number; depuis: number } | null = null;
   /** D432 : région devant la charrette à escorter. */
   escorter: number | null = null;
   /** Cases qui portent un foyer allumé. */
@@ -100,6 +102,7 @@ export class Armee {
     const out: Cible[] = [];
     for (const [tuile, bandes] of parCase) {
       if (map.hidden.has(tuile) || map.fermees.has(tuile)) continue;
+      if (tuile === this.piege?.region) { out.push({ tuile: this.piege.depuis, bandes: [], poids: 6, quoi: "attendre la bande du pont" }); continue; }
       const pres = map.voisins(tuile).some((v) => this.possede(v));
       const poids = tuile === map.citadelle ? 10 : this.possede(tuile) ? 8 : this.casanier ? 0 : bandes.some((b) => b.butFixe) ? 6 : this.chasser ? 5 : pres ? 3 : 0;
       if (poids) out.push({ tuile, bandes, poids, quoi: tuile === map.citadelle ? "défendre la citadelle" : this.possede(tuile) ? "défendre" : "chasser" });
@@ -174,7 +177,7 @@ export class Armee {
     const jeu = this.p.jeu(), map = this.p.map(), B = jeu.bataille;
     const cibles = this.cibles();
     const prises = new Set<number>();
-    for (const e of [...jeu.escouades].sort((a, b) => (b.pv ?? 999) - (a.pv ?? 999))) {
+    for (const e of jeu.escouades.filter((x) => !x.envoi).sort((a, b) => (b.pv ?? 999) - (a.pv ?? 999))) {
       const vie = (e.pv ?? 1) / (e.pvMax ?? 1);
       const ici = B.bandes.filter((b) => b.tuile === e.tuile && b.vers === undefined && b.pv > 0);
       if (e.vers === undefined && B.combatSur(e.tuile) && ici.length) {
@@ -207,7 +210,7 @@ export class Armee {
         continue;
       }
       // D154 : une escouade en forme, au repos sur nos terres, provoque une bande voisine qu'elle bat
-      if (!this.casanier && this.escorter === null && e.vers === undefined && !ici.length && vie >= 0.8 && this.possede(e.tuile)) {
+      if (!this.casanier && this.escorter === null && e.vers === undefined && !ici.length && vie >= 0.8 && (this.possede(e.tuile) || e.tuile === this.piege?.depuis)) {
         const pres = new Set(this.p.map().voisinsTerre(e.tuile));
         const cible = this.visibles().find((b) => pres.has(b.tuile) && !prises.has(b.tuile)
           && this.pronostic(e, [b], e.tuile, this.soutiens(e.tuile, e)) >= this.profil.prudence);

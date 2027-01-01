@@ -185,6 +185,8 @@ export class FenetreEvenement {
 
   /** D419 : remèdes en réserve ; un choix qui en donne plus qu'il n'y en a est grisé. */
   remedes: () => number = () => Infinity;
+  /** D442 : une escouade libre peut-elle partir pour ce choix ? */
+  envoiPossible: (v: { region: number; jours: number }) => boolean = () => true;
   constructor(private stocks: () => Record<string, number>, private jour: () => number = () => 165, _folio: () => number = () => 1) {
     poserRegistre();
     const css = document.createElement("style");
@@ -338,6 +340,15 @@ export class FenetreEvenement {
       }
       // campagne 2 (D233) : une issue cachée peut donner ou coûter des remèdes, des habitants, une région : « ? »
       if (((o as unknown[])[3] as { mystere?: { issues: { maladie?: unknown }[] } } | undefined)?.mystere?.issues.some((x) => x.maladie)) gn.insertAdjacentHTML("beforeend", `<span class="mys">?</span>`);
+      // D442 : ce choix fait partir une escouade : son picto, et « absente » ; sans escouade libre, il reste fermé
+      const envoi = ((o as unknown[])[3] as { envoi?: { region: number; jours: number } } | undefined)?.envoi;
+      if (envoi) {
+        const sp = document.createElement("span"), libre = this.envoiPossible(envoi);
+        if (!libre) ok = false;
+        sp.className = libre ? "cc perte" : "cc non";
+        sp.append(icone("epees"), tr(libre ? "absente" : "aucune escouade"));
+        gn.appendChild(sp);
+      }
       // effets connus sur le mal des ardents (remèdes, régions infectées ou guéries)
       const mal = ((o as unknown[])[3] as { maladie?: EffetMaladie } | undefined)?.maladie;
       for (const [cle, v] of [["remede", mal?.remedes ?? 0], ["main_tachee", (mal?.infecter ?? 0) - (mal?.guerir ?? 0)], ["herboristerie", mal?.cueillette !== undefined ? 1 : 0], ["volets", mal?.trouver ?? 0], ["maison_soins", mal?.maison_abimee ? -1 : 0]] as const) {

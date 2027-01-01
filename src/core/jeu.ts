@@ -5,6 +5,8 @@
  */
 import type { EtatBrigands } from "./brigands";
 import type { EtatEscorte } from "./escorte";
+import type { EnvoiEscouade } from "./envoi";
+import type { EtatPiste } from "./piste";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
 import type { SuiviHautes } from "./reserves_hautes";
@@ -40,7 +42,7 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour" | "etage" | "purification" | "reparation";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { /** D27 : escouade de morts relevée par la Fossoyeuse (fragile, sans entretien, hors du maximum). */ mort?: boolean; /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean; /** Marche en cours sur l'eau, comptée à l'arrivée (succès). */ passage?: "barques" | "glace" }
+export interface Escouade { /** D442 : partie pour un choix d'événement ; aucun autre ordre avant son retour. */ envoi?: EnvoiEscouade; /** D27 : escouade de morts relevée par la Fossoyeuse (fragile, sans entretien, hors du maximum). */ mort?: boolean; /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean; /** Marche en cours sur l'eau, comptée à l'arrivée (succès). */ passage?: "barques" | "glace" }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix; /** événement que la fin du chantier appelle (étage de « La tour de trop ») */ appelle?: string }
 
 /**
@@ -371,7 +373,7 @@ export class Jeu {
   /** Envoie une escouade vers une case ; la marche dure selon la distance (unités de carte). */
   envoyer(id: number, vers: number, jour: number, distance: number): boolean {
     const e = this.escouades.find((x) => x.id === id);
-    if (!e || (e.vers === undefined && vers === e.tuile)) return false;
+    if (!e || e.envoi || (e.vers === undefined && vers === e.tuile)) return false;
     // changement d'avis en marche (Thomas, 2026-12-16) : l'escouade repart tout de suite d'où elle est
     e.vers = vers;
     e.depart = jour;
@@ -407,6 +409,8 @@ export class Jeu {
   reprises: number[] = [];
   /** D427 : camps de brigands, régions qu'ils ont prises, raids chassés ou rentrés. */
   brigands?: EtatBrigands;
+  /** D441 : la piste du camp caché. */
+  piste?: EtatPiste;
   /** D432 : la charrette escortée, son chemin et ses sacs. */
   escorte?: EtatEscorte;
   /** C540 : foyers d'ennemis (brief troupes §14) et secteur de la dernière attaque. */
