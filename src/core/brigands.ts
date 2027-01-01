@@ -22,6 +22,10 @@ export interface Camp {
   raidMoins?: number;
   /** D432 : un raid chassé fait perdre un crâne au camp, jamais en dessous de cette force. */
   forceMin?: number;
+  /** D441 : crânes de la bande qui s'échappe quand le camp tombe. */
+  derniere?: number;
+  /** D441 : bandes qui sortiront au premier assaut. */
+  assaut?: { bandes: number; cranes: number };
   /** Bande qui garde le camp. */
   garde: number;
   etat: "debout" | "detruit" | "rendu";
@@ -31,13 +35,15 @@ export interface EtatBrigands {
   camps: Camp[];
   /** Régions perdues prises par des brigands : aucun squelette n'en sort (D427). */
   prises: number[];
+  /** D441 : camps du chapitre déjà posés. */
+  poses?: string[];
   raidsChasses: number;
   raidsRentres: number;
 }
 export const etatVide = (): EtatBrigands => ({ camps: [], prises: [], raidsChasses: 0, raidsRentres: 0 });
 
 /** Une bande recule ou fuit-elle ? Jamais les gardes d'un camp, ni les bandes à torches d'un incendie écrit. */
-export const recule = (b: Bande): boolean => b.famille === "brigands" && !b.gardien && !b.incendie;
+export const recule = (b: Bande): boolean => b.famille === "brigands" && !b.gardien && !b.incendie && b.retranchee === undefined;
 
 /**
  * Sous la moitié de sa vie, une bande rompt le combat : elle court dans une région voisine, se repose, puis revient. Après
@@ -103,7 +109,7 @@ export function poserCamp(etat: EtatBrigands, B: Bataille, jour: number, c: Camp
   const g = bande ?? B.ajouterBande("brigands", c.force, c.region, jour);
   garder(g, c.region);
   etat.camps = etat.camps.filter((x) => x.id !== c.id && (x.region !== c.region || x.etat === "debout")); // l'ancien camp de cette région est oublié
-  const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, ...(c.force_min !== undefined ? { forceMin: c.force_min } : {}), ...(c.raid_moins ? { raidMoins: c.raid_moins } : {}), etat: "debout" };
+  const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, ...(c.force_min !== undefined ? { forceMin: c.force_min } : {}), ...(c.raid_moins ? { raidMoins: c.raid_moins } : {}), ...(c.assaut ? { assaut: c.assaut } : {}), ...(c.derniere ? { derniere: c.derniere } : {}), etat: "debout" };
   etat.camps.push(camp);
   return camp;
 }
@@ -141,6 +147,41 @@ export function rendreCamp(etat: EtatBrigands, B: Bataille, id: string, jour: nu
 export function campVide(etat: EtatBrigands | undefined, B: Bataille, id: string): boolean {
   const c = etat?.camps.find((x) => x.id === id);
   return !!c && c.etat !== "debout" && !B.bandes.some((b) => b.pv > 0 && (b.id === c.garde || b.camp === id));
+}
+
+/**
+ * D441 : l'assaut du camp commence : ses bandes contournent le combat et vont piller. Elles sortent des régions voisines du
+ * camp, libres et pas à nous ; rend les bandes parties (vide si le camp n'en a pas, ou plus).
+ */
+export function sortiesAssaut(etat: EtatBrigands, B: Bataille, jour: number, cibleDe: (region: number) => number | null, libre: (region: number) => boolean, carte: CarteBrigands): Bande[] {
+  const out: Bande[] = [];
+  for (const c of etat.camps) {
+    if (c.etat !== "debout" || !c.assaut || !B.combatSur(c.region)) continue;
+    const { bandes, cranes } = c.assaut;
+    c.assaut = undefined;
+    const places = carte.voisins(c.region).filter((r) => libre(r) && !carte.possede(r) && !B.bandes.some((b) => b.pv > 0 && (b.vers ?? b.tuile) === r))
+      .sort((p, q) => carte.distance(p, carte.citadelle) - carte.distance(q, carte.citadelle) || p - q).slice(0, bandes);
+    for (const r of places) {
+      const cible = cibleDe(r);
+      if (cible === null) continue;
+      const b = B.ajouterBande("brigands", cranes, r, jour);
+      Object.assign(b, { butFixe: true, but: "cible", cible, corrompt: false, camp: c.id, origine: c.region });
+      out.push(b);
+    }
+  }
+  return out;
+}
+
+/** D441 : le camp vient de tomber : son chef s'échappe vers nos champs, par la région voisine libre la plus proche de la citadelle. */
+export function evasion(B: Bataille, c: Camp, jour: number, cibleDe: (region: number) => number | null, libre: (region: number) => boolean, carte: CarteBrigands): Bande | null {
+  if (!c.derniere) return null;
+  const cranes = c.derniere;
+  c.derniere = undefined;
+  const r = carte.voisins(c.region).filter((x) => libre(x) && !carte.possede(x) && !B.bandes.some((b) => b.pv > 0 && (b.vers ?? b.tuile) === x))
+    .sort((p, q) => carte.distance(p, carte.citadelle) - carte.distance(q, carte.citadelle) || p - q)[0], cible = r === undefined ? null : cibleDe(r);
+  if (cible === null) return null;
+  const b = B.ajouterBande("brigands", cranes, r, jour);
+  return Object.assign(b, { butFixe: true, but: "cible" as const, cible, corrompt: false, camp: c.id, origine: c.region });
 }
 
 /** Chaque jour : camps battus, raids chassés ou rentrés, nouveaux raids. Rend les camps détruits et les raids partis. */

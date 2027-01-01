@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.474
+- D441, D442 : Campagne 2, chapitre 1 : une seconde moitié à l'est. Attirez la bande qui tient le pont, suivez la piste du grain volé, puis videz le camp du chef. Quand un choix envoie l'escouade, elle part vraiment (NARRATION)
+- D439, D443 : lacs aux rives arrondies et fleuves plus larges ; la frontière suit la rive (CARTE, BÂTIMENTS)
+- D443, D439 : parties libres : la plaine a des lacs arrondis et des fleuves plus larges ; les squelettes d'un objectif ne restent plus coincés hors d'atteinte (STORY TELLING)
+- D448 : « La régence » commence à l'Âge II, on peut recruter des soldats tout de suite (STORY TELLING)
+- D440 : les brigands affamés sont en rouge brique, on ne les confond plus avec la Milice (TROUPES)
+- D229, D438 : chapitre 5 : former des Soldats vient avant l'Âge IV. Cinq choix moraux plus forts ; les feux de la Lune Noire se paient en bois et en nourriture ; les morts d'un choix d'événement ne retirent plus d'étoile. La Lune Noire ne se gagne plus sans combattre. Au chapitre 3, l'escouade accompagne vraiment le berger (ÉVÉNEMENTS)
+- D444 : contrôle avant mise en ligne : durée de chaque chapitre vérifiée, campagne 2 comprise (AUDIT)
+
 ## 0.0.473
 - D379 : une deuxième carte dans les parties libres, la plaine, avec dix places de départ (STORY TELLING, CARTE, BÂTIMENTS)
 - Texte plus clair quand le compte à rebours d'un objectif « Garder » s'arrête (Textes)

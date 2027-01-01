@@ -5,14 +5,14 @@ import { S11 } from "../src/data/scenarios/s11";
 import { changerCamp, etatVide, jourDesCamps, poserCamp } from "../src/core/brigands";
 import { Bataille } from "../src/core/combat";
 
-test("D432 : objectif au choix, une seule voie remplie suffit", () => {
+test("D432 : objectif au choix, le nombre de voies demandé suffit", () => {
   chargerObjectifs(S11);
   const o = OBJECTIFS.find((x) => x.id === "choix_duc")!;
-  const e = (reserve: number, armes: number) => ({ base: { depot_nourriture: reserve }, niveauRecherche: (l: string) => (l === "armes" ? armes : 0) }) as never;
-  assert.equal(o.voies?.length, 2);
-  assert.equal(o.mesure(e(1, 0)), 0, "rien de fait au départ du chapitre");
-  assert.equal(o.mesure(e(2, 0)), 1, "la Réserve suffit");
-  assert.equal(o.mesure(e(1, 1)), 1, "l'Armement suffit");
+  const e = (moulin: number, armes: number, reserve = 1) => ({ base: { depot_nourriture: reserve }, niveauRecherche: (l: string) => (l === "armes" ? armes : l === "moulin" ? moulin : 0) }) as never;
+  assert.equal(o.voies?.length, 3);
+  assert.equal(o.mesure(e(0, 0)), 0, "rien de fait au départ du chapitre");
+  assert.equal(o.mesure(e(1, 0)), 1, "le Moulin seul ne suffit pas");
+  assert.equal(o.mesure(e(0, 1, 2)), o.but, "la Réserve et l'Armement suffisent");
 });
 
 test("D432 : un raid chassé affaiblit le camp, jamais sous sa force la plus basse", () => {

@@ -14,6 +14,7 @@ import { controlerCroisements } from "./croisements.mjs";
 import { controlerTirages } from "./tirages.mjs";
 import { controlerReleve } from "./releve.mjs";
 import { controlerCycle } from "./cycle.mjs";
+import { bloque, jugerDurees, PARTIES_SI_DEFAITE, rapportDurees, VICTOIRES_MIN } from "./durees.mjs";
 
 const arg = (nom, defaut) => {
   const i = process.argv.indexOf(`--${nom}`);
@@ -28,6 +29,11 @@ const regent = arg("regent", undefined);
 // D350 : --option 0, 1 ou 2 : le robot prend toujours ce choix
 const option = arg("option", undefined);
 const controle = process.argv.includes("--controle");
+// D444 : --durees juge la durée « textes connus » de chaque chapitre joué (durees.mjs) ; un chapitre trop court fait échouer
+const durees = process.argv.includes("--durees");
+// D444 : --sans-communs saute les essais qui ne dépendent pas des chapitres joués (trajets, rencontres, tirages), déjà faits
+// par le contrôle de la campagne 1
+const communs = controle && !process.argv.includes("--sans-communs");
 // D267 (29/12) : passage de nuit seulement. Une défaite du robot y va en « À relire » ; l'échec reste si plus de
 // N % des parties sont perdues (nuits du 23 au 29/12 : 0 à 9 % perdues, d'où 10 %). Le contrôle de mise en ligne ne passe pas
 // cette option : toute défaite y bloque toujours.
@@ -124,6 +130,8 @@ async function jouer(quoi, graine, bruit = 0) {
       const fin = await page.evaluate(() => window.robot.defauts());
       b.bilan.defauts = defauts.map((d, i) => ({ ...d, fois: fin[i].fois }));
       for (const e of new Set(erreurs)) b.bilan.defauts.push({ regle: "erreur", titre: "Le jeu a planté", bloque: true, detail: e, jour: null, objectif: "", case: null, fois: 1, capture: null });
+      // D444 : trois règles sur ce qui frustre bloquent aussi (pas pour le joueur immobile, qui attend exprès)
+      if (profil !== "immobile") for (const g of b.bilan.frustration?.graves ?? []) b.bilan.defauts.push({ ...g, bloque: true, jour: b.bilan.jours, objectif: "", case: null, fois: 1, capture: null });
       for (const d of b.bilan.defauts) console.log(`DÉFAUT ${JSON.stringify({ partie: quoi, intrigue: b.bilan.intrigue, graine, ...d })}`);
     }
     if (erreurs.length) b.bilan.erreurs = [...new Set(erreurs)].slice(0, 3);
@@ -185,12 +193,21 @@ if (controle && DEFAITES_TOLEREES === null && profil !== "immobile") {
     console.log(`Partie ${b.mission} perdue, rejouée ${REPRISES} fois : encore perdue ${b.reperdues} fois`);
   }
 }
+// D444 : trois parties suffisent si elles sont toutes gagnées ; sinon le chapitre est rejoué jusqu'à neuf parties, pour savoir
+// s'il est vraiment trop souvent perdu (le contrôle « honnête » ne voit pas ce que perd un joueur moyen)
+if (durees) {
+  await Promise.all(missions.filter((m) => bilans.filter((b) => b.mission === m && b.issue === "victoire").length < VICTOIRES_MIN).map(async (m) => {
+    for (let g = graine0 + graines; g < graine0 + PARTIES_SI_DEFAITE; g++) {
+      try { bilans.push(await jouer(m, g)); } catch (e) { console.log(`ÉCHEC mission ${m}, graine ${g} : ${e.message}`); }
+    }
+  }));
+}
 // C576 : contrôle des trajets (ponts, eau, brume), bloquant comme les autres défauts
-const trajets = controle ? await controlerTrajets(nav, adresse) : null;
+const trajets = communs ? await controlerTrajets(nav, adresse) : null;
 // Thomas, 23/12 18 h 06 : contrôle des rencontres (deux troupes qui se touchent se battent), bloquant aussi
-const croisements = controle ? await controlerCroisements(nav, adresse) : null;
+const croisements = communs ? await controlerCroisements(nav, adresse) : null;
 // D190 : chaque partie libre lancée ouvre bien l'intrigue choisie, bloquant aussi
-const tirages = controle ? await controlerTirages(nav, adresse) : null;
+const tirages = communs ? await controlerTirages(nav, adresse) : null;
 // D237 : la relève des morts de la Fossoyeuse rend bien l'escouade, bloquant aussi
 const releve = controle && missions.includes("3") ? await controlerReleve(nav, adresse) : null;
 // D118 (Thomas, 25/12 13 h 46 : « cimenter le démarrage et fin de game ») : rien d'une partie ne passe dans la suivante
@@ -219,6 +236,17 @@ for (const m of missions) {
   for (const d of durees) console.log(d.victoires ? `Durée ${d.partie} (${profil}) : ${d.mediane.toFixed(1)} min, de ${d.min.toFixed(1)} à ${d.max.toFixed(1)} ; ${d.rejouee.toFixed(1)} si on connaît les textes | ${Object.entries(d.objectifs).map(([k, x]) => `${k} ${x}`).join(", ")}` : `Durée ${d.partie} (${profil}) : aucune victoire`);
   mkdirSync("dist", { recursive: true });
   writeFileSync(`dist/durees_${profil}.json`, JSON.stringify({ profil, durees, parties: bilans }, null, 1));
+}
+
+if (durees) {
+  const cibles = JSON.parse(await readFile("scripts/robot/cibles.json", "utf8")), { version } = JSON.parse(await readFile("package.json", "utf8"));
+  const lignes = jugerDurees(bilans, missions, profil, cibles, version);
+  const nom = (m) => cibles.connus?.[m]?.nom ?? `mission ${m}`, graves = bilans.flatMap((b) => (b.frustration?.graves ?? []).map((g) => `- ${nom(b.mission)}, graine ${b.graine} : ${g.titre}. ${g.detail}`));
+  const texte = `${rapportDurees(lignes, profil, nom)}${graves.length ? `\n\n**Ce qui frustre, BLOQUE**\n${[...new Set(graves)].join("\n")}` : ""}`;
+  mkdirSync(CAPTURES, { recursive: true });
+  writeFileSync(`${CAPTURES}/durees_${profil}.md`, `${texte}\n`);
+  console.log(`\n${texte}`);
+  if (bloque(lignes) || graves.length) process.exitCode = 1;
 }
 
 if (controle) {

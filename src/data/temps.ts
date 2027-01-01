@@ -13,20 +13,21 @@ export type Temps = [bon: number, moyen: number, mauvais: number];
 /** Campagne : « m<mission>:<objectif> ». */
 export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   // 0.0.421 (2026-12-23) : M1 à M3 remesurées au robot moyen (8 parties chacune, graines 51+) après le retrait des objectifs de remplissage
-  "m1:explore2": [43, 61, 90], "m1:champs1": [31, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [46, 65, 95],
+  "m1:explore2": [43, 61, 90], "m1:champs1": [31, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [76, 95, 125],
   "m1:maisons2": [25, 45, 75], "m1:relais": [31, 45, 75],
   "m1:camp": [25, 45, 75], "m1:final": [46, 65, 95],
   "m2:depot_vivres": [25, 45, 75], "m2:grenier50": [183, 259, 381], "m2:age2": [49, 70, 102],
   "m2:village": [50, 71, 104], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [77, 110, 161], "m2:final": [25, 45, 75],
   "m3:escouade": [25, 45, 75], "m3:traces": [139, 197, 290], "m3:bande1": [28, 45, 75], "m3:bois_noir": [50, 71, 105],
   "m3:retour": [44, 63, 92], "m3:purifier": [150, 215, 315], "m3:braseros": [28, 45, 75], "m3:final": [77, 110, 161],
+  // D229 (2027-01-01, robot moyen 0.0.471, 4 parties) : m1:stock30 : un mois de plus (robot 76 jours) ; m4:impot remesuré (40) ; bande1, bois_noir et braseros restent justes
   // M4 et M5 remesurés en 0.0.379 (fil EQUILIBRAGE, 2026-12-22 13 h 09)
-  "m4:tour": [65, 90, 130], "m4:impot": [30, 45, 75], "m4:route": [40, 55, 80], "m4:age3": [130, 185, 275],
+  "m4:tour": [65, 90, 130], "m4:impot": [48, 68, 100], "m4:route": [40, 55, 80], "m4:age3": [130, 185, 275],
   "m4:carriere": [280, 400, 590], "m4:conseil": [125, 175, 260], "m4:final": [25, 45, 75],
   "m4:garder": [115, 165, 240], // D239 : essai du robot, 64 à 160 jours
   "m4:garde_carriere": [45, 65, 90],
-  "m5:pierre30": [125, 175, 260], "m5:age4": [340, 485, 710], "m5:mine_fer": [25, 45, 75], "m5:mine": [250, 350, 520],
-  "m5:soldats2": [40, 60, 110], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
+  "m5:pierre30": [125, 175, 260], "m5:age4": [155, 220, 325], "m5:mine_fer": [25, 45, 75], "m5:mine": [250, 350, 520],
+  "m5:soldats2": [120, 170, 250], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
   // campagne 2 (D233, 2026-12-27) : première mesure, robot moyen, 4 parties par chapitre
   "m6:terres": [32, 45, 67], "m6:moulin": [22, 32, 48], "m6:recherche": [22, 32, 48], "m6:herboristerie": [40, 55, 80], "m6:remedes": [50, 70, 104], "m6:maisons": [40, 60, 90], "m6:final": [32, 45, 67],
   "m7:cueillettes": [149, 211, 310], "m7:age3": [114, 162, 238], "m7:remedes": [25, 45, 75], "m7:final": [42, 60, 88],
@@ -34,7 +35,8 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m9:maison": [48, 68, 100], "m9:remedes10": [115, 162, 238], "m9:elevages": [48, 68, 100], "m9:braseros5": [45, 64, 94], "m9:final": [54, 76, 112],
   "m10:peur30": [85, 120, 175], "m10:moulin": [22, 32, 48], "m10:reserve3": [111, 157, 231], "m10:final": [180, 255, 375],
   // D326 (2026-12-30) : deux chapitres d'ouverture, robot moyen, 8 parties chacun
-  "m11:moulin_duc": [25, 45, 75], "m11:choix_duc": [32, 45, 66], "m11:raid_duc": [64, 90, 133], "m11:final": [180, 255, 375],
+  // m11 remesuré avec sa suite à l'est (D441, 2027-01-01) : robot moyen, 3 parties gagnées
+  "m11:choix_duc": [26, 45, 75], "m11:raid_duc": [82, 116, 170], "m11:camp_lande": [52, 73, 108], "m11:piege_pont": [150, 211, 310], "m11:piste_camp": [80, 114, 168], "m11:final": [95, 134, 198],
   "m12:escouade": [25, 45, 75], "m12:briqueterie_route": [80, 114, 168], "m12:purifier_route": [174, 246, 362], "m12:route": [42, 60, 88], "m12:escorte": [144, 204, 300], "m12:final": [122, 174, 256],
 };
 
@@ -71,7 +73,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
  * référence en jours de jeu, au lieu de 540 pour toutes. Référence = 1,1 × la médiane des victoires du robot moyen
  * (campagne 0.0.379 / 0.0.392, parties libres 0.0.363). Au-delà, −1 étoile par tranche de PAS_ETOILE × la référence.
  */
-export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480, 11: 400, 12: 420 };
+export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480, 11: 475, 12: 420 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
 export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };

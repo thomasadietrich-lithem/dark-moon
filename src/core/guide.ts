@@ -16,6 +16,10 @@ export interface MesureGuide {
   regions?: number[];
   /** D326 : plusieurs bandes à battre l'une après l'autre ; `attaque` est la première. */
   attaques?: string[];
+  /** D441 : camp de brigands visé, par son nom. */
+  camp?: string;
+  /** D441 : « piege » : région où attendre la bande. */
+  depuis?: number;
   /** D432 : « au_choix » : les voies possibles, une seule suffit. */
   voies?: { texte: string; mesure: MesureGuide }[];
 }
@@ -67,6 +71,8 @@ export interface EtatGuide {
   bandes: number[];
   /** D425 : régions où un camp de brigands est debout. */
   camps?: number[];
+  /** D441 : région de ce camp, tant qu'il est debout. */
+  regionCamp?: (id: string) => number | undefined;
   /** D432 : régions de la charrette escortée et de la suivante ; `seule` : l'escouade n'est pas avec elle ; `bande` : région à libérer. */
   escorte?: { ici: number; devant: number; seule: boolean; bande?: number };
   /** L'attaque sort à la lune de sang. */
@@ -358,7 +364,15 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   // la bande qui menace la charrette d'abord ; sinon l'escouade rejoint la charrette ; rien tant qu'elle roule
   escorte: (_, e) => (e.escorte?.bande !== undefined ? mener([e.escorte.bande], e) : !e.escouades.length ? recruter(1, e) : e.escorte?.seule ? mener([e.escorte.ici, e.escorte.devant], e) : rien()),
   au_choix: (m, e) => plus(...(m.voies ?? []).map((v) => guider(v.mesure, e))),
-  camp_vide: (m, e) => mener(m.region !== undefined && e.camps?.includes(m.region) ? [m.region] : e.bandes, e),
+  camp_vide: (m, e) => { const r = m.camp ? e.regionCamp?.(m.camp) : m.region; return mener(r !== undefined && e.camps?.includes(r) ? [r] : e.bandes.filter((b) => !e.camps?.includes(b)), e); },
+  // D441 : l'escouade va d'abord en face de la bande, puis « Provoquer » ; la bande sortie, il n'y a plus qu'à la battre
+  piege: (m, e) => {
+    const b = m.attaque ? e.bande(m.attaque) : undefined;
+    if (b === undefined || m.region === undefined || m.depuis === undefined) return mener(b === undefined ? [] : [b], e);
+    if (b !== m.region) return mener([b], e);
+    return e.escouades.some((x) => x.tuile === m.depuis && !x.enMarche) ? { ui: [], chemin: [`${ROUE}[data-picto="porte_voix"]`], cases: [m.region] } : mener([m.depuis], e);
+  },
+  piste: (m, e) => { const l = (m.regions ?? []).filter((r) => e.explorable(r)); return { ...rien(), cases: l.length ? l : explorables(e) }; },
   reprendre: (_, e) => mener(e.incendie === undefined ? e.bandes : [e.incendie], e),
   aucune_case_isolee: (m, e) => {
     const b = e.bande("coupe_route");
@@ -394,7 +408,7 @@ export function guider(m: MesureGuide | undefined, e: EtatGuide): Guide {
 export function pictosMesure(m: MesureGuide | undefined): string[] {
   const bat = m?.id ? terrainDe(m.id)?.picto : undefined;
   switch (m?.type) {
-    case "explorations": case "lieu": return ["boussole"];
+    case "explorations": case "lieu": case "piste": return ["boussole"];
     case "possede": case "possede_tous": case "regions": return ["drapeau"];
     case "explore_ressource": return ["longuevue", m.ressource ?? ""].filter(Boolean);
     case "construit": return m.id === "brasero" ? ["braseros"] : bat ? [bat] : [];
@@ -415,7 +429,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "peur_sous": return ["braseros"];
     case "escorte": return ["drapeau"];
     case "au_choix": return [...new Set((m.voies ?? []).flatMap((v) => pictosMesure(v.mesure)))];
-    case "raids_chasses": case "camp_vide": case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
+    case "raids_chasses": case "piege": case "camp_vide": case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
     case "lune": return ["#lune"];
     case "renover_lieu": case "etages": return ["tour"];
     default: return [];

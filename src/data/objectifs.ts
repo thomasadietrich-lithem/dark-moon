@@ -50,7 +50,10 @@ export interface EtatObjectif {
   raidsChasses?: number;
   /** D432 : un raid rentre vers son camp avec du grain volé. */
   butinEnRoute?: boolean;
-  campVide?: boolean;
+  /** D441 : camps du chapitre vidés (détruits ou rendus), camp caché découvert, dernière trace lue. */
+  campsVides?: string[];
+  campDecouvert?: (id: string) => boolean;
+  piste?: "fraiche" | "ancienne" | "aucune";
   /** D432 : régions parcourues par la charrette escortée, et ce qui l'arrête. */
   escorte?: { rang: number; arret?: string; perdue?: boolean };
   /** s04 : impôts exceptionnels levés dans la mission. */
@@ -118,7 +121,7 @@ export interface Objectif {
   reste?: boolean;
   /** D178 : les jours sont passés mais il reste une chose à faire : ce texte remplace le titre et le compteur. */
   encore?: (e: EtatObjectif) => string | null;
-  /** D432 : objectif au choix, les voies possibles ; une seule suffit. */
+  /** D432 : objectif au choix, les voies possibles ; une seule suffit, sauf si `but` en demande plus (D441). */
   voies?: Objectif[];
   /** Mesure écrite, pour les éléments animés et les pictos (src/core/guide.ts). */
   guide?: MesureGuide;
@@ -172,10 +175,15 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
   }
 }
 
+const ENCORE_PISTE = { fraiche: "Traces fraîches : explorer les régions voisines", ancienne: "Vieilles traces : chercher le camp plus loin", aucune: "Aucune trace ici : chercher le camp ailleurs" };
 /** D425 : mesures du camp de brigands. */
-function mesureCamp(m?: { type?: string; but?: number }): Pick<Objectif, "but" | "mesure" | "encore"> | undefined {
-  if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (e.campVide ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }
-  return m?.type === "camp_vide" ? { but: 1, mesure: (e) => (e.campVide ? 1 : 0) } : undefined;
+function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: string }): Pick<Objectif, "but" | "mesure" | "encore"> | undefined {
+  const vide = (e: EtatObjectif): boolean => (m?.camp ? (e.campsVides ?? []).includes(m.camp) : !!e.campsVides?.length);
+  // D441 : { type: "piege", attaque, depuis } = attirer la bande retranchée, puis la battre ; { type: "piste", camp, regions } = trouver le camp
+  if (m?.type === "piege") return { but: 1, mesure: (e) => ((e.attaquesDetruites ?? []).includes(m.attaque ?? "") ? 1 : 0) };
+  if (m?.type === "piste") return { but: 1, mesure: (e) => (e.campDecouvert?.(m.camp ?? "") ? 1 : 0), encore: (e) => (e.piste ? ENCORE_PISTE[e.piste] : null) };
+  if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (vide(e) ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }
+  return m?.type === "camp_vide" ? { but: 1, mesure: (e) => (vide(e) ? 1 : 0) } : undefined;
 }
 
 /** D432 : { type: "escorte", regions } = la charrette va de la première région à la dernière, l'escouade à côté d'elle. */
@@ -197,7 +205,10 @@ export function chargerObjectifs(sc: Scenario): void {
   const construire = (o: Scenario["objectifs"][number]): Objectif => {
     // D432 : { type: "au_choix", voies: [{ texte, mesure }] } = une seule voie remplie suffit
     const voies = (o.mesure as { voies?: { texte: string; mesure: unknown }[] } | undefined)?.voies?.map((v, k) => construire({ id: `${o.id}_${k}`, texte: v.texte, mesure: v.mesure } as Scenario["objectifs"][number]));
-    if (voies) return { id: o.id, titre: o.texte, guide: mesureDe(o), voies, but: 1, mesure: (e) => (voies.some((v) => v.mesure(e) >= v.but) ? 1 : 0) };
+    if (voies) {
+      const but = (o.mesure as { but?: number }).but ?? 1;
+      return { id: o.id, titre: o.texte, guide: mesureDe(o), voies, but, mesure: (e) => Math.min(but, voies.filter((v) => v.mesure(e) >= v.but).length) };
+    }
     const m = o.mesure;
     const lieu = m?.type === "lieu" && (m.region !== undefined || (m.x !== undefined && m.y !== undefined)) ? { but: 1, mesure: (e: EtatObjectif) => (e.lieuVu?.(m.x ?? 0, m.y ?? 0, m.region) ? 1 : 0) } : undefined;
     const mo = m as { type?: string; id?: string; niveau?: number } | undefined;

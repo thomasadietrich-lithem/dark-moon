@@ -179,7 +179,10 @@ class Cerveau {
     if (!o || o.id === "final") return { id: "final", m: ((sc as { objectif_final_mesure?: Mesure }).objectif_final_mesure ?? { type: "tour" }) };
     const s = sc.objectifs.find((x) => x.id === o.id);
     const voies = (s?.mesure as { voies?: { mesure: Mesure }[] } | undefined)?.voies;
-    if (voies) return { id: o.id, m: voies[this.graine % voies.length].mesure }; // D432 : une voie par graine
+    if (voies) { // D432 : une voie par graine ; D441 : la suivante quand elle est remplie et qu'il en faut plusieurs
+      const e = this.p.etat(), n = voies.length, k = Array.from({ length: n }, (_, j) => (this.graine + j) % n).find((j) => { const x = o.voies?.[j]; return !x || x.mesure(e) < x.but; });
+      return { id: o.id, m: voies[k ?? this.graine % n].mesure };
+    }
     return { id: o.id, m: s?.mesure && typeof s.mesure === "object" ? (s.mesure as Mesure) : {} };
   }
 
@@ -187,12 +190,13 @@ class Cerveau {
   private attendre = false;
   private viser(): void {
     const { id, m } = this.mesure();
-    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
     this.attendre = !!this.profil.immobile && (id === "tenir" || id === "reserve80" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || id === "reserve80" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
     const esc = this.p.jeu().escorte;
     this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
+    this.armee.piege = m.type === "piege" && (m as { depuis?: number }).depuis !== undefined ? { region: m.region!, depuis: (m as { depuis?: number }).depuis! } : null;
     this.armee.passage = this.dom.passage();
     this.armee.poster = m.type === "escouade_postee";
   }
@@ -258,6 +262,11 @@ class Cerveau {
         out.push(this.epargner({ [k]: v }));
       }
       return out;
+    }
+    if (t === "piste") {
+      // D441 : vers une région voisine d'une trace fraîche d'abord, comme le dit l'étiquette
+      const map = this.p.map(), pas = jeu.piste?.pas ?? {}, note = (r: number): number => Object.entries(pas).filter(([a]) => map.voisinsTerre(Number(a)).includes(r)).reduce((s, [, n]) => s + (n <= 1 ? -2 : 1), 0);
+      return (m.regions ?? []).filter((r) => map.hidden.has(r)).sort((a, b) => note(a) - note(b) || a - b).map((r) => d.versCase(r, false, true));
     }
     if (t === "lieu" && m.region !== undefined) return [d.versCase(m.region, false, true)];
     if (t === "possede" && m.region !== undefined) return [this.pouvoirPurifier(m.region), d.versCase(m.region, true, true)];
@@ -498,7 +507,7 @@ class Cerveau {
     const jeu = this.p.jeu();
     const jours = this.p.horloge().jour - jeu.debutPartie;
     const reference = joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, this.p.objectifs().map((o) => o.id));
-    const imposes = jeu.mortsImposes ?? 0, morts = Math.max(0, jeu.mortsMission - imposes);
+    const imposes = jeu.mortsImposes ?? 0, morts = jeu.mortsEtoiles;
     const sabliers = Object.keys(jeu.impatience ?? {}).length;
     return { n: etoilesFin(jours, jeu.peur, morts, sabliers, reference), jours: Math.round(jours), reference: Math.round(reference), peur: Math.round(jeu.peur), morts, imposes, sabliers, causes: { ...(jeu.causesMorts ?? {}) } };
   }

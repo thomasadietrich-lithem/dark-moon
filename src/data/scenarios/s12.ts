@@ -6,7 +6,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle } from "./c2";
 const INFESTEES = [43, 44, 46], ROUTE = [42, ...INFESTEES];
 
 export const S12: Scenario = {
-  id: "s12", revision: 2, campagne: CAMPAGNE, mission: 12, ile: "plaine_3",
+  id: "s12", revision: 3, campagne: CAMPAGNE, mission: 12, ile: "plaine_3",
   titre: "La route du seigle",
   tuile: "Escortez le seigle du duc à travers une plaine infestée.",
   recit: "Le duc envoie son seigle à Corvaux, où la récolte a manqué, et la neige arrive. La route traverse la plaine, et des squelettes en tiennent trois régions.",
@@ -49,6 +49,7 @@ export const S12: Scenario = {
   ] as Scenario["attaques"],
   evenements_cles: [
     { id: "c2_sac_vole", objectif: "briqueterie_route", moment: "debut", delai_jours: 12 },
+    // D442 : au premier choix, l'escouade part vraiment (`envoi`), et la bande « route_ouverte » sort pendant ce temps
     // à date fixe, en janvier : il y a toujours de la neige
     { id: "c2_charrette_neige", mois: 3 },
     { id: "c2_mains_charretier", objectif: "route", moment: "debut", delai_jours: 20 },
@@ -82,7 +83,7 @@ export const S12: Scenario = {
       id: "c2_charrette_neige", t: "La charrette dans la neige", th: "peuple", ty: "K", gravure: "amb_hiver",
       tx: "Une charrette est bloquée dans la neige, et son conducteur appelle à l'aide. Si l'escouade va le chercher, des squelettes passeront par la route.",
       o: [
-        ["Envoyer l'escouade chercher le conducteur", {}, { p: -1 }, { gain: { pop: 1 }, retour: { jours: [2, 3], ecran: true, texte: "L'escouade a ramené le conducteur vivant, et il reste chez vous. Pendant ce temps, des squelettes sont sortis sur la route." } }],
+        ["Envoyer l'escouade chercher le conducteur", {}, { p: -1 }, { envoi: { region: 40, jours: 4 }, retour: { jours: [12, 15], ecran: true, gain: { population: 1 }, texte: "L'escouade a ramené le conducteur vivant, et il reste chez vous. Pendant ce temps, des squelettes sont sortis sur la route." } }],
         ["Payer deux bûcherons pour y aller", { or: 9 }, {}, { retour: { jours: [3, 5], texte: "Les deux bûcherons ont ramené le conducteur sur une luge. Il a perdu deux doigts, gelés." } }],
         ["Laisser le conducteur dans la neige", {}, { p: 2 }, { retour: { jours: [3, 5], ecran: true, texte: "Vous avez laissé le conducteur dans la neige. On l'a retrouvé mort de froid, couché sur ses sacs de seigle." } }],
       ],

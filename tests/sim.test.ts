@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import "./mission6.test";
 import "./hiver_long.test";
 import "./page_fin.test";
 import "./age_ressources.test";
@@ -23,6 +24,7 @@ import "./rangs.test";
 import "./reveil.test";
 import "./production.test";
 import "./fleches.test";
+import "./etoiles_choix.test";
 import "./delais.test";
 import "./reserves_hautes.test";
 import "./moralite.test";
@@ -1940,3 +1942,5 @@ test("D378 : Deuxième pisteur 20 or, Deuxième artisan 30 or + 10 briques, Sold
 import "./population.test";
 import "./manque.test";
 import "./durees_menus.test";
+import "./durees_chapitres.test";
+import "./regles_thomas.test";
