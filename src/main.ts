@@ -95,6 +95,7 @@ import { guider, mesureDe, viserBande, type EtatGuide, type Guide, type MesureGu
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
+import { ROUTES_RECIT } from "./data/routes_recit";
 import { WidgetObjectif } from "./ui/objectif";
 import type { GainFete } from "./ui/fete";
 import { AlerteFamine } from "./ui/alerte";
@@ -2348,6 +2349,14 @@ function accueillir(tuile: number): void {
  * sert pas de passage. Les cases à vous qu'on n'atteint pas sont isolées : rien n'y avance, tout reprend au retour.
  */
 /** Cases à vous reliées à la citadelle à pied (terre et ponts), lacs reliés compris : la règle de « Isolée ». */
+/** D447 : route dont parle le chapitre, entière une fois son objectif rempli (voir src/data/routes_recit.ts). */
+function routeDuRecit(): { regions: number[]; entiere: boolean } | null {
+  if (jeu.mode === "libre") return null;
+  const r = ROUTES_RECIT[SC.id];
+  if (!r) return null;
+  const i = OBJECTIFS.findIndex((o) => o.id === r.objectif);
+  return { regions: r.regions, entiere: i >= 0 && jeu.objectif > i };
+}
 function relieesCitadelle(): Set<number> {
   const relais = (id: number): boolean => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id) && !map.caseDEau(id);
   const vu = new Set<number>([map.citadelle]);
@@ -2857,6 +2866,7 @@ function draw(): void {
     }
     map.peintures = peintures;
     map.pistesDe = map.tuilesPeintes;
+    map.routeRecit = routeDuRecit();
     // pleine lune sans bois : les feux de la citadelle s'éteignent, la peur monte, une fois par nuit (Thomas, 2026-12-17)
     const sansFeu = map.nuit > 0.5 && jeu.stocks.bois < 1;
     map.sansFeu = sansFeu && map.citadelle >= 0 ? peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0, centreCase(map.citadelle)) : null;
