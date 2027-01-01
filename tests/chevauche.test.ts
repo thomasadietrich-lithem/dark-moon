@@ -1,0 +1,56 @@
+/** D446 (Thomas, 1/1/2027 : « J'ai encore des collisions de troupes ennemies ») : deux bandes jamais l'une sur l'autre. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Bataille, type Bande, type UniteAlliee } from "../src/core/combat";
+import { placesDeuxBandes, type Place } from "../src/render/deux_bandes";
+
+const carte = { voisins: (i: number) => [i - 1, i + 1].filter((x) => x >= 0 && x < 10), possede: (i: number) => i === 0, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+const poser = (B: Bataille, t: number, but: number): Bande => Object.assign(B.ajouterBande("brigands", 2, t, 0), { butFixe: true, but: "cible" as const, cible: but, repos: 0, corrompt: false });
+/** Où en est une bande sur la ligne : sa région, ou un point entre deux régions. */
+const ou = (b: Bande, j: number) => (b.vers === undefined || j < b.depart! ? b.tuile : b.tuile + (b.vers - b.tuile) * Math.min(1, (j - b.depart!) / (b.arrivee! - b.depart!)));
+
+test("deux bandes ne se croisent pas en échangeant leurs régions", () => {
+  const B = new Bataille(), a = poser(B, 4, 8), b = poser(B, 5, 2);
+  for (let j = 1; j < 120; j += 0.1) {
+    B.avance(j, [], 0, carte);
+    if (B.bandes.length < 2) return; // bloquées face à face, elles se sont réunies (règle C549)
+    assert.ok(!(a.vers === b.tuile && b.vers === a.tuile), `jour ${j.toFixed(1)} : elles échangent leurs régions`);
+    assert.ok(Math.abs(ou(a, j) - ou(b, j)) > 0.3, `jour ${j.toFixed(1)} : l'une sur l'autre`);
+  }
+});
+
+test("une bande attend que l'autre soit sortie avant d'entrer dans sa région", () => {
+  const B = new Bataille(), a = poser(B, 4, 8), b = poser(B, 3, 8);
+  let marches = 0;
+  for (let j = 1; j < 80; j += 0.1) {
+    // la première traîne : son annonce dure plus longtemps
+    if (a.vers === 5 && a.depart! < 12) { a.arrivee! += 12 - a.depart!; a.depart = 12; }
+    B.avance(j, [], 0, carte);
+    if (B.bandes.length < 2) break;
+    if (b.vers !== undefined && j >= b.depart!) marches++;
+    assert.ok(ou(a, j) - ou(b, j) > 0.3, `jour ${j.toFixed(1)} : ${ou(a, j).toFixed(2)} et ${ou(b, j).toFixed(2)}`);
+  }
+  assert.ok(marches > 0, "la deuxième finit par partir");
+});
+
+test("un raid n'entre pas dans son camp pendant qu'on s'y bat", () => {
+  const B = new Bataille();
+  const garde = Object.assign(B.ajouterBande("brigands", 3, 4, 0), { butFixe: true, but: "cible" as const, cible: 4, gardien: true });
+  const raid = Object.assign(B.ajouterBande("brigands", 1, 6, 0), { butFixe: true, but: "cible" as const, cible: 6, camp: "c", rentre: true, retour: 4, retourA: 0, origine: 4 });
+  const E: UniteAlliee[] = [{ id: 1, tuile: 4 }];
+  for (let j = 1; j < 60 && garde.pv > 0; j += 0.1) {
+    E[0].pv = E[0].pvMax; garde.pv = garde.pvMax;
+    B.avance(j, E, 0, carte);
+    if (B.bandes.includes(raid)) assert.notEqual(raid.tuile, 4, `jour ${j.toFixed(1)}`);
+  }
+  assert.ok(B.combatSur(4));
+});
+
+test("dans un camp, le raid se tient du côté de sa route et la garde à l'opposé, sur la terre", () => {
+  const ecart = (p: { passe: Place; reste: Place }) => Math.hypot(p.passe[0] - p.reste[0], p.passe[1] - p.reste[1]);
+  const est = placesDeuxBandes([0, 0], [200, 0], () => true);
+  assert.ok(est.passe[0] > 25 && est.reste[0] < -15 && ecart(est) >= 50);
+  // de l'eau à l'est : ils tournent autour du centre
+  const libre = (x: number) => x < 25, eau = placesDeuxBandes([0, 0], [200, 0], libre);
+  assert.ok(libre(eau.passe[0] + 13) && ecart(eau) >= 40);
+});

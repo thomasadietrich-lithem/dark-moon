@@ -29,6 +29,8 @@ import "./delais.test";
 import "./reserves_hautes.test";
 import "./moralite.test";
 import "./place_lieu.test";
+import "./entree_melee.test";
+import "./chevauche.test";
 import "./brigands.test";
 import "./au_choix.test";
 import "./escorte.test";

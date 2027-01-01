@@ -4,7 +4,7 @@
  */
 export const ecran = {
   /** Bandes ennemies peintes : numéro, place, transparence, en marche ou non, en ombre grise sous la brume ou en couleur. */
-  bandes: new Map<number, { x: number; y: number; a: number; marche: boolean; ombre: boolean }>(),
+  bandes: new Map<number, { x: number; y: number; a: number; marche: boolean; ombre: boolean; pieds: [number, number][] }>(),
   /** Flèches rouges d'annonce peintes. */
   annonces: [] as { id: number; de: number; vers: number | undefined }[],
   /** Jauges « épées » (case en train d'être prise) : place à l'écran et avancement de 0 à 1. */
@@ -15,3 +15,5 @@ export const ecran = {
     this.jauges.length = 0;
   },
 };
+/** Lu aussi par les essais qui peuplent la carte de bandes (D446). */
+(globalThis as unknown as { __ecran: unknown }).__ecran = ecran;
