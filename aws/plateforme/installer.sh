@@ -30,10 +30,29 @@ vert "[ok] Compte LTH Studio, region Paris"
 
 # Le socle n'a pas de region obligatoire (il ne contient que des choses globales) : une premiere version de ce
 # script l'a parfois installe dans la region de CloudShell. On le met a jour la ou il est, sans rien deplacer.
-RS=eu-west-3
-if ! aws cloudformation describe-stacks --stack-name "$PILE" --region eu-west-3 >/dev/null 2>&1 && [ "$ORIG" != eu-west-3 ] \
-   && aws cloudformation describe-stacks --stack-name "$PILE" --region "$ORIG" >/dev/null 2>&1; then
-  RS="$ORIG"; jaune "[info] Le socle est deja installe dans la region $ORIG : il y reste et y sera mis a jour."
+etat_pile() { aws cloudformation describe-stacks --stack-name "$PILE" --region "$1" --query 'Stacks[0].StackStatus' --output text 2>/dev/null || true; }
+# Une creation refusee laisse une pile vide (REVIEW_IN_PROGRESS, aucune ressource) : on l'ignore, et on l'efface si
+# le vrai socle est ailleurs.
+RS=""; VIDES=""
+for r in eu-west-3 us-east-1 "$ORIG"; do
+  e=$(etat_pile "$r")
+  case "$e" in
+    "") ;;
+    REVIEW_IN_PROGRESS) VIDES="$VIDES $r" ;;
+    *) [ -z "$RS" ] && RS="$r" ;;
+  esac
+done
+if [ -n "$RS" ]; then
+  [ "$RS" != eu-west-3 ] && jaune "[info] Le socle est installe dans la region $RS : il y reste et y sera mis a jour."
+  for r in $(echo $VIDES | tr ' ' '\n' | sort -u); do
+    [ "$r" = "$RS" ] && continue
+    aws cloudformation delete-stack --stack-name "$PILE" --region "$r" && vert "[ok] Pile vide laissee par un essai refuse effacee ($r)"
+  done
+else
+  RS=eu-west-3
+  for r in $(echo $VIDES | tr ' ' '\n' | sort -u); do
+    aws cloudformation delete-stack --stack-name "$PILE" --region "$r" && aws cloudformation wait stack-delete-complete --stack-name "$PILE" --region "$r"
+  done
 fi
 # Reglages chiffres poses par erreur dans la region de CloudShell : on les ramene a Paris, ou GitHub les lit.
 if [ "$ORIG" != eu-west-3 ]; then
@@ -127,7 +146,7 @@ rm -rf "$TMP"
 
 # --- 5. Preuves : on relit ce qui vient d'etre cree -------------------------------------------------------
 echo
-for r in lth-github-caveroller lth-github-mooncrown lth-github-pilotage; do
+for r in lth-github-caveroller lth-github-mooncrown lth-github-pilotage lth-deploiement-pilotage; do
   aws iam get-role --role-name "$r" --query 'Role.RoleName' --output text >/dev/null 2>&1 && vert "[ok] Role $r present" || stop "Role $r absent."
 done
 aws iam list-open-id-connect-providers --query 'OpenIDConnectProviderList[].Arn' --output text | grep -q token.actions.githubusercontent.com \

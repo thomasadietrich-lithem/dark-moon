@@ -54,3 +54,12 @@ CloudShell ── installer.sh ──▶ pile lth-socle                     main
 
 Socle installé par Thomas le 2026-12-20 (première fois dans la région de CloudShell, gardé là : il ne contient que des choses globales). Jeton GitHub au format à numéros fixes (dépôts créés après juillet 2026) : les deux formats sont acceptés. Vérifié ici : `cfn-lint` des trois modèles, syntaxe des scripts, essai
 de `deployer-jeu.sh` avec un faux AWS, maquette du tableau commun (capture) avec les données d'exemple des deux jeux.
+
+## Utilitaire du bureau (2027-01-01)
+
+Demande de Thomas : retrouver le mot de passe du tableau de bord et récupérer les chiffres sans ouvrir AWS.
+`bureau/TABLEAU_DE_BORD.bat` + `.ps1`, à poser dans `LTH STUDIO\Outils LTH\`. Code du téléphone (utilisateur
+`lth-deployer`, profil `lth-deploy` du PC), puis rôle `lth-deploiement-pilotage` (socle) qui ne sait que lire
+`/lth/pilotage/mot-de-passe` et l'adresse de `lth-pilotage`. Menu : télécharger `data.json` et `tags.json` des deux jeux
+dans `LTH STUDIO\Donnees tableau de bord\<date>\`, copier le mot de passe (effacé du presse-papiers après 60 s, jamais
+affiché), ouvrir le tableau. Jetons en mémoire seulement. Essayé avec un faux AWS et un faux tableau (pwsh Linux).
