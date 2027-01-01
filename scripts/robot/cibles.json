@@ -7,7 +7,7 @@
     "nouveautes": { "max": 3, "jours": 10 },
     "a_surveiller": { "4:age3": "« Atteindre l'Âge III » : 327 jours en médiane pour le joueur habile (0.0.474), 138 pour le moyen ; rien à changer pour l'instant" },
     "part_malades": { "max": 0.5, "attend": "chapitre 5 de la campagne 2 à adoucir (NARRATION)" },
-    "objectif_long": { "max": 200, "sauf": ["5:final"], "attend": "« Garder 15 de nourriture » (chapitre 4) et « Bâtir une Forge » (chapitre 5) à revoir" }
+    "objectif_long": { "max": 200, "sauf": ["5:final"] }
   },
   "lire": "Durée visée d'une mission, en minutes réelles, textes lus. Thomas, carte du 2026-12-22 (fil EQUILIBRAGE) : 5, 7, 8, 11 et 18 min pour un joueur moyen (chapitres 1 à 4 baissés le 2027-01-01, D229) ; l'habile en découle (environ 0,72 fois). Pas de cible pour le débutant.",
   "habile": { "1": [3, 4.5], "2": [4, 6], "3": [5, 7], "4": [7, 9], "5": [11.5, 14.5] },
