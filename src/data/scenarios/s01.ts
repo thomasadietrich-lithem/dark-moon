@@ -87,7 +87,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 68,
+ "revision": 69,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -97,7 +97,7 @@ export const S01: Scenario = {
  "titre": "Les premières terres",
  "recit": "Le duc Enguerrand vous a confié une citadelle, dix familles à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric est introuvable.",
  "duree_visee_min": [
-  6
+  5
  ],
  "defaites": [],
  "saisons": {

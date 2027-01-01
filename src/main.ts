@@ -3247,7 +3247,7 @@ function draw(): void {
         }
         son.muette = true;
         son.jouer("victoire", 0.5);
-        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, Math.max(0, jeu.mortsMission - (jeu.mortsImposes ?? 0)), Object.keys(jeu.impatience ?? {}).length, joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)));
+        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsEtoiles, Object.keys(jeu.impatience ?? {}).length, joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)));
         stats.track("partie_fin", { ...etatStats(), ...noterPartie(true), issue: "victoire", etoiles: et });
         void stats.flush();
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
@@ -5449,7 +5449,9 @@ function appliquerOption(e: Evenement, i: number): void {
       if (n > 0) {
         jeu.stocks.population -= n;
         jeu.mortsMission += n;
-        jeu.mortsImposes = (jeu.mortsImposes ?? 0) + mortsInevitables(e.o, i, n);
+        const inevitables = mortsInevitables(e.o, i, n);
+        jeu.mortsImposes = (jeu.mortsImposes ?? 0) + inevitables;
+        jeu.mortsChoisies = (jeu.mortsChoisies ?? 0) + n - inevitables;
         jeu.compterMorts("evenement:" + e.id, n, horloge.jour);
         jeu.noter("Événements", { population: n });
         // l'événement des corps ne se relance pas sur ses propres morts (« Murer la rue »)
@@ -5625,6 +5627,7 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; pe
     const n = Math.max(0, Math.min(r.morts, Math.floor(jeu.stocks.population) - 1));
     jeu.stocks.population -= n;
     jeu.mortsMission += n;
+    jeu.mortsChoisies = (jeu.mortsChoisies ?? 0) + n; // D229 : suite d'un choix, sans étoile perdue
     jeu.compterMorts("evenement", n, horloge.jour);
     if (n) delta.population = -n;
   }

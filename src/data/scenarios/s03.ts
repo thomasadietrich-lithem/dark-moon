@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 58,
+ "revision": 59,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -19,7 +19,7 @@ export const S03: Scenario = {
   "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
  },
  "duree_visee_min": [
-  12
+  8
  ],
  "defaites": [
   "citadelle",
@@ -314,12 +314,10 @@ export const S03: Scenario = {
    "tx": "Trois bergers redescendent de la lande, mordus aux bras. Le capitaine Gautier jure qu'ils se relèveront avec les autres à la lune rouge.",
    "o": [
     [
-     "Payer le bourreau avant la lune",
+     "Les livrer au bourreau",
+     {},
      {
-      "or": 4
-     },
-     {
-      "p": -1
+      "p": -2
      },
      {
       "retour": {
@@ -327,7 +325,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "Les trois bergers sont morts pour rien. Leurs morsures venaient d'un chien du chenil, qui a aussi mordu un valet.",
+       "texte": "Vous avez livré les trois bergers au bourreau, pour rien. Leurs morsures venaient d'un chien du chenil, qui a aussi mordu un valet.",
        "ecran": true
       },
       "role": "dur"
@@ -539,21 +537,19 @@ export const S03: Scenario = {
    "tx": "Des enfants ont gravé leurs noms sur une pierre levée. Ce matin, le premier nom est barré, et son lit est vide.",
    "o": [
     [
-     "Éloigner les autres enfants",
+     "Graver le nom d'un vieillard",
      {},
      {
-      "c": -1
+      "p": -2
      },
      {
-      "gain": {
-       "population": -3
-      },
+      "morts": 1,
       "retour": {
        "jours": [
         30,
         45
        ],
-       "texte": "La charrette qui emmenait les enfants est arrivée vide. Le cocher dit qu'ils sont descendus seuls, près de la pierre levée.",
+       "texte": "Vous avez gravé le nom d'un vieillard sur la pierre levée. L'enfant est revenu au matin, et le vieillard n'a plus ouvert ses volets.",
        "ecran": true
       },
       "role": "dur"
