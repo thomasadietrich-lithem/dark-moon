@@ -7783,6 +7783,16 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       reposBandes.set(b.id, (entre && glisseE.get(b.id)) || derniereE.get(b.id)!);
     }
     routeVue.set(b.id, route);
+    // D446 (contrôle 0.0.475, mission 8) : deux bandes dans une même région, l'une annonce son départ : elle aussi se met
+    // de côté, à allure de marche, au lieu de garder la place où l'autre vient se ranger
+    const pose = reposBandes.get(b.id);
+    if (pose && b.vers !== undefined && b.depart !== undefined && jour < b.depart && passage.get(b.tuile)?.id === b.id) {
+      const but = place(b, b.tuile), dist = Math.hypot(but[0] - pose[0], but[1] - pose[1]);
+      if (dist > 0.5 && dist <= GLISSE_MAX) {
+        const k = Math.min(1, (djGlisse * 25 + dtGlisse * 6) / dist);
+        reposBandes.set(b.id, [pose[0] + (but[0] - pose[0]) * k, pose[1] + (but[1] - pose[1]) * k]);
+      }
+    }
     let [x, y] = b.vers !== undefined ? reposBandes.get(b.id) ?? place(b, b.tuile) : place(b, b.tuile);
     // C504 (Thomas : « ils pop ailleurs ») : une bande qui s'arrête (arrivée, marche interrompue, place changée sur
     // sa case) glisse jusqu'à sa place au lieu d'y sauter

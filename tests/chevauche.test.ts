@@ -54,3 +54,20 @@ test("dans un camp, le raid se tient du côté de sa route et la garde à l'oppo
   const libre = (x: number) => x < 25, eau = placesDeuxBandes([0, 0], [200, 0], libre);
   assert.ok(libre(eau.passe[0] + 13) && ecart(eau) >= 40);
 });
+
+test("une bande qui annonçait son départ rejoint la mêlée si l'on se bat déjà dans sa région (contrôle 0.0.475, mission 10)", () => {
+  const B = new Bataille();
+  Object.assign(B.ajouterBande("morts", 3, 4, 0), { butFixe: true, but: "cible" as const, cible: 4 });
+  const part = Object.assign(B.ajouterBande("morts", 1, 4, 0), { butFixe: true, but: "cible" as const, cible: 8 });
+  const E: UniteAlliee[] = [{ id: 1, tuile: 4 }];
+  const soigner = () => { E[0].pv = E[0].pvMax; for (const b of B.bandes) b.pv = b.pvMax; };
+  B.avance(1, E, 0, carte); soigner();
+  assert.ok(B.combatSur(4));
+  Object.assign(part, { vers: 5, depart: 6, arrivee: 21 });
+  B.avance(1.1, E, 0, carte); soigner();
+  assert.equal(part.vers, undefined, "encore à l'annonce : elle se bat avec les autres");
+  // déjà en route : elle s'en va
+  Object.assign(part, { vers: 5, depart: 1, arrivee: 16 });
+  B.avance(1.2, E, 0, carte);
+  assert.equal(part.vers, 5);
+});

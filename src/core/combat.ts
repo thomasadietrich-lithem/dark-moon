@@ -763,8 +763,10 @@ export class Bataille {
         const meme = e.tuile === b.tuile && (e.vers !== undefined || b.vers !== undefined);
         const croise = e.vers !== undefined && b.vers !== undefined && e.vers === b.tuile && b.vers === e.tuile;
         if (!meme && !croise) continue;
-        // D446 : une autre bande se bat déjà ici : celle qui partait s'en va, au lieu de s'arrêter et repartir sans cesse
-        if (meme && b.vers !== undefined && b.vers !== b.tuile && e.vers === undefined && this.combatSur(b.tuile)) continue;
+        // D446 : une autre bande se bat déjà ici : celle qui partait s'en va, au lieu de s'arrêter et repartir sans cesse ;
+        // si elle n'en est qu'à l'annonce, elle est encore sur place et rejoint la mêlée (contrôle 0.0.475, mission 10 :
+        // elle restait dessinée par-dessus)
+        if (meme && b.vers !== undefined && b.vers !== b.tuile && e.vers === undefined && this.combatSur(b.tuile) && jour >= (b.depart ?? 0)) continue;
         // C590 (Thomas, 2026-12-23 11 h 12 : « s'ils traversent tous les deux la frontière en même temps… le combat
         // démarre soit d'un côté, soit de l'autre ») : règle fixe, sans hasard : le combat a lieu dans la case d'où part
         // notre escouade. Elle fait demi-tour (le jeu la ramène en marchant, demiTour), la bande continue jusqu'à elle ;
