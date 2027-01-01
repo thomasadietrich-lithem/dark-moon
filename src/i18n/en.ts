@@ -1505,7 +1505,7 @@ export const EN: Record<string, string> = {
   "File d'attente": "Queue",
   "{n} jour": "{n} day",
   "{n} jours": "{n} days",
-  "Réserve trop basse : le compte est arrêté": "Reserve too low: the count is paused",
+  "Réserve sous le seuil : le compte à rebours s'arrête": "Reserve below the required level: the countdown stops",
   "Chassez les dernières bandes de vos terres": "Drive the last bands from your lands",
   "Recherche": "Research",
   "Construction": "Building",
