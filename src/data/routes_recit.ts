@@ -21,7 +21,7 @@ export const ROUTES_RECIT: Record<string, RouteRecit> = {
   },
   // « Rouvrir la route de la tour » : citadelle 37, puis 29, jusqu'à la tour de Malbuisson (6)
   // passages au milieu de la forêt 29 (pas le long de la brume, coordinateur 1/1)
-  s04: { regions: [37, 29, 6], objectif: "route", passages: [[1068, 160], [1010, 145], [945, 130], [890, 118], [845, 108]] },
+  s04: { regions: [37, 29, 6], objectif: "route", passages: [[1068, 160], [1022, 138], [965, 150], [905, 120], [845, 108]] },
 };
 
 /** Dessin (unités de carte 1280 × 720), style A : pavés gris cerclés de sombre sur une chaussée grise. */
