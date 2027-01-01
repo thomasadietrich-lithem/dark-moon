@@ -303,6 +303,11 @@ export class Bataille {
     return b;
   }
 
+  /** D444 : la région qu'une bande retranchée encore en vie tient, même quand elle en est sortie. */
+  repaire(id: number): boolean {
+    return this.bandes.some((b) => b.pv > 0 && b.retranchee === id);
+  }
+
   /** Audit 0.0.347 : ajoute `cranes` crânes à une bande existante (5 au plus), avec ses points de vie. */
   /** D421 : les vieilles bandes faibles au repos grossissent jusqu'à `niveau` crânes. Rend le nombre de bandes touchées. */
   rajeunir(jour: number, niveau: number, apresJours: number, exclues: Set<number>): number {

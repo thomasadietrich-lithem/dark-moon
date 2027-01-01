@@ -1448,6 +1448,9 @@ function ageManquant(id: number): number {
 function tropTot(id: number): string | undefined {
   // C2 ch. 1 : Corvaux rejoint le royaume par son événement, on ne le revendique pas avant
   if (maladie.ferme(id)) return tr("Le village n'ouvre pas encore");
+  // D444 : sortie se battre, une bande retranchée garde son pont. Le joueur le prenait, elle y revenait, et plus rien ne
+  // permettait de l'attirer : la partie restait bloquée
+  if (jeu.bataille.repaire(id)) return tr("Battez d'abord sa bande");
   const a = ageManquant(id);
   return a ? tr("Exploitable à l'âge {n}").replace("{n}", ROMAIN_AGE[a]) : undefined;
 }
@@ -5317,7 +5320,10 @@ function combats(): void {
       depart = horsTerritoire(depart, rendue !== undefined || (a as { interieur?: boolean }).interieur);
       depart = sortieLibre(depart);
     }
-    const b = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), depart, horloge.jour);
+    // D444 : `cranes_tard`, la même bande un an plus tard. Les bandes gagnent 30 % par an : un joueur lent, avec sa seule
+    // escouade, ne pouvait plus battre celle du pont
+    const tard = (a as { cranes_tard?: number }).cranes_tard;
+    const b = B.ajouterBande(a.famille as Famille, cranesEcrits(tard !== undefined && multAnnee(horloge.jour) > 1 ? tard : a.cranes), depart, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     if (a.but) {
       b.butFixe = true;

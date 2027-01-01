@@ -2001,6 +2001,7 @@ export const EN: Record<string, string> = {
   "Région purifiée": "Region purified",
   "Vous pouvez la revendiquer.": "You can claim it.",
   "Purifiez d'abord": "Purify it first",
+  "Battez d'abord sa bande": "Defeat its band first",
   "Purifier les trois régions infestées": "Purify the three infested regions",
   "Nouveau : purifier une région": "New: purify a region",
   "Postez une escouade sur un tas d'os, puis touchez « Purifier ». Des squelettes se relèvent : battez-les, et plus aucun mort ne sortira de cette région.": "Post a squad on a pile of bones, then tap “Purify”. Skeletons rise again: defeat them, and no more dead will come out of that region.",

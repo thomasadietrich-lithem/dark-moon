@@ -99,8 +99,11 @@ test("D441 : la bande retranchée, une fois la région d'en face prise, retourne
   const B = new Bataille(), b = B.ajouterBande("brigands", 3, 3, 0);
   Object.assign(b, { butFixe: true, but: "cible", cible: 3, corrompt: false, retranchee: 3 });
   b.tuile = 2;
+  assert.equal(B.repaire(3), true, "sortie se battre, elle garde son pont");
   for (let j = 1; j < 60; j += 0.5) B.avance(j, [], 0, ligne);
   assert.equal(b.tuile, 3);
+  b.pv = 0;
+  assert.equal(B.repaire(3), false, "battue, le pont est à prendre");
 });
 
 test("D444 : le choix des travaux ouvre le chapitre, et n'est jamais déjà rempli", () => {

@@ -9,7 +9,7 @@ const CAMP = 33;
 const PONT = 35, RIVE = 23, EST = [24, 25, 36, 37, 48];
 
 export const S11: Scenario = {
-  id: "s11", revision: 5, campagne: CAMPAGNE, mission: 11, ile: "plaine_3",
+  id: "s11", revision: 6, campagne: CAMPAGNE, mission: 11, ile: "plaine_3",
   titre: "La récolte du duc",
   tuile: "Un camp de brigands vole le grain que le duc attend.",
   recit: "La lettre du duc porte le sceau de messire Aymeric, et rien n'explique pourquoi. Elle vous envoie remplir ses greniers, mais un camp de brigands s'est installé sur la lande.",
@@ -37,7 +37,9 @@ export const S11: Scenario = {
     { id: "chef", des: "piste_camp", region: 25, regions: [37, 48], force: 3, force_min: 2, force_max: 3, raid_moins: 2, premier_raid: 40, raids_jours: 45, force_si: { evenement: "c2_grenier_interdit", options: [0], plus: 1 }, assaut: { bandes: 2, cranes: 2 }, derniere: 3 },
   ],
   attaques: [
-    { id: "garde_pont", quand: "objectif", objectif: "piege_pont", delai_jours: 0, famille: "brigands", cranes: 3, tuile: PONT, but: "garder", prioritaire: true },
+    { id: "garde_pont", quand: "objectif", objectif: "piege_pont", delai_jours: 0, famille: "brigands", cranes: 3, cranes_tard: 2, tuile: PONT, but: "garder", prioritaire: true },
+    // D444 : la piste a un prix. Le chef apprend qu'on le cherche, et envoie une bande piller derrière les éclaireurs
+    { id: "piste_pillards", quand: "objectif", objectif: "piste_camp", delai_jours: 3, famille: "brigands", cranes: 2, tuile: 36, but: "case_ressource", prioritaire: true },
   ] as Scenario["attaques"],
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },

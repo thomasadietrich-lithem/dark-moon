@@ -117,6 +117,8 @@ export class Armee {
     }
     for (const id of [...Object.keys(jeu.feux ?? {}).map(Number), ...(jeu.perdues ?? [])]) {
       if (out.some((c) => c.tuile === id) || map.hidden.has(id)) continue;
+      // le pont pris par la bande qu'il faut attirer : l'attendre en face, pas l'attaquer (graine 82, 523 jours)
+      if (id === this.piege?.region) { if (!out.some((c) => c.tuile === this.piege!.depuis)) out.push({ tuile: this.piege.depuis, bandes: [], poids: 6, quoi: "attendre la bande du pont" }); continue; }
       out.push({ tuile: id, bandes: [], poids: jeu.feux?.[id] ? 9 : 7, quoi: "reprendre" });
     }
     // une escouade à l'arrêt purifie (bouton) une case corrompue ; on ne s'en occupe que si elle touche nos terres
