@@ -53,7 +53,7 @@ test("campagnes : aucun nouvel objectif de remplissage (Thomas, 2026-12-23 : « 
 });
 
 /** D442 : choix de la campagne 1 qui annoncent un départ que le jeu ne fait pas encore. À vider, jamais à allonger. */
-const DEPARTS_A_CORRIGER = ["s03:brebis", "s04:lac", "s05:rouge_cote"];
+const DEPARTS_A_CORRIGER: string[] = [];
 
 test("un choix qui envoie des soldats fait partir une escouade (D442, Thomas, 2027-01-01)", () => {
   const trouves = new Set<string>();

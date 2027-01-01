@@ -133,6 +133,12 @@ export class Jeu {
   mortsMission = 0;
   /** D99 : morts qu'aucun choix n'évitait, retirés du compte des étoiles. */
   mortsImposes = 0;
+  /** D229 (Thomas, 2027-01-01, « D'accord ») : morts d'un choix d'événement que le joueur pouvait éviter. Elles ne coûtent pas d'étoile, mais comptent toujours pour les succès. */
+  mortsChoisies = 0;
+  /** Morts qui comptent pour les étoiles : ni imposées, ni causées par un choix d'événement (D229). */
+  get mortsEtoiles(): number {
+    return Math.max(0, this.mortsMission - (this.mortsImposes ?? 0) - (this.mortsChoisies ?? 0));
+  }
   /** D99 : morts par cause (faim et froid, escouade, région tombée, ravages, événement), pour le robot. */
   causesMorts: Record<string, number> = {};
   /** D373 : habitants partis, datés sur 30 jours, et total de la partie. Un départ n'est pas une mort. */

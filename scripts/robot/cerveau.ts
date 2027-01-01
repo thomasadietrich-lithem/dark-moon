@@ -504,7 +504,7 @@ class Cerveau {
     const jeu = this.p.jeu();
     const jours = this.p.horloge().jour - jeu.debutPartie;
     const reference = joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, this.p.objectifs().map((o) => o.id));
-    const imposes = jeu.mortsImposes ?? 0, morts = Math.max(0, jeu.mortsMission - imposes);
+    const imposes = jeu.mortsImposes ?? 0, morts = jeu.mortsEtoiles;
     const sabliers = Object.keys(jeu.impatience ?? {}).length;
     return { n: etoilesFin(jours, jeu.peur, morts, sabliers, reference), jours: Math.round(jours), reference: Math.round(reference), peur: Math.round(jeu.peur), morts, imposes, sabliers, causes: { ...(jeu.causesMorts ?? {}) } };
   }
