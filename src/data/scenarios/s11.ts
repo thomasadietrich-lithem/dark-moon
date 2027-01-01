@@ -9,7 +9,7 @@ const CAMP = 33;
 const PONT = 35, RIVE = 23, EST = [24, 25, 36, 37, 48];
 
 export const S11: Scenario = {
-  id: "s11", revision: 4, campagne: CAMPAGNE, mission: 11, ile: "plaine_3",
+  id: "s11", revision: 5, campagne: CAMPAGNE, mission: 11, ile: "plaine_3",
   titre: "La récolte du duc",
   tuile: "Un camp de brigands vole le grain que le duc attend.",
   recit: "La lettre du duc porte le sceau de messire Aymeric, et rien n'explique pourquoi. Elle vous envoie remplir ses greniers, mais un camp de brigands s'est installé sur la lande.",
@@ -31,8 +31,10 @@ export const S11: Scenario = {
   // réussi en rend un. C'est donc l'objectif « Reprendre le grain volé » qui ouvre l'assaut. Les raids ont 2 crânes au plus.
   camps: [{ id: "affames", region: CAMP, force: 4, force_min: 2, force_max: 4, raid_moins: 2, premier_raid: 25, raids_jours: 35 },
     // D441 : le camp du chef, caché à l'est, dans une région tirée ; familles chassées du grenier = un crâne de plus. Au premier
-    // assaut, deux bandes en sortent vers nos champs : finir l'assaut, ou rentrer les défendre
-    { id: "chef", des: "piste_camp", region: 25, regions: [37, 48], force: 3, force_min: 2, force_max: 4, raid_moins: 2, premier_raid: 40, raids_jours: 45, force_si: { evenement: "c2_grenier_interdit", options: [0], plus: 1 }, assaut: { bandes: 2, cranes: 2 } },
+    // assaut, deux bandes en sortent vers nos champs : finir l'assaut, ou rentrer les défendre.
+    // D444 : le camp pris, le chef s'échappe avec une dernière bande vers nos champs ; un raid réussi ne le renforce plus au-delà
+    // de sa force de départ (une partie sur neuf finissait étouffée par les raids)
+    { id: "chef", des: "piste_camp", region: 25, regions: [37, 48], force: 3, force_min: 2, force_max: 3, raid_moins: 2, premier_raid: 40, raids_jours: 45, force_si: { evenement: "c2_grenier_interdit", options: [0], plus: 1 }, assaut: { bandes: 2, cranes: 2 }, derniere: 3 },
   ],
   attaques: [
     { id: "garde_pont", quand: "objectif", objectif: "piege_pont", delai_jours: 0, famille: "brigands", cranes: 3, tuile: PONT, but: "garder", prioritaire: true },
