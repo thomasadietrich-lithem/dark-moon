@@ -2832,7 +2832,6 @@ export const EN: Record<string, string> = {
   "Reprendre deux sacs de racine avant que les voleurs quittent la plaine": "Take back two sacks of root before the thieves leave the plain",
   "Sauver deux des régions retombées malades": "Save two of the regions that fell sick again",
   "Tenir le pont du nord et le pont du sud": "Hold the north bridge and the south bridge",
-  "Sauver encore deux régions de la seconde vague": "Save two more regions from the second wave",
   "Les deux ponts sont passés : d'autres malades arrivent": "Both bridges were crossed: more of the sick are coming",
   "Battre les deux vraies bandes parmi celles que voient vos guetteurs": "Defeat the two real bands among those your lookouts see",
   "Guider les malades jusqu'à l'Herboristerie de l'est, sans combat": "Guide the sick to the eastern Apothecary, without fighting",

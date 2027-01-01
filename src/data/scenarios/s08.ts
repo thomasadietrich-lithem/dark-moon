@@ -8,7 +8,7 @@ const VILLAGES = [17, 21];
 type Mesure = Scenario["objectifs"][number]["mesure"];
 
 export const S08: Scenario = {
-  id: "s08", revision: 10, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 11, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous ramène dans la plaine du duc, où deux landes sont intactes.",
@@ -47,7 +47,6 @@ export const S08: Scenario = {
     { id: "age4", texte: "Atteindre l'Âge IV", categorie: "eco", mesure: { type: "age", but: 4 }, action_attendue: "construction" },
     { id: "deplacer", texte: "Installer le village ailleurs et le garder trente jours", categorie: "mil", mesure: { type: "deplacer", villages: VILLAGES } as Mesure, action_attendue: "combat" },
     { id: "ponts", texte: "Tenir le pont du nord et le pont du sud", categorie: "mil", mesure: { type: "tenir_ponts", ponts: [{ region: 19, dehors: 9 }, { region: 31, dehors: 42 }] }, action_attendue: "combat" },
-    { id: "sauver2", texte: "Sauver encore deux régions de la seconde vague", categorie: "eco", mesure: { type: "soigner_rechutes", but: 2, vague: 2 }, action_attendue: "construction" },
   ],
   // D441 (Thomas, 1/1, « Ok ») : les régions laissées de côté redeviennent un danger
   objectif_final: "Tenir la nuit des morts",
@@ -67,10 +66,11 @@ export const S08: Scenario = {
     { id: "c2_bonne_dose", objectif: "villages", moment: "debut", delai_jours: 35 },
     { id: "c2_sacs", objectif: "villages", moment: "debut", delai_jours: 75 },
     { id: "c2_rechutes", objectif: "visions", moment: "fin", obligatoire_avant: "sauver" },
-    { id: "c2_village_vide", objectif: "deplacer", moment: "fin", obligatoire_avant: "sauver2" },
-    { id: "c2_rechutes2", objectif: "ponts", moment: "fin", obligatoire_avant: "sauver2" },
+    { id: "c2_village_vide", objectif: "deplacer", moment: "fin", obligatoire_avant: "ponts" },
+    // D444 : « Sauver encore deux régions » était rempli d'avance ; la seconde vague prépare maintenant la nuit des morts
+    { id: "c2_rechutes2", objectif: "ponts", moment: "fin", obligatoire_avant: "_fin" },
     // avant la nuit des morts : brûler ou enterrer les corps retire une bande
-    { id: "c2_mort_grange", objectif: "sauver2", moment: "debut", delai_jours: 12, obligatoire_avant: "_fin" },
+    { id: "c2_mort_grange", evenement: "c2_rechutes2", moment: "apres_evenement", delai_jours: 12 },
   ],
   evenements: [
     {
