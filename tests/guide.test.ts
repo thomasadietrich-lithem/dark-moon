@@ -21,7 +21,7 @@ function objectifs(ou: string, sc: Pick<Scenario, "objectifs" | "objectif_final"
 /** Régions malades de la petite carte (campagne 2). */
 const MALADES = [8, 10];
 /** Les cases des missions, ramenées sur la petite carte des essais (16 : sous la brume ; 9 : à prendre). */
-const ramener = (o: Obj): Obj => (o.m?.regions ? { ...o, m: { ...o.m, regions: MALADES } } : o.m?.type === "sort_village" ? { ...o, m: { ...o.m, region: MALADES[0] } } : o.m?.relier !== undefined ? { ...o, m: { ...o.m, relier: 3 } } : { ...o, m: o.m?.region === undefined ? o.m : { ...o.m, region: o.m.type === "lieu" ? 16 : o.m.type === "renover_lieu" ? 3 : 9 } });
+const ramener = (o: Obj): Obj => (o.m?.type === "piege" ? { ...o, m: { ...o.m, region: 9, depuis: 2 } } : o.m?.type === "piste" ? { ...o, m: { ...o.m, regions: [16, 17] } } : o.m?.regions ? { ...o, m: { ...o.m, regions: MALADES } } : o.m?.type === "sort_village" ? { ...o, m: { ...o.m, region: MALADES[0] } } : o.m?.relier !== undefined ? { ...o, m: { ...o.m, relier: 3 } } : { ...o, m: o.m?.region === undefined ? o.m : { ...o.m, region: o.m.type === "lieu" ? 16 : o.m.type === "renover_lieu" ? 3 : 9 } });
 const CAMPAGNE = [...MISSIONS, ...CAMPAGNE_2].flatMap((s) => objectifs(`mission ${s.mission}`, s));
 const LIBRES = TRAMES.flatMap((t) => objectifs(`partie libre ${t.id}`, t as never));
 const TIREES = Array.from({ length: 60 }, (_, g) => g + 1).flatMap((g) => objectifs(`graine ${g}`, genererPartie(g).scenario));

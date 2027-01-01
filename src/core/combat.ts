@@ -10,7 +10,7 @@
  * Tout le hasard passe par Rng (graine de partie).
  */
 import { Rng } from "./rng";
-import { reglageBrigands } from "../data/brigands";
+import { reglageBrigands, RETRANCHEE } from "../data/brigands";
 import { decrocher, doitRentrer, type NouvelleBrigands } from "./brigands";
 import { CRITIQUES } from "../data/critiques";
 import { FORCE_CRANES } from "../data/force_bandes";
@@ -38,6 +38,8 @@ export const STATS_FAMILLE: Record<Famille, { pvMembre: number; degats: number; 
   brigands: { pvMembre: 11, degats: 1.1, marche: 15, nom: "Brigands" },
   engeance: { pvMembre: 20, degats: 2.2, marche: 18, nom: "Engeance de la brume" },
 };
+/** D441 : la bande se tient sur la région où elle est retranchée. */
+export const retranchee = (b: { tuile: number; retranchee?: number }): boolean => b.retranchee !== undefined && b.retranchee === b.tuile;
 /** Vie et dégâts d'un membre de cette bande : par famille, et par niveau pour les brigands (D431). */
 export function statsBande(b: { famille: Famille; cranes: number }): { pvMembre: number; degats: number } {
   if (b.famille !== "brigands") return STATS_FAMILLE[b.famille];
@@ -107,6 +109,8 @@ export interface Bande {
   fuite?: boolean;
   /** D426 : reculs permis avant la fuite (absent = selon son niveau, src/data/brigands.ts). */
   replisMax?: number;
+  /** D441 : région où la bande est retranchée (le pont de l'est) : elle y frappe plus fort et souffre moins ; ailleurs, c'est une bande ordinaire. */
+  retranchee?: number;
   /** D427 : camp d'où sort ce raid, jour où il a commencé à piller, nourriture volée, chemin du retour. */
   camp?: string;
   pilleDepuis?: number;
@@ -838,7 +842,7 @@ export class Bataille {
       while (jour >= c.prochainE && garde++ < 20) {
         const de = rng.int(1, 6);
         const mult = multAnnee(jour);
-        const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, statsBande(b).pvMembre * mult) * statsBande(b).degats * forceCranes(b) * mult, 0);
+        const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, statsBande(b).pvMembre * mult) * statsBande(b).degats * forceCranes(b) * (retranchee(b) ? RETRANCHEE.degats : 1) * mult, 0);
         const pas = 0.6 + rng.next() * 0.4;
         let deg = dpj * pas * (de / 3.5) * c.sortE * defense * ((c.surprise ?? -1) > jour ? SURPRISE.ennemi : 1) * bonus(c.tuile, "ennemi");
         const uE = rng.next(), critE = uE < this.critique.chance, rateE = !critE && uE < this.critique.chance + this.critique.echec;
@@ -915,7 +919,7 @@ export class Bataille {
   private repartir(E: Bande[], deg: number): void {
     const tot = E.reduce((s, b) => s + b.pv, 0);
     if (tot <= 0) return;
-    for (const b of E) b.pv = Math.max(0, b.pv - (deg * b.pv) / tot);
+    for (const b of E) b.pv = Math.max(0, b.pv - ((deg * b.pv) / tot) * (retranchee(b) ? RETRANCHEE.subis : 1));
   }
 
   private repartirA(A: UniteAlliee[], deg: number): void {

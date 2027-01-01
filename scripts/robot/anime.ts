@@ -10,7 +10,7 @@ import type { MesureGuide } from "../../src/core/guide";
 
 export interface Case { id: number; ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** D432 : la charrette y est, ou y va. */ charrette?: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
 
-const COMBAT = ["purifier", "attaque_detruite", "raids_chasses", "camp_vide", "escorte", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
+const COMBAT = ["purifier", "attaque_detruite", "raids_chasses", "camp_vide", "piege", "escorte", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
 /** Objectifs de la campagne 2 : ils passent par l'Herboristerie, les landes et les remèdes. */
 const MAL = ["sains", "remedes", "cueillettes", "soigner_villages", "soigner_rechutes", "sort_village"];
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
@@ -88,7 +88,7 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   }
   // cases à prendre pour passer un âge que l'objectif demande
   if (ageManquant && !c.aNous && recherchesUtiles(m).size) return null;
-  if (t === "explorations" || t === "lieu") return c.cachee ? null : "case déjà explorée";
+  if (t === "explorations" || t === "lieu" || t === "piste") return c.cachee ? null : "case déjà explorée";
   if (t === "regions" || t === "population") return c.aNous ? "case déjà à vous" : null;
   // une fois toutes ses cases éclairées, en revendiquer une autre donne la place d'un brasero de plus (D97)
   if (t === "peur_sous" || m.id === "brasero") return c.cachee || !c.aNous || !c.brasero ? null : "ni case à explorer, ni case sans brasero";
@@ -102,6 +102,7 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   if (m.relier !== undefined) return c.id === m.relier ? null : "le chemin est au choix du joueur";
   if (t === "purifier") return c.escouade || m.regions?.includes(c.id) ? null : "ni région infestée, ni escouade";
   if (t === "escorte" && (c.charrette || m.regions?.includes(c.id))) return null;
+  if (t === "piege" && c.id === m.depuis) return null;
   if (COMBAT.includes(t)) return c.escouade || c.ennemi || c.feu || (t === "aucune_case_isolee" && !c.aNous) ? null : "ni escouade, ni ennemi, ni feu";
   if (t === "possede_tous") return c.escouade || (m.regions?.includes(c.id) && !c.aNous) ? null : "ni lieu à revendiquer, ni escouade";
   if (t === "possede") return !c.aNous || c.escouade ? null : "case déjà à vous";
