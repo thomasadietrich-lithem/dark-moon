@@ -128,15 +128,27 @@ export function placesBraseros(t: Terrain, citadelle: number, bloquees: Set<numb
 export const MARGE_BRASEROS = 2;
 
 /**
+ * D443 (« Qui a ouvert la porte ? », libre:930131) : une bande née derrière une région encore fermée ne peut ni sortir ni
+ * être attaquée, et l'objectif « détruire les squelettes » ne finit jamais. Rend les origines sans chemin à pied jusqu'à
+ * la citadelle au moment de l'attaque. Une origine elle-même fermée est déplacée par le jeu : elle ne compte pas.
+ */
+export function originesCoupees(t: Terrain, citadelle: number, attaques: { objectif?: string; tuile?: number }[], fermees: (objectif?: string) => Set<number>): number[] {
+  return attaques.filter((a) => a.tuile !== undefined && !fermees(a.objectif).has(a.tuile) && !aPied(t, citadelle, fermees(a.objectif)).has(a.tuile)).map((a) => a.tuile!);
+}
+
+/**
  * Chaque lieu d'un objectif s'atteint-il pendant que les lieux des objectifs suivants sont encore fermés ? (« Le village
  * rayé des cartes », 2026-12-25 : Orsange, encore fermé, barrait la seule route du relais.)
  */
 export function rolesAccessibles(t: Terrain, citadelle: number, tr: Trame, roles: Record<string, number>, age: number, toujours: number[] = []): boolean {
   const rang = (id: string) => { const i = tr.objectifs.findIndex((o) => o.id === id); return i < 0 ? tr.objectifs.length : i; };
+  const closes = (i: number): Set<number> => new Set([...toujours, ...(tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id])]);
+  const origines = (tr.attaques ?? []).map((a) => { const x = a as { objectif?: string; tuile?: unknown }; return { objectif: x.objectif, tuile: typeof x.tuile === "string" ? roles[x.tuile.slice(1)] : undefined }; });
+  if (originesCoupees(t, citadelle, origines, (o) => closes(rang(o ?? "final"))).length) return false;
   return [...tr.objectifs, { mesure: tr.objectif_final_mesure }].every((o, i) => {
     const m = o.mesure as { type?: string; region?: unknown; regions?: string[]; id?: string; but?: number } | undefined;
     const lieu = (r: string): number => roles[r.replace(/^@/, "")];
-    const fermees = new Set([...toujours, ...(tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id])]);
+    const fermees = closes(i);
     const bloquees = new Set([...fermees, ...tropTot(t, ageObjectif(tr.objectifs, age, i))]);
     const prenables = casesPrenables(t, [citadelle], bloquees);
     // des braseros à poser : assez de régions à prendre sans celles qui restent fermées (D243, « Le pays perdu » bloqué)

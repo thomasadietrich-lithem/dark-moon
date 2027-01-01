@@ -465,3 +465,7 @@ test("D379 : « Le cordeau » garde assez de régions ouvertes pour ses six bras
   // 4140 et 8568 : place 12 de la plaine, la palissade n'en laissait que cinq
   for (const g of [21, 4140, 8568]) assert.deepEqual(problemes(genererPartie(g)), []);
 });
+
+test("D443 : aucune bande d'une partie libre ne naît derrière une région encore fermée (« Qui a ouvert la porte ? », 930131)", () => {
+  for (const g of [930131, 900093, 900546, 900703, 902633, 903893]) assert.deepEqual(problemes(genererPartie(g)), [], `graine ${g}`);
+});

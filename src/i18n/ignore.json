@@ -771,6 +771,7 @@
   "carte {0} absente",
   "règle {0} {1}",
   "objectif {0} : pas assez de régions pour {1} braseros",
+  "une bande née en {0} ne peut pas marcher sur la citadelle",
   "objectif {0} : la région {1} ne s'atteint pas à pied",
   "case de départ {0} pas encore exploitable",
   "case de départ {0} hors d'atteinte",
