@@ -29,7 +29,7 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           node scripts/build.mjs --robot
-          node scripts/robot/jouer.mjs 1,2,3,4,5,intrigues --premiere ${{ github.run_number }}00 --graines 6 --profil honnete --controle --jours 1200 --paralleles 4 --defaites-tolerees 10
+          node scripts/robot/jouer.mjs 1,2,3,4,5,11,12,6,7,8,9,10,intrigues --premiere ${{ github.run_number }}00 --graines 6 --profil honnete --controle --jours 1200 --paralleles 4 --defaites-tolerees 10
       - name: Rapport
         if: always()
         run: cat dist/controle/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -37,6 +37,33 @@ jobs:
         if: always()
         with:
           name: controle-robot
+          path: dist/controle
+          if-no-files-found: ignore
+          retention-days: 14
+  # D444 (Thomas, 2027-01-01) : la campagne 2 n'était pas jouée, et un chapitre fini en 3 minutes est parti en ligne. À côté
+  # du contrôle, pour ne pas l'allonger ; un chapitre trop court fait échouer tout le passage.
+  durees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Durée de chaque chapitre, textes connus
+        run: npm run controle:durees
+      - name: Campagne 2
+        if: always()
+        run: npm run controle:c2
+      - name: Rapport
+        if: always()
+        run: cat dist/controle/durees_*.md dist/controle/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: controle-durees
           path: dist/controle
           if-no-files-found: ignore
           retention-days: 14
