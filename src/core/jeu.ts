@@ -17,6 +17,7 @@ import type { EtatMalade } from "./premier_malade";
 import type { EtatRecolte } from "./recolte";
 import type { EtatCamp, EtatPartage } from "./seigle";
 import type { EtatCloche, EtatDemenagement } from "./village";
+import type { EtatFoule, EtatLepreux } from "./lepreux";
 import type { EtatRoutes } from "./routes_mal";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
@@ -449,6 +450,9 @@ export class Jeu {
   /** Campagne 2 : village installé ailleurs ; familles que Colin cherche avec sa cloche. */
   demenagement?: EtatDemenagement;
   cloche?: EtatCloche;
+  /** Campagne 2, « La maison à l'écart » : groupes de soigneurs, et la foule qui marche sur leur maison. */
+  lepreux?: EtatLepreux;
+  foule?: EtatFoule;
   camp?: EtatCamp;
   /** Campagne 2, « La racine » : récolte de nuit, routes du mal, région rendue à la lande. */
   recolte?: EtatRecolte;

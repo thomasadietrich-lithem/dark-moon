@@ -1966,3 +1966,4 @@ import "./racine4.test";
 import "./seigle.test";
 import "./village.test";
 import "./assauts_noire.test";
+import "./lepreux.test";

@@ -98,6 +98,8 @@ export interface EtatGuide {
   /** « partage » : hameaux à visiter ; « camp_nuit » : où dorment les charrettes, et les bandes qui viennent. */
   /** « deplacer » : régions où installer le village, puis celle à garder ; « cloche » : où écouter. */
   places?: number[]; aGarder?: number; aEcouter?: number[];
+  /** « lepreux » : régions malades où envoyer un groupe, régions méfiantes à garder ; « foule » : où se placer devant elle. */
+  aSoigner?: number[]; aAccompagner?: number[]; aBarrer?: number[];
   hameaux?: number[]; camp?: { region?: number; bandes: number[] };
   /** Les trois côtés d'où viennent les squelettes de Corvaux. */
   cotes?: number[];
@@ -434,6 +436,8 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     return e.occupee(e.rendue) || e.mal?.landes.find((l) => l.id === e.rendue)?.cueillette ? mener([e.rendue], e) : { ...rien(), chemin: [`${ROUE}[data-picto="herboristerie"]`], cases: [e.rendue] };
   },
   deplacer: (_, e) => (e.aGarder === undefined ? { ...rien(), chemin: [`${ROUE}[data-picto="maison"]`], cases: e.places ?? [] } : mener([e.aGarder], e)),
+  lepreux: (_, e) => (e.aSoigner?.length ? { ...rien(), chemin: [`${ROUE}[data-picto="maison_soins"]`], cases: e.aSoigner } : mener(e.aAccompagner ?? [], e)),
+  foule: (_, e) => mener(e.aBarrer ?? [], e),
   cloche: (_, e) => mener(e.aEcouter ?? [], e),
   partage: (_, e) => mener(e.hameaux ?? [], e),
   camp_nuit: (_, e) => mener(e.camp?.bandes.length ? e.camp.bandes : e.camp?.region !== undefined ? [e.camp.region] : [], e),
@@ -502,7 +506,8 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "visions": case "feux": return ["#crane"];
     case "recolte": case "sacrifice": return ["mandragore"];
     case "deplacer": return ["maison"];
-    case "cloche": return ["population"];
+    case "cloche": case "foule": return ["population"];
+    case "lepreux": return ["maison_soins"];
     case "partage": return ["nourriture"];
     case "camp_nuit": return ["#lune"];
     case "routes_mal": return ["main_tachee"];

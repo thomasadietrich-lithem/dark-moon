@@ -6,7 +6,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const MAISON = 20;
 
 export const S09: Scenario = {
-  id: "s09", revision: 7, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
+  id: "s09", revision: 8, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
   titre: "La maison à l'écart",
   tuile: "Protégez les lépreux que toute la vallée accuse.",
   recit: "Le mal a frappé trois villages le même jour, et la vallée veut un coupable. Elle a choisi les lépreux, qui vivent à l'écart et que personne ne défend.",
@@ -20,19 +20,22 @@ export const S09: Scenario = {
   regions_fermees: [],
   // la citadelle est au bout de la vallée : le chemin des landes est déjà à vous
   cases_depart: [{ region: 21, niveau: 1 }, { region: 22, niveau: 0 }, { region: 31, niveau: 2 }, { region: 24, niveau: 1 }, { region: 23, niveau: 2 }],
-  paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [8, 3]], plafond_cranes: [[0, 2], [5, 3]], surprises_max: 2, foyers: [46, 4],
+  paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [10, 3]], plafond_cranes: [[0, 2], [7, 4]], surprises_max: 2, foyers: [46, 4],
   recherches_bloquees: { ids: ["age5"] },
   maladie: {
-    infectees: [{ region: 24 }], landes: [9, 45], remedes: 3, duree_remede: 60,
+    infectees: [{ region: 24 }], landes: [9, 45], moitie: true, remedes: 3, duree_remede: 60,
     maison_soins: { region: MAISON },
     rythme: { mort: 80, contagion: 90, max: 4 }, apparitions: { premier: 30, tousLes: [45, 70], max: 4 },
   },
   objectifs: [
     { id: "maison", texte: "Bâtir la maison de soins au bord de la rivière", categorie: "eco", mesure: { type: "maison_soins", region: MAISON }, action_attendue: "construction" },
+    // D441 (Thomas, 02/01/2027, « Oui, les deux ») : ceux qu'on accuse soignent les régions qui les accusent
+    { id: "lepreux", texte: "Faire soigner trois régions malades par les lépreux", categorie: "eco", mesure: { type: "lepreux", but: 3, mefiantes: [24, 23], apres: "c2_onze" }, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
-    { id: "remedes10", texte: "Produire 4 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 4 }, action_attendue: "construction" },
+    { id: "remedes10", texte: "Produire 4 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 4, neufs: true }, action_attendue: "construction" },
     { id: "elevages", texte: "Rechercher l'Élevage II", categorie: "eco", mesure: { type: "recherche", id: "elevage2" }, action_attendue: "construction" },
     { id: "braseros5", texte: "Allumer 5 braseros dans la vallée", categorie: "mil", mesure: { type: "construit", id: "brasero", but: 5 }, action_attendue: "construction" },
+    { id: "foule", texte: "Disperser la foule avant qu'elle atteigne la maison de soins", categorie: "mil", mesure: { type: "foule", depart: 24, vers: MAISON }, action_attendue: "deplacement" },
   ],
   objectif_final: "Éliminer les brigands qui attaquent la maison de soins",
   objectif_final_mesure: { type: "attaque_detruite", attaque: "torches" },
@@ -41,14 +44,14 @@ export const S09: Scenario = {
     { id: "lande_ouest", quand: "objectif", objectif: "maison", delai_jours: 45, famille: "morts", cranes: 1, tuile: 45, but: "territoire" },
     { id: "rodeurs", quand: "objectif", objectif: "braseros5", delai_jours: 35, famille: "brigands", cranes: 2, tuile: 19, but: "maison_soins" },
     { id: "torches_2", quand: "apres_evenement", evenement: "c2_torches", delai_jours: 10, famille: "brigands", cranes: 2, tuile: 18, but: "territoire" },
-    { id: "torches", quand: "apres_evenement", evenement: "c2_torches", delai_jours: 2, famille: "brigands", cranes: 3, tuile: 19, but: "maison_soins", prioritaire: true },
+    { id: "torches", quand: "apres_evenement", evenement: "c2_torches", delai_jours: 2, famille: "brigands", cranes: 4, moins_par_soutien: true, tuile: 19, but: "maison_soins", prioritaire: true },
   ],
   evenements_cles: [
     { id: "c2_registre", mois: 1 },
     { id: "c2_onze", objectif: "maison", moment: "fin" },
     { id: "c2_beau_champ", objectif: "remedes10", moment: "debut", delai_jours: 30, obligatoire_avant: "_fin" },
     { id: "c2_puits", objectif: "braseros5", moment: "debut", delai_jours: 20, obligatoire_avant: "_fin" },
-    { id: "c2_torches", objectif: "braseros5", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_torches", objectif: "foule", moment: "fin", obligatoire_avant: "_fin" },
   ],
   evenements: [
     {

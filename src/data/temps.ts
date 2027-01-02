@@ -32,7 +32,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m6:terres": [32, 45, 67], "m6:moulin": [22, 32, 48], "m6:recherche": [22, 32, 48], "m6:herboristerie": [40, 55, 80], "m6:remedes": [50, 70, 104], "m6:barriere": [70, 95, 135], "m6:malade": [100, 150, 210], "m6:sort_corvaux": [35, 50, 74], "m6:final": [133, 186, 275],
   "m7:cueillettes": [149, 211, 310], "m7:recolte": [45, 54, 75], "m7:routes": [44, 54, 78], "m7:age3": [45, 72, 110], "m7:sacrifice": [82, 106, 145], "m7:remedes": [25, 45, 75], "m7:final": [46, 72, 100],
   "m8:villages": [52, 73, 108], "m8:cueillettes": [30, 45, 75], "m8:champs2": [42, 60, 90], "m8:garder": [58, 81, 120], "m8:racine": [35, 50, 74], "m8:visions": [30, 45, 65], "m8:marche": [80, 115, 165], "m8:sauver": [30, 42, 62], "m8:ponts": [46, 52, 75], "m8:age4": [62, 92, 132], "m8:deplacer": [33, 48, 70], "m8:final": [70, 98, 145],
-  "m9:maison": [48, 68, 100], "m9:remedes10": [115, 162, 238], "m9:elevages": [48, 68, 100], "m9:braseros5": [45, 64, 94], "m9:final": [54, 76, 112],
+  "m9:maison": [48, 68, 100], "m9:lepreux": [45, 62, 95], "m9:foule": [45, 60, 90], "m9:remedes10": [115, 162, 238], "m9:elevages": [48, 68, 100], "m9:braseros5": [45, 64, 94], "m9:final": [54, 76, 112],
   "m10:age5": [60, 83, 120], "m10:peur30": [32, 48, 70], "m10:moulin": [22, 32, 48], "m10:reserve3": [42, 60, 88], "m10:cloche": [110, 160, 230], "m10:final": [62, 92, 132],
   // D326 (2026-12-30) : deux chapitres d'ouverture, robot moyen, 8 parties chacun
   // m11 remesuré avec sa suite à l'est (D441, 2027-01-01) : robot moyen, 3 parties gagnées
