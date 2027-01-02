@@ -62,6 +62,6 @@ export function dangersEnCours(e: EtatDangers): Danger[] {
   if (e.hiver.has("bois")) d.push({ cle: "hiver_bois", titre: "L'hiver approche", texte: "Pas assez de bois jusqu'à fin février.", picto: "bois", reserve: "bois" });
   if (e.sansAbri > 0) d.push({ cle: "abri", titre: "Sans-abri", texte: "Il manque des Maisons.", picto: "maison", region: e.citadelle });
   if (e.isolees.length) d.push({ cle: "isolee", titre: e.isolees.length > 1 ? "{n} régions isolées" : "Région isolée", texte: "Coupée de la citadelle, une région ne produit plus.", n: e.isolees.length, picto: "drapeau", region: e.isolees[0] });
-  if (e.enRetard) d.push({ cle: "retard", titre: "Le peuple s'impatiente", texte: "Objectif en retard : la Peur monte.", picto: "peur" });
+  if (e.enRetard) d.push({ cle: "retard", titre: "Le peuple s'impatiente", texte: "Objectif en retard : la Peur monte.", picto: "crane" });
   return d;
 }

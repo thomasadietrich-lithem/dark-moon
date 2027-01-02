@@ -68,7 +68,7 @@ export const CSS_PAGE_FIN = `
 .m5 .pf .ana div span+span{padding:1px 11px 2px;border:1px solid rgba(142,34,25,.45);border-radius:14px;background:rgba(142,34,25,.08);font-size:17px}
 .m5 .pf .ana b{font-weight:normal;color:#8e2219;margin-left:5px}
 .m5 .pf .ana p{margin:0;font-size:19px;line-height:1.2;border-left:3px solid #c9952f;padding-left:10px;text-wrap:pretty}
-.m5 .pf.def .mid{height:158px}
+.m5 .pf.def .mid{height:158px}.m5 .pf.def .scs .ran{top:22px}.m5 .pf.def .scs .sj{--s:46px!important}.m5 .pf.def .scs .v{width:38px;height:38px;margin:3px}.m5 .pf.def .scs .s{font-size:14.5px;line-height:1}
 .m5 .fin.pf.ecrit .ana{display:none}
 `;
 

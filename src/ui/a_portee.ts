@@ -37,7 +37,8 @@ export const CSS_PORTEE = `
 .arb .fi .pt .pz{font-size:13px;gap:1px 4px;justify-content:flex-end;font-weight:normal;flex-wrap:nowrap}
 .arb .fi .pt .ca.sg .no,.arb .fi .pt .ca.sg .so{grid-column:2/4}
 .arb .fi .pt .ca.sg .so{grid-column:2/3}
-.arb .fi .lg{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}`;
+.arb .fi .lg{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+@media (max-height:380px){.arb .fi .pt{gap:4px}.arb .fi .pt .ca{min-height:42px;padding:2px 7px}.arb .fi .pt .ti{font-size:12px;line-height:1}.arb .fi .pt+.fl .it.vide{min-height:0;height:34px}}`;
 
 function ecrireGain(g: GainLigne, icone: Icone, classe: string, balise: "span" | "b"): HTMLElement {
   const s = document.createElement(balise);

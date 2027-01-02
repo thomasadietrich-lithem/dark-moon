@@ -6,6 +6,8 @@
  * Lot 2 de l'audit joueur (Thomas, 2026-12-25) : le danger dans sa colonne, le reste regroupé par mois ; la pastille
  * rouge ne compte que les dangers, un point doré signale les autres nouvelles.
  */
+import type { Faction } from "../core/jeu";
+import { COUL, EMBLEME } from "./factions";
 import { tr } from "../i18n/i18n";
 import { htmlPictos, hydrater, imagePicto } from "./pictostexte";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
@@ -61,6 +63,7 @@ export class Journal {
 .jnp li.ms{padding:6px 6px 0;font-size:11px;letter-spacing:.06em;color:#ffd678;opacity:.85;border:0}
 .jnp li.vif{background:rgba(224,90,70,.24);border:1px solid rgba(255,140,115,.65);margin:0 0 6px;align-items:center}
 .jnp li.vif .vo{flex:none;font:14px Georgia,serif;color:#ffe9aa;background:rgba(20,14,26,.75);border:1px solid rgba(255,214,120,.6);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer}
+.jnp li.vif i.dfac{border:0;width:24px;height:24px}.jnp li.vif i.dfac svg{width:24px;height:24px}
 .jnp li.tp{border:0;padding:5px 6px 1px;color:#e8c9bd;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .jnp li.pa{border:0;padding:4px 8px;flex-wrap:wrap;gap:0 8px;justify-content:space-between;font-size:13px;line-height:19px;color:#e8d8cc;opacity:.85;cursor:pointer}
 .jnp li.pa span:last-of-type{opacity:.8}
@@ -198,7 +201,7 @@ export class Journal {
     let mois = "";
     const vus = this.presents.map((d) => d.cle);
     const reste: string[] = [];
-    const danger = this.presents.map((d, i) => `<li class="vif"><i data-pi="${d.picto}"></i><div><b>${esc(d.titre)}</b>${esc(d.texte)}</div>${d.voir ? `<button class="vo" data-v="${i}">${tr("Voir")}</button>` : ""}</li>`);
+    const danger = this.presents.map((d, i) => `<li class="vif">${d.cle in EMBLEME ? `<i class="dfac" style="color:${COUL[d.cle as Faction]}">${EMBLEME[d.cle as Faction]}</i>` : `<i data-pi="${d.picto}"></i>`}<div><b>${esc(d.titre)}</b>${esc(d.texte)}</div>${d.voir ? `<button class="vo" data-v="${i}">${tr("Voir")}</button>` : ""}</li>`);
     // une alerte dont le danger dure encore est déjà au-dessus
     const passes = this.liste.filter((e) => estDanger(e.genre) && !this.presents.some((d) => d.titre === e.titre));
     if (passes.length) {

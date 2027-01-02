@@ -938,8 +938,11 @@ function montrerRefus(g: CanvasRenderingContext2D): void {
   if (!refusDit) return;
   const age = performance.now() / 1000 - refusDit.t0;
   if (age > REFUS_S) { refusDit = null; return; }
-  const ecus = jeu.escouades.map(ecuEcran).filter((c) => !!c);
-  dessinerRefusDit(g, refusDit.texte, ...versEcran(refusDit.x, refusDit.y), age, cam, (x, y, l, h) => ecus.some((c) => Math.abs(c[0] - x) < l + ECU_R && Math.abs(c[1] - y) < h + ECU_R));
+  dessinerRefusDit(g, refusDit.texte, ...versEcran(refusDit.x, refusDit.y), age, cam, sousUnEcu);
+}
+/** Un écu d'escouade couvre-t-il ce cadre (centre, demi-largeur, demi-hauteur, en pixels d'écran) ? */
+function sousUnEcu(x: number, y: number, l: number, h: number): boolean {
+  return jeu.escouades.some((e) => { const c = ecuEcran(e); return !!c && Math.abs(c[0] - x) < l + ECU_R && Math.abs(c[1] - y) < h + ECU_R; });
 }
 function toast(texte: string, refusSur?: number | null): void {
   // C458 (Thomas, 2026-12-21 15 h 01) : plus de message qui surgit à l'écran ; il va dans la cloche
@@ -7390,8 +7393,13 @@ function etiquetteCible(g: CanvasRenderingContext2D, id: number, sx: number, sy:
   const h = 19 * lignes.length + 8, bas = cam.ry + cam.rh - 74 - h; // au-dessus du bandeau du bas
   // un lieu dessiné sur sa case reste visible : l'étiquette passe au-dessus du chevron
   const dessine = map.lieux.some((l) => l.region === id) && sy - 72 - h > cam.ry + 70;
-  const y0 = dessine ? sy - 72 - h : sy + 14 <= bas ? sy + 14 : sy - 6 > bas ? sy - 40 - h : bas;
-  sx = Math.max(cam.rx + l / 2 + 8, Math.min(cam.rx + cam.rw - l / 2 - 8, sx)); // jamais coupée par le bord
+  let y0 = dessine ? sy - 72 - h : sy + 14 <= bas ? sy + 14 : sy - 6 > bas ? sy - 40 - h : bas;
+  const borner = (x: number) => Math.max(cam.rx + l / 2 + 8, Math.min(cam.rx + cam.rw - l / 2 - 8, x)); // jamais coupée par le bord
+  sx = borner(sx);
+  // D460, n° 3 : ni sous un écu d'escouade ; la première place libre, du plus près au plus loin
+  const places = [[sx, y0], [sx, y0 + ECU_R * 2], [borner(sx - l / 2 - ECU_R), y0], [borner(sx + l / 2 + ECU_R), y0], [sx, sy - 40 - h], [sx, sy - 72 - h]];
+  const libre = places.find(([x, y]) => y > cam.ry + 60 && y <= bas && !sousUnEcu(x, y + h / 2, l / 2, h / 2));
+  if (libre) [sx, y0] = libre;
   g.fillStyle = "rgba(14,12,24,.82)";
   g.beginPath();
   g.roundRect(sx - l / 2, y0, l, h, 7);
@@ -9106,6 +9114,8 @@ requestAnimationFrame(draw);
   son: () => son,
   tap: (x: number, y: number) => jeuTap(x, y),
   choisirEscouade: (id: number) => { escouadeChoisie = id; },
+  /** D460 : régions qui montrent « Attaque surprise ! » (captures). */
+  surprises: () => surprisesVues,
   // essais : ouvrir une fenêtre d'explication du scénario (C446)
   /** C464 : temps moyen d'un dessin complet de la carte, en ms, sans et avec WebGL (même image, carte graphique attendue). */
   mesureCarte: (n = 30) => mesureCarte(n),
