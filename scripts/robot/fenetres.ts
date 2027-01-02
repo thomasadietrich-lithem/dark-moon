@@ -114,6 +114,14 @@ export class Fenetres {
 
   /** D441 : la récolte de nuit. Il arrache tant que la racine d'après ne réveille pas plus de deux crânes (un seul pour un débutant). */
   private recolter(): boolean {
+    const sgl = Array.from(document.querySelectorAll<HTMLButtonElement>(".sgl button"));
+    if (sgl.length) {
+      // D441, « La route du seigle » : il donne le plus possible ; le lieu de la nuit change avec la partie, pour essayer les trois
+      const b = document.querySelector(".sgl .ti span:last-child")?.textContent ? sgl.find((x) => !x.disabled)! : sgl[Math.floor(this.p.horloge().jour) % 3];
+      this.noter(`seigle : ${document.querySelector(".sgl .ti")?.textContent}, ${b.textContent}`);
+      b.click();
+      return true;
+    }
     const bs = document.querySelectorAll<HTMLButtonElement>(".rec button");
     if (bs.length < 2) return false;
     const d = document.querySelector(".rec .ici"), suivante = (d ? d.nextElementSibling : document.querySelector(".rec .ca div"))?.textContent ?? "";

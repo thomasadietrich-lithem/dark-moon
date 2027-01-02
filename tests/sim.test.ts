@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import "./rive.test";
 import "./mission6.test";
 import "./hiver_long.test";
 import "./page_fin.test";
@@ -1959,3 +1960,5 @@ import "./missions8_10.test";
 import "./visions_marche.test";
 import "./feux_malade.test";
 import "./racine4.test";
+import "./seigle.test";
+import "./village.test";

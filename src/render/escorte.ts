@@ -115,3 +115,22 @@ export function dessinerEscorte(g: CanvasRenderingContext2D, E: EscorteDessinee,
   }
   g.restore();
 }
+
+/** Les charrettes rangées pour la nuit, en rond autour d'un feu (D441). */
+export function dessinerCharrettes(g: CanvasRenderingContext2D, x: number, y: number, n: number, t: number, zoom: number): void {
+  const img = image(), px = Math.min(1.3, Math.max(0.7, zoom));
+  g.save();
+  const r = (9 + Math.sin(t * 9) * 1.5) * px, feu = g.createRadialGradient(x, y, 1, x, y, r * 3.2);
+  feu.addColorStop(0, "rgba(255,214,120,.95)"); feu.addColorStop(0.25, "rgba(255,140,50,.7)"); feu.addColorStop(1, "rgba(255,120,40,0)");
+  g.fillStyle = feu;
+  g.beginPath(); g.arc(x, y, r * 3.2, 0, Math.PI * 2); g.fill();
+  if (img) for (let k = 0; k < n; k++) {
+    const W = 34 * px, H = (W * img.naturalHeight) / img.naturalWidth, X = x + (k % 2 ? 27 : -27) * px, Y = y + (k < 2 ? -15 : 17) * px;
+    g.save();
+    g.translate(X, Y);
+    if (k % 2) g.scale(-1, 1);
+    g.drawImage(img, -W / 2, -H / 2, W, H);
+    g.restore();
+  }
+  g.restore();
+}
