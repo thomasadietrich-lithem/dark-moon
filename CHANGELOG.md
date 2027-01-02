@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.477
+- D441 : Campagne 2, chapitre 1 : le pont des brigands ne se bloque plus, et le camp du chef se défend pendant qu'on le cherche ; chapitre 2 : partagez le seigle entre trois hameaux, puis choisissez où les charrettes passent la nuit (NARRATION)
+- D465 : Campagne 2 : au chapitre 5, atteignez l'Âge IV et installez un village ailleurs ; au chapitre 7, atteignez l'Âge V et suivez la cloche de Colin (NARRATION)
+- D461, D467 : les recherches II et III des champs, élevages, pêcheries, bûcherons et argilières améliorent toute la ligne d'un coup (EQUILIBRAGE)
+- D466 : les réserves disent si elles montent ou baissent ; la roue annonce le gain exact et ce qui restera ; l'économie montre qui produit et qui consomme ; l'influence dit l'état de chaque faction et comment la calmer
+- D468 : sous la Lune Noire du chapitre 5, cinq assauts de plus en plus forts attaquent plusieurs régions à la fois, et un monstre marche sur la citadelle (ÉVÉNEMENTS)
+- D444 : une escouade surprise par le dégel sur un lac ne saute plus par-dessus l'eau (AUDIT)
+
 ## 0.0.476
 - D441 : Campagne 2, chapitres 3, 4 et 5 : lisez les feux de Corvaux, retrouvez le premier malade, démêlez les visions et guidez la marche des malades ; au chapitre 4, récoltez la racine la nuit, fermez les routes devant le mal et choisissez la région à rendre à la lande (NARRATION)
 - D465 : une partie libre sur deux vous mène maintenant jusqu'à l'Âge V. Nouvelle histoire : La nouvelle capitale (STORY TELLING)
