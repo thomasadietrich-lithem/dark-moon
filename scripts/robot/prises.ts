@@ -12,6 +12,8 @@ import type { Evenement, Scenario } from "../../src/data/scenarios/s01";
 
 export interface Prises {
   jeu(): Jeu;
+  /** D465 : où un joueur qui suit la cloche irait écouter. */
+  ecouter(): number[];
   map(): AnimatedMap;
   horloge(): Horloge;
   arbre(): ArbreTechno | null;
