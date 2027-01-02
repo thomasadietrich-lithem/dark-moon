@@ -27,7 +27,8 @@ import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
-import { BIOME_NOM, type Statut } from "./data/carte";
+import { BIOME_NOM, RESSOURCE_NOM, type Statut } from "./data/carte";
+import { apercuChantier } from "./core/apercu";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
 import { versionLibre } from "./data/scenarios/influence_libre";
 /** Fiche d'influence à afficher : sans personnage de la campagne en partie libre (fil ÉVÉNEMENTS, 2026-12-22). */
@@ -146,7 +147,7 @@ import { controleLieux } from "./render/lieux";
 import { dessinerFeuxPeur } from "./render/feux_peur";
 import { FEUX_PEUR } from "./data/feux_peur";
 import type { Chantier, Escouade } from "./core/jeu";
-import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
+import { ACQUIS_DEPART, LIGNE_BATIMENT, LIGNES_ENTIERES, MAITRES_ARTISANS, TECHNOS, niveauLigne, prixLigneEntiere } from "./data/technologies";
 import { REGARD } from "./data/regard";
 import { orPrise, prixBaisseEncore } from "./core/escouade_prix";
 import { PICTO_SOURCE, IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
@@ -564,6 +565,22 @@ function pictoChantier(id: number, ch?: Chantier): string {
 
 const ROMAIN = ["", "I", "II", "III", "IV", "V"];
 
+/**
+ * D461 / D467 : les recherches de niveau II et III d'une ligne de production améliorent tous ses bâtiments d'un coup
+ * (carte et jeu), et leur prix suit le nombre de bâtiments de la ligne.
+ */
+function lignesEntieres(acquis: Set<string>): void {
+  const niveaux: Record<string, number> = {};
+  const nb: Record<string, number> = {};
+  for (const [l, b] of Object.entries(LIGNES_ENTIERES)) niveaux[b] = niveauLigne(acquis, l);
+  for (const b of jeu.batiments.values()) if (b.niveau > 0) nb[b.id] = (nb[b.id] ?? 0) + 1;
+  for (const t of TECHNOS) if (t.niveau > 1 && t.ligne in LIGNES_ENTIERES) t.prix = prixLigneEntiere(t.niveau, nb[LIGNES_ENTIERES[t.ligne]] ?? 0);
+  for (const id of jeu.monterLignes(niveaux)) {
+    const mb = map.batiments.get(id);
+    if (mb) mb.niveau = jeu.batiments.get(id)!.niveau;
+  }
+}
+
 /** Construire ou améliorer un bâtiment : son niveau suivant, s'il en reste. */
 function construire(id: number, bat: Batiment, niv: number): Choix | null {
   if (niv >= bat.niveaux) return null;
@@ -585,7 +602,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   if (!jeu.infini && jeu.age < ageRequis) {
     age = ageRequis;
     bloque = tr("Âge {a} requis").replace("{a}", ROMAIN[ageRequis]);
-  } else if (ligne && arbre && niveauLigne(arbre.acquis, ligne) < n) {
+  } else if (ligne && arbre && (niveauLigne(arbre.acquis, ligne) < n || (niv >= 1 && ligne in LIGNES_ENTIERES))) {
     const tech = TECHNOS.find((x) => x.ligne === ligne && x.niveau === n);
     gris = true;
     bloque = tech && tech.age > jeu.age
@@ -605,6 +622,8 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
       ? [{ picto: "population", haut: true }, { picto: "or", haut: true }, { picto: "nourriture", haut: false }, { picto: "bois", haut: false }]
       : bat.produit ? [{ picto: PICTO_STOCK[bat.produit], haut: true }]
       : bat.id.startsWith("depot_") ? [{ picto: PICTO_STOCK[bat.id.slice(6) as Stock], haut: true }] : undefined,
+    // D466, B : les vrais chiffres, au niveau que le bâtiment aura une fois fini (D461 : celui de la recherche)
+    gains: bloque ? undefined : apercuChantier(jeu, id, bat, ligne && arbre && ligne in LIGNES_ENTIERES ? Math.max(n, niveauLigne(arbre.acquis, ligne)) : n),
     duree: dureeNiveau(n),
     prix: prixBatiment(bat, n),
     valider: () => {
@@ -2327,6 +2346,20 @@ function ouvrirRoueAge(): void {
   ouvrirRoue(id, sx, sy, ch.map((c) => (c.passage ? { ...c, deplie: true } : c)));
 }
 
+/** D466, B : ce qu'on lit au centre de la roue, le nom de la région et son état. */
+function centreRoue(): { titre: string; etat: string } | null {
+  const id = map.selected ?? -1, f = map.fiches[id];
+  if (!f) return null;
+  if (id === map.citadelle) return { titre: tr("Citadelle"), etat: `${tr("Âge")} ${ROMAIN[jeu.age]}` };
+  const titre = tr(BIOME_NOM[f.biome] ?? "Région"), b = jeu.batiments.get(id), st = map.statuts.get(id);
+  if (maladie.infectee(id)) return { titre, etat: tr("Infectée") };
+  if (st === "corruption" || st === "corrompu") return { titre, etat: tr("Corrompue") };
+  const bat = b && b.niveau > 0 ? Object.values(BATIMENT_RESSOURCE).find((x) => x.id === b.id) : undefined;
+  if (bat) return { titre, etat: `${tr(bat.nom)} ${ROMAIN[b!.niveau]}` };
+  const res = f.ressource ? RESSOURCE_NOM[f.ressource] : undefined;
+  return { titre, etat: res && tr(res) !== titre ? tr("{r}, rien de bâti").replace("{r}", tr(res)) : tr("Rien de bâti") };
+}
+
 let rafraichirRoue = 0;
 function ouvrirRoue(id: number, sx: number, sy: number, ch: Choix[]): void {
   if (!radial) return;
@@ -2409,6 +2442,7 @@ function finirChantiers(): void {
   if (arbre && niveauLigne(arbre.acquis, "artisans") >= 2) reparerSeules();
   jeu.pisteurs = 1 + (jeu.regent === "pisteuse" ? 1 : 0) + (arbre ? niveauLigne(arbre.acquis, "pisteurs") : 0); // D27 : la Pisteuse
   jeu.urbanisme = arbre ? niveauLigne(arbre.acquis, "urbanisme") : 0;
+  if (arbre) lignesEntieres(arbre.acquis);
   if (jeu.feuxChanges) {
     const { eteints, rallumes } = jeu.feuxChanges;
     jeu.feuxChanges = null;
@@ -3532,6 +3566,7 @@ function draw(): void {
         sonEtat = { ...sonEtat, chantiers: n, famine: fam, palier, influence: inf };
       }
       ressources.maj();
+      ressources.apercu(radial?.prixOuvert() ?? null);
       // morts de faim : animation sur la population
       // C378 (Thomas, 2026-12-20 16 h 07) : voir la Peur baisser : un crâne « −N » vert monte au-dessus de la case
       for (const r of (jeu.peurRecul ??= []).splice(0)) {
@@ -8901,6 +8936,7 @@ function startMap(): void {
     volumes: () => son.reglerVolumes(),
   });
   radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));
+  radial.centre = centreRoue;
   radial.surFond = (x, y) => {
     if (phase !== "carte" || (atelier && atelier.mode !== "jeu")) return;
     const r = canvas.getBoundingClientRect();
