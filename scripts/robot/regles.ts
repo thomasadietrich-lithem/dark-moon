@@ -193,6 +193,8 @@ export class Controle {
       if (B.combatSur(b.tuile)) s.combat = true;
       // l'escouade provocatrice a quitté la région où la bande venait : pas de combat, et ce n'est pas un défaut
       const vise = (s as { vise?: number }).vise ??= b.ordre ?? b.vers;
+      // D469 : une autre bande est venue se battre contre cette escouade avant elle (D367, une seule à la fois) : pas un défaut
+      if (vise !== undefined && B.combatSur(vise)) s.combat = true;
       if (vise !== undefined && !(this.p.jeu().escouades as { tuile: number; vers?: number }[]).some((e) => e.tuile === vise && e.vers === undefined)) s.combat = true;
       // 27/12 : une bande à deux pas de l'escouade (pas annoncé ailleurs) met environ 25 jours (morts-vivants) : 30 jours
       if (!s.combat && b.pv > 0 && jour - s.jour > 30) {

@@ -23,3 +23,17 @@ export function relierRive(ok: Uint8Array, largeur: number, m: number): void {
     ok[k] = ok[k] || 4;
   }
 }
+
+/**
+ * D469 (contrôle de nuit du 02/01) : une bande posée l'hiver sur la glace y restait dessinée au dégel, ou glissait au-dessus
+ * de l'eau jusqu'à sa place. Vrai si, lac dégelé, elle est sur l'eau ou que le trait jusqu'à sa place la traverse : elle
+ * reparaît alors en fondu à sa place, sur la rive.
+ */
+export function quitteLac(de: [number, number], a: [number, number], gele: boolean, eau: (x: number, y: number) => boolean): boolean {
+  if (gele) return false;
+  if (eau(de[0], de[1])) return true;
+  const n = Math.ceil(Math.hypot(a[0] - de[0], a[1] - de[1]) / 3);
+  let mouille = 0;
+  for (let i = 1; i < n; i++) if (eau(de[0] + ((a[0] - de[0]) * i) / n, de[1] + ((a[1] - de[1]) * i) / n)) mouille++;
+  return mouille >= 3;
+}
