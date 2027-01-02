@@ -8,5 +8,3 @@ export const OR_OBJECTIF = [3, 4, 6, 8, 10];
 export const FETE = { avant: 0.95, duree: 2.1, arrivee: 1.35 };
 /** Secondes que dure la fin d'un chantier sur la carte (poussière, puis reflet). */
 export const FIN_CHANTIER = 1.6;
-/** Cloche : au-delà de ce nombre de jours, un danger passé pâlit. */
-export const DANGER_RECENT = 45;

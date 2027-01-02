@@ -60,3 +60,20 @@ export function resteApres(prix: Prix, stocks: Record<Stock, number>): Partial<R
   for (const k of STOCKS) if ((prix[k] ?? 0) > 0) r[k] = Math.floor(stocks[k]) - (prix[k] ?? 0);
   return r;
 }
+
+/** D460 F : ce que toute une ligne gagne par mois quand sa recherche la fait passer au niveau `niveau` (D461). */
+export interface GainLigne { bat: string; stock: Stock; nb: number; gain: number }
+export function apercuLigne(j: Pick<Jeu, "batiments" | "moisEnCours" | "production">, bat: Batiment, niveau: number): GainLigne | null {
+  if (!bat.produit) return null;
+  const l = [...j.batiments.values()].filter((b) => b.id === bat.id && b.niveau > 0 && b.niveau < niveau);
+  const saison = (bat.id === "champs" || bat.id === "pecheurs") && moisHiver(j.moisEnCours) ? false : undefined;
+  const avant = j.production(saison)[bat.produit], niveaux = l.map((b) => b.niveau);
+  let apres: number;
+  try {
+    for (const b of l) b.niveau = niveau;
+    apres = j.production(saison)[bat.produit];
+  } finally {
+    l.forEach((b, i) => { b.niveau = niveaux[i]; });
+  }
+  return { bat: bat.id, stock: bat.produit, nb: l.length, gain: Math.round(apres - avant) };
+}
