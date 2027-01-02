@@ -315,8 +315,10 @@ export class Domaine {
     const jeu = this.p.jeu();
     const enRoute = jeu.expeditions.filter((x) => x.stock === k).length * gainExpedition(k, jeu.age) * 0.75 + jeu.caisses.filter((c) => c.stock === k).reduce((t, c) => t + c.gain, 0);
     const manque = but - jeu.stocks[k] - enRoute;
-    if (manque <= 0 || jeu.age < CASES_DE[k].age) return null;
+    if (jeu.age < CASES_DE[k].age) return null;
+    // une réserve trop petite d'abord : les caisses en route ne se ramassent pas dans une réserve pleine (libre 28, D461)
     if (but > jeu.capacite(k)) { const e = this.reserve(k, garder); if (e) return e; }
+    if (manque <= 0) return null;
     const sorties = Math.ceil(manque / (gainExpedition(k, jeu.age) * 0.75)) * EXPEDITION[k].or;
     const solde = jeu.production()[k] - jeu.consommation()[k];
     if (this.produit(k) || this.enChantier(k)) {
