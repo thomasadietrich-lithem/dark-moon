@@ -116,8 +116,8 @@ test("la famille poursuivie meurt si les squelettes restent près d'elle sans co
 });
 
 test("seconde vague : les régions de la première ne la remplissent pas, et une région encore malade le reste", () => {
-  chargerObjectifs(S08);
-  const o = OBJECTIFS.find((x) => x.id === "sauver2")!, e = (vagues: number, n: number) => ({ mal: { rechutes: 3, rechutesSoignees: n, vagues } }) as never;
+  chargerObjectifs({ ...S08, objectifs: [{ id: "vague2", texte: "", mesure: { type: "soigner_rechutes", but: 2, vague: 2 } }] } as unknown as typeof S08);
+  const o = OBJECTIFS.find((x) => x.id === "vague2")!, e = (vagues: number, n: number) => ({ mal: { rechutes: 3, rechutesSoignees: n, vagues } }) as never;
   assert.equal(o.mesure(e(1, 3)), 0);
   assert.equal(o.mesure(e(2, 2)), 2);
   const m = maladieNeuve({ landes: [] }, 0);

@@ -59,3 +59,20 @@ export function maillonManquant(c: CarteCible): number | undefined {
     }
   }
 }
+
+/**
+ * D460, n° 2 (Thomas, 2027-01-02) : en campagne, ce que la flèche demande de faire sur sa région. Chaîne vide : la mesure
+ * n'a pas de geste simple à dire ici, la flèche reste seule (mieux vaut rien qu'un mauvais conseil). `null` : le texte
+ * habituel des régions à explorer ou à revendiquer convient.
+ */
+export function gesteCampagne(type: string | undefined, e: { cachee: boolean; escouade: boolean }): string | null {
+  switch (type) {
+    case "purifier": return e.cachee ? null : e.escouade ? "Touchez cette région pour la purifier" : "Envoyez une escouade purifier cette région";
+    case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "raids_chasses": case "tenir_lune": return e.cachee ? "" : "Battez cette bande";
+    case "camp_vide": return e.cachee ? null : "Envoyez une escouade battre ce camp";
+    case "lieu": case "explorations": case "piste": return e.cachee ? null : "";
+    case "possede": case "possede_tous": case "regions": case "construit": case "aucune_case_isolee": case "renover_lieu": case "etages": return null;
+    case undefined: return e.cachee ? null : "";
+    default: return "";
+  }
+}

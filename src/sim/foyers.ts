@@ -51,6 +51,16 @@ export function majFoyers(liste: Foyer[], ctx: ContexteFoyers, jour: number): Fo
   return res;
 }
 
+/**
+ * D263, D469 (contrôle de nuit du 02/01) : que faire d'une région d'un objectif « purifier » ? À nous, elle compte comme faite
+ * (un foyer resté dessous s'éteint). En cours de revendication, elle attend : on posait un foyer dessous, et la région devenait
+ * la nôtre avec des squelettes actifs.
+ */
+export function aInfester(faite: boolean, statut: string | null | undefined, foyer: Foyer | undefined): "faite" | "infester" | "attendre" {
+  if (statut === "possede") return !faite || foyer ? "faite" : "attendre";
+  return faite || foyer || statut === "conquete" ? "attendre" : "infester";
+}
+
 /** Foyers d'où une bande peut sortir maintenant. */
 export function foyersActifs(liste: Foyer[], possede: (id: number) => boolean): Foyer[] {
   return liste.filter((f) => !f.eteint && !possede(f.tuile));

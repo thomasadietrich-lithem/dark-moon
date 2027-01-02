@@ -40,6 +40,8 @@ export interface Outils {
   gagner?: (picto: string, n: number, region: number) => void;
   /** Un habitant meurt du mal (compteurs, fantôme sur la citadelle). */
   mourir: (n: number, region: number) => void;
+  /** Ce que l'étiquette d'une région malade dit à la place de « Infectée ». */
+  etiquette?: (id: number) => string | undefined;
 }
 
 export class Maladie {
@@ -50,6 +52,7 @@ export class Maladie {
   private reparation = false;
   constructor(private o: Outils) {
     this.rendu = new RenduMaladie(() => o.carte);
+    this.rendu.precise = (id) => o.etiquette?.(id);
   }
   get etat() { return this.o.jeu().maladie; }
   private aNous = (id: number): boolean => this.o.carte.statuts.get(id) === "possede";
@@ -66,8 +69,9 @@ export class Maladie {
 
   /** D444, règle 6 : régions malades à la fois dans une vague, trois au plus et la moitié de vos régions bâties, mais deux au moins (l'objectif en demande deux). */
   limiteMalades(): number {
-    const n = [...this.o.jeu().batiments.keys()].filter((r) => this.aNous(r) && r !== this.contexte().citadelle).length;
-    return Math.max(2, Math.min(3, Math.floor(n / 2)));
+    const n = [...this.o.jeu().batiments.keys()].filter((r) => this.aNous(r) && r !== this.o.carte.citadelle).length;
+    // une région bâtie peut tomber pendant que les autres sont malades : un chapitre tenu à la moitié garde cette marge
+    return Math.max(2, Math.min(3, Math.floor((this.o.reglage()?.moitie ? n - 1 : n) / 2)));
   }
 
   /** D314 : la dernière région saine qui donne de la nourriture (ou du bois) ; le mal l'épargne, le royaume peut toujours réagir. */
@@ -94,7 +98,7 @@ export class Maladie {
       gardee: (id) => j.escouades.some((e) => e.tuile === id && e.vers === undefined),
       aNous: this.aNous, voisins: (id) => c.voisinsTerre(id), citadelle: c.citadelle,
       exclue: (id) => c.caseDEau(id) || this.estMaison(id) || c.statuts.get(id) === "corrompu" || c.statuts.get(id) === "corruption" || !!j.feux?.[id] || j.cendres?.[id] !== undefined,
-      vitale: (id) => this.vitale(id), occupee: this.o.bande, hiver: this.o.hiver(), rythme: this.o.reglage()?.rythme, alea: () => j.alea(),
+      vitale: (id) => this.vitale(id), occupee: this.o.bande, hiver: this.o.hiver(), rythme: this.o.reglage()?.rythme, plafond: this.o.reglage()?.moitie ? this.limiteMalades() : undefined, alea: () => j.alea(),
       apparitions: this.o.reglage()?.apparitions, candidates: this.exposees,
     };
   }
@@ -162,6 +166,17 @@ export class Maladie {
   infecterRegion(id: number): void {
     const m = this.etat;
     if (m && infecter(m, id, this.o.jour(), this.contexte())) this.annoncerInfection(id);
+  }
+  /** Les lépreux vont soigner : il faut tant de régions malades, celles-ci d'abord, sans jamais dépasser la moitié de vos régions bâties. */
+  completer(preferees: number[], jusqua: number): void {
+    const l = [...preferees.filter(this.aNous), ...this.exposees()], max = Math.min(jusqua, this.limiteMalades());
+    for (const id of l) if (Object.keys(this.etat?.infectees ?? {}).filter((r) => this.aNous(Number(r))).length < max && !this.derniere(id)) this.infecterRegion(id);
+  }
+  /** Guérie sans remède, comme par un soin ordinaire. */
+  guerirRegion(id: number): void {
+    if (!this.etat) return;
+    guerir(this.etat, id, this.o.jour());
+    this.o.jeu().effrayer(-MALADIE.peurSoin, "Le mal des ardents");
   }
   private annoncerInfection(id: number, de?: number): void {
     const j = this.o.jeu();
@@ -242,7 +257,7 @@ export class Maladie {
     const m = this.etat;
     return {
       vagues: m?.vagues ?? 0,
-      maison: this.maison() === "batie" || this.maison() === "abimee", sains: this.sains(), produits: m?.produits ?? 0, cueillettes: Object.keys(m?.landes ?? {}).map(Number).filter((l) => m!.cueillettes[l] || m!.landes[l] <= 0).length,
+      maison: this.maison() === "batie" || this.maison() === "abimee", sains: this.sains(), produits: m?.produits ?? 0, neufs: (m?.produits ?? 0) - (m?.produitsAvant ?? 0), cueillettes: Object.keys(m?.landes ?? {}).map(Number).filter((l) => m!.cueillettes[l] || m!.landes[l] <= 0).length,
       soignee: (r: number): boolean => !!m && r in m.soignees, sort: (r: number): string | undefined => m?.sorts[r],
       rechutes: m?.rechutees.length ?? 0, rechutesSoignees: (m?.rechutees ?? []).filter((r) => r in m!.soignees || !m!.infectees[r]).length,
     };

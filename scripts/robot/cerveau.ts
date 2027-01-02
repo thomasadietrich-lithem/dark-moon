@@ -20,7 +20,7 @@ import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
 import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
 
-type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; attaque?: string; prix?: Prix; regions?: number[]; cotes?: number[]; temoins?: number[] };
+type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; attaque?: string; prix?: Prix; regions?: number[]; cotes?: number[]; temoins?: number[]; mefiantes?: number[] };
 
 export interface Bilan {
   /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
@@ -191,6 +191,7 @@ class Cerveau {
   private viser(): void {
     const { id, m } = this.mesure();
     this.armee.chasser = id === "bande1" || ["attaque_detruite", "raids_chasses", "camp_vide", "piege", "garder_landes", "reprendre_racine", "nuit_morts", "visions", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    if (m.type === "camp_nuit" && !this.p.jeu().bataille.bandes.some((b) => b.pv > 0 && b.cible !== undefined && b.cible === this.p.jeu().camp?.region)) this.armee.chasser = true;
     this.attendre = !!this.profil.immobile && (id === "tenir" || id === "reserve80" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || id === "reserve80" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
@@ -198,7 +199,14 @@ class Cerveau {
     this.armee.escorter = m.type === "escorte" && esc && !esc.finie && esc.repart === undefined ? regionDevant(esc) : null;
     this.armee.ponts = m.type === "tenir_ponts" ? (this.p.jeu().ponts?.ponts ?? []).filter((x) => !x.passe).map((x) => x.region) : [];
     const J = this.p.jeu(), F = J.feux_corvaux, P = J.premierMalade;
+    this.armee.insister = m.type === "partage" || m.type === "cloche" || m.type === "foule";
     this.armee.pousser = m.type === "marche" ? (this.p.animes().etat.pousser ?? []).slice(0, 1) : m.type === "feux" && F && m.cotes ? [m.cotes[F.cote]]
+      : m.type === "deplacer" ? [this.p.animes().etat.aGarder].filter((r): r is number => r !== undefined)
+      : m.type === "cloche" ? this.p.ecouter()
+      : m.type === "lepreux" ? [...(this.p.animes().etat.aAccompagner ?? []), ...(J.lepreux?.groupes ?? []).flatMap((g) => (g.region !== undefined && m.mefiantes?.includes(g.region) ? [g.region] : []))].slice(0, Math.max(1, J.escouades.length))
+      : m.type === "foule" ? this.p.animes().etat.aBarrer ?? []
+      : m.type === "partage" ? (this.p.animes().etat.hameaux ?? []).slice(0, 1)
+      : m.type === "camp_nuit" && J.camp?.region !== undefined && !(J.camp.sorties > 0 && !J.bataille.bandes.some((b) => b.pv > 0 && J.camp!.bandes.includes(b.id) && b.cible === J.camp!.region)) ? [J.camp.region]
       : m.type === "sacrifice" && J.sacrifice?.finie ? [J.sacrifice.region]
       : m.type === "premier_malade" && P && !P.trouve ? (P.entendus.length < 3 ? m.temoins!.filter((_, i) => !P.entendus.includes(i)) : [P.cachette]) : [];
     this.armee.familles = m.type === "familles" ? (this.p.animes().etat.familles ?? []) : [];
@@ -222,6 +230,22 @@ class Cerveau {
       toucher(t.region, t.vers);
       return;
     }
+  }
+  /** D465 : où installer le village : la région la plus proche de la citadelle, pour la garder. */
+  private installer(): (Envie | null)[] {
+    const map = this.p.map(), loin = (r: number): number => Math.hypot(map.fiches[r].x - map.fiches[map.citadelle].x, map.fiches[r].y - map.fiches[map.citadelle].y);
+    return (this.p.animes().etat.places ?? []).sort((a, b) => loin(a) - loin(b)).slice(0, 1).map((id) => {
+      const c = this.p.choixPour(id).find((x) => x.nom === "Installer le village ici" && !x.bloque);
+      return c ? { nom: `${c.nom} ${id}`, prix: c.prix, garder: true, faire: () => { c.valider(); return true; } } : null;
+    });
+  }
+  /** D441 : un groupe de lépreux par région malade ; les méfiantes une à la fois, pour pouvoir les garder. */
+  private envoyerLepreux(): (Envie | null)[] {
+    const mefiantes = this.mesure().m.mefiantes ?? [], j = this.p.jeu(), prises = (j.lepreux?.groupes ?? []).filter((g) => g.region !== undefined && mefiantes.includes(g.region)).length;
+    return (this.p.animes().etat.aSoigner ?? []).filter((r) => !mefiantes.includes(r) || prises < Math.max(1, j.escouades.length)).slice(0, 1).map((id) => {
+      const c = this.p.choixPour(id).find((x) => x.nom === "Envoyer des lépreux" && !x.bloque);
+      return c ? { nom: `${c.nom} ${id}`, prix: c.prix, garder: true, faire: () => { c.valider(); return true; } } : null;
+    });
   }
   /** D441 : la région à rendre à la lande : plutôt celle dont il se passe le mieux ; puis l'Herboristerie. */
   private sacrifier(): (Envie | null)[] {
@@ -301,9 +325,12 @@ class Cerveau {
       return [jeu.escouades.length ? null : d.escouade(true), ...l.filter((r) => map.hidden.has(r)).map((r) => d.versCase(r, false, true))];
     }
     if (t === "visions" || t === "marche" || t === "feux" || t === "premier_malade") return [jeu.escouades.length ? null : d.escouade(true)];
+    if (t === "foule") return [jeu.escouades.length ? null : d.escouade(true)];
+    if (t === "lepreux") return [jeu.escouades.length ? null : d.escouade(true), ...this.envoyerLepreux()];
     if (t === "recolte") return [jeu.escouades.length ? null : d.escouade(true)];
     if (t === "routes_mal") { this.fermerRoutes(); return []; }
     if (t === "sacrifice") return this.sacrifier();
+    if (t === "deplacer" && jeu.demenagement?.vers === undefined) return this.installer();
     if (t === "tenir_ponts") return [jeu.escouades.length < 2 ? d.escouade(true) : null];
     if (t === "piste") {
       // D441 : vers une région voisine d'une trace fraîche d'abord, comme le dit l'étiquette
@@ -431,7 +458,7 @@ class Cerveau {
     // la Peur
     if (peur >= 20) mettre(this.balance.peur(peur), d.brasero(peur >= 45));
     // campagne 2 : une région infectée se soigne avant tout le reste
-    mettre(POIDS.survie, ...this.mal.soins());
+    mettre(POIDS.survie, ...(this.mesure().m.type === "lepreux" ? [] : this.mal.soins()));
     if (jeu.maladie?.maisonAbimee) mettre(POIDS.objectif, ...this.mal.maison());
     if (Object.keys(jeu.maladie?.infectees ?? {}).some((k) => d.possede(Number(k)))) mettre(POIDS.survie - 3, ...this.mal.cueillir(1));
     // une région en ruine se répare vite, une région abîmée quand on en a les moyens
@@ -460,6 +487,11 @@ class Cerveau {
     }
     // D415 : à l'âge IV, des Maisons pleines font chercher Urbanisme II (en briques) ; pas plus tôt, l'or manquerait au chapitre 3
     if (pleines && jeu.age >= 4) mettre(POIDS.fonds + 2, d.recherche("urbanisme2"));
+    // D461 / D467 : briques pleines = améliorer toute une ligne de production (une recherche pour tous ses bâtiments)
+    // … mais jamais quand l'objectif en cours attend une recherche ou un âge : une seule recherche à la fois (libre 28, contrôle D466)
+    const objR = this.mesure();
+    if (jeu.age >= 3 && objR.m.type !== "age" && objR.m.type !== "recherche" && !/^age\d/.test(objR.id) && jeu.stocks.argile >= jeu.capacite("argile") - 1)
+      for (const id of ["champs2", "bucheron2", "elevage2", "argiliere2", "peche2", "champs3", "bucheron3", "elevage3", "argiliere3", "peche3"]) mettre(POIDS.fonds + 2, d.recherche(id));
     // rouvrir la route d'une case coupée, puis l'objectif ; s'il attend, prendre de l'avance sur les suivants
     if (this.armee.passage !== null) mettre(POIDS.passage, this.pouvoirPurifier(this.armee.passage), d.versCase(this.armee.passage, true, true));
     for (let i = jeu.objectif, n = 0; n <= this.profil.avance && i < this.p.objectifs().length; i++, n++) {

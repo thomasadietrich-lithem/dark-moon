@@ -27,6 +27,7 @@ installerRobot({
   // le chevron (ou la flèche au bord) peint depuis la dernière lecture : ce qu'il montre à l'écran, sinon rien
   chevron: () => { const [x, y] = flecheDbg; flecheDbg = [NaN, NaN]; return Number.isFinite(x) ? [x, y] : null; },
   // éléments animés à cet instant : cases éclairées par l'objectif, et tout ce qui gigote dans la page
+  ecouter: () => village.aEcouter(true),
   animes: () => ({ cases: cartesDbg?.ids ?? [], mesure: mesureEnCours(), bloque: !!cartesDbg?.bloque, notions: cibles.pousseesEnCours(), etat: etatGuide(),
     boutons: [...document.querySelectorAll(".gigote")].map((el) => ({ el, noms: Object.entries(SELECTEURS_ROBOT).filter(([, q]) => el.matches(q)).map(([n]) => n) })) }),
   centreEcran: (id: number) => map.centreEcran(id, cam),

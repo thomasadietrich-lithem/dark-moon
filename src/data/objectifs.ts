@@ -2,6 +2,7 @@
  * Objectifs de la mission : successifs, un seul actif à la fois ; le dernier fait gagner. Les textes viennent du
  * scénario de la mission (src/data/scenarios/s0N.ts).
  */
+import { DEPLACER } from "./village";
 import type { EtatPonts } from "../core/ponts_gardes";
 import { feuxFinis } from "../core/feux";
 import { PONTS_GARDES } from "./maladie";
@@ -11,7 +12,7 @@ import { mesureDe, type MesureGuide } from "../core/guide";
 
 export interface EtatObjectif {
   /** Campagne 2 (D233) : le mal des ardents (src/ui/maladie.ts, mesures). */
-  mal?: { sains: number; produits: number; cueillettes: number; maison: boolean; soignee(region: number): boolean; sort(region: number): string | undefined; rechutes: number; rechutesSoignees: number; vagues?: number };
+  mal?: { sains: number; produits: number; neufs?: number; cueillettes: number; maison: boolean; soignee(region: number): boolean; sort(region: number): string | undefined; rechutes: number; rechutesSoignees: number; vagues?: number };
   /** Objectif déjà tenu une fois, même s'il attend encore un événement. */
   tenu?: (id: string) => boolean;
   /** C463 : crânes abattus depuis le début de l'objectif en cours. */
@@ -71,6 +72,14 @@ export interface EtatObjectif {
   /** Campagne 2, « La racine ». */
   racine4?: { racines: number; joursRoutes: number; rendue?: number; enCours: boolean; plantee: boolean; resteGarde?: number };
   malade?: { entendus: number[]; indices: string[]; trouve?: boolean };
+  /** Campagne 2, « La route du seigle » : hameaux qui ont eu leur réponse ; la nuit des charrettes. */
+  hameauxVus?: number;
+  village?: { vers?: number; arrive?: boolean; garde: number; finie?: boolean };
+  famillesTrouvees?: number;
+  /** Campagne 2, « La maison à l'écart » : régions soignées par les lépreux, régions encore à envoyer soigner ; la foule. */
+  lepreux?: { soignees: number; aEnvoyer: boolean; menaces: boolean };
+  foule?: { finie?: string; venues: number };
+  nuitCharrettes?: { finie: boolean; venue: boolean; perdu: boolean; pille: boolean };
   /** Campagne 2 : les deux ponts à tenir. */
   ponts?: EtatPonts;
   voleurs?: number;
@@ -180,11 +189,11 @@ export const FINAL: Record<string, { but: number; mesure: (e: EtatObjectif) => n
 };
 
 /** Mesures de la campagne 2, pour les objectifs et la fin. */
-function mesureMal(m: { type?: string; vague?: number; but?: number; region?: number; regions?: number[] } | undefined): { but: number; mesure: (e: EtatObjectif) => number } | undefined {
+function mesureMal(m: { type?: string; neufs?: boolean; vague?: number; but?: number; region?: number; regions?: number[] } | undefined): { but: number; mesure: (e: EtatObjectif) => number } | undefined {
   const but = m?.but ?? 1, l = m?.regions ?? [], jusqu = (n: number, f: (e: NonNullable<EtatObjectif["mal"]>) => number) => ({ but: n, mesure: (e: EtatObjectif) => (e.mal ? Math.min(n, f(e.mal)) : 0) });
   switch (m?.type) {
     case "sains": return jusqu(but, (x) => x.sains);
-    case "remedes": return jusqu(but, (x) => x.produits);
+    case "remedes": return jusqu(but, (x) => (m.neufs ? x.neufs ?? 0 : x.produits));
     case "cueillettes": return jusqu(but, (x) => x.cueillettes);
     case "soigner_villages": return jusqu(l.length, (x) => l.filter((r) => x.soignee(r)).length);
     // une région rechutée que le joueur a brûlée ne compte plus parmi les malades
@@ -211,6 +220,12 @@ function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: 
   if (m?.type === "marche") return { but: 1, mesure: (e) => (e.marche?.finie ? 1 : 0) };
   if (m?.type === "feux") { const but = m.but ?? 2; return { but, mesure: (e) => (e.feux && feuxFinis(e.feux, but) ? but : e.feux?.arretees ?? 0) }; }
   if (m?.type === "premier_malade") return { but: 1, mesure: (e) => (e.malade?.trouve ? 1 : 0), encore: (e) => (!e.malade || e.malade.trouve ? null : e.malade.entendus.length ? "Chercher la région qui convient aux indices" : "Envoyer l'escouade chez un témoin") };
+  if (m?.type === "partage") { const but = (m as { hameaux?: unknown[] }).hameaux?.length ?? 3; return { but, mesure: (e) => Math.min(but, e.hameauxVus ?? 0), encore: () => "Envoyer l'escouade dans chaque hameau pour y donner des sacs" }; }
+  if (m?.type === "deplacer") return { but: DEPLACER.garde, reste: true, mesure: (e) => (e.village?.finie ? DEPLACER.garde : Math.min(DEPLACER.garde - 1, Math.floor(e.village?.garde ?? 0))), encore: (e) => (e.village?.vers === undefined ? "Choisir la région où installer le village" : e.village.arrive ? null : "Le village est en route") };
+  if (m?.type === "cloche") { const but = m.but ?? 3; return { but, mesure: (e) => Math.min(but, e.famillesTrouvees ?? 0) }; }
+  if (m?.type === "lepreux") { const but = m.but ?? 3; return { but, mesure: (e) => Math.min(but, e.lepreux?.soignees ?? 0), encore: (e) => (!e.lepreux ? "Les lépreux arrivent" : e.lepreux.menaces ? "Placer une escouade dans la région méfiante" : e.lepreux.aEnvoyer ? "Toucher une région malade pour y envoyer un groupe" : "Les lépreux sont au travail") }; }
+  if (m?.type === "foule") return { but: 1, mesure: (e) => (e.foule?.finie ? 1 : 0), encore: () => "Placer une escouade dans la région où va la foule" };
+  if (m?.type === "camp_nuit") return { but: 1, mesure: (e) => (e.nuitCharrettes?.finie ? 1 : 0), encore: (e) => (e.nuitCharrettes?.perdu ? "D'autres charrettes arrivent du grenier" : e.nuitCharrettes?.pille ? "Chasser la bande qui pille les charrettes" : e.nuitCharrettes?.venue ? null : "Placer l'escouade avec les charrettes avant la lune rouge") };
   if (m?.type === "recolte") { const but = m.but ?? 9; return { but, mesure: (e) => Math.min(but, e.racine4?.racines ?? 0), encore: () => "Attendre la prochaine nuit, et battre les squelettes réveillés" }; }
   if (m?.type === "routes_mal") { const but = m.but ?? 40; return { but, reste: true, mesure: (e) => Math.min(but, e.racine4?.joursRoutes ?? 0) }; }
   if (m?.type === "sacrifice") return { but: 1, mesure: (e) => (e.racine4?.plantee ? 1 : 0), encore: (e) => (e.racine4?.enCours ? "La corruption gagne la région" : e.racine4?.resteGarde !== undefined ? "Garder la jeune racine sans ennemi sur sa région" : e.racine4?.rendue !== undefined ? "Bâtir une Herboristerie sur la région perdue" : "Choisir la région à perdre") };

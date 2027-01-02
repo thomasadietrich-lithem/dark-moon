@@ -5,6 +5,8 @@
  */
 import { etatSeul } from "./etat_roue";
 import { manques } from "../core/manque";
+import type { Gain } from "../core/apercu";
+import { ecrireGains } from "./gains_roue";
 import { marquerBouton, marquerPrix } from "./prixvivants";
 import { modeTelephone } from "./ecran";
 import { tr } from "../i18n/i18n";
@@ -59,7 +61,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; /** Titre du ruban, quand le nom sous la pastille est plus court. */ titre?: string; /** D381 : points sous la pastille, pleins (ce qu'on a) puis vides (ce qu'on peut encore lever). */ points?: { a: number; n: number }; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Prix en remèdes : demandés, possédés (campagne 2). */ remedes?: { n: number; a: number }; /** D334 : ce geste ne se paie pas en ressources, on n'écrit pas « Gratuit » (« Brûler »). */ sansPrix?: boolean; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean; /** Annexion refusée : case non reliée à la citadelle (chaîne brisée et texte sous le bouton). */ isole?: boolean; /** D254 : œil rouge et ce texte sous le bouton (revendiquer réveille une bande voisine). */ reveil?: string; /** C116 : passage à l'âge suivant. */ passage?: boolean; /** D453 : la roue s'ouvre avec le ruban de ce choix déjà déplié. */ deplie?: boolean }
+export interface Choix { picto: string; nom: string; /** Titre du ruban, quand le nom sous la pastille est plus court. */ titre?: string; /** D381 : points sous la pastille, pleins (ce qu'on a) puis vides (ce qu'on peut encore lever). */ points?: { a: number; n: number }; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Prix en remèdes : demandés, possédés (campagne 2). */ remedes?: { n: number; a: number }; /** D334 : ce geste ne se paie pas en ressources, on n'écrit pas « Gratuit » (« Brûler »). */ sansPrix?: boolean; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean; /** Annexion refusée : case non reliée à la citadelle (chaîne brisée et texte sous le bouton). */ isole?: boolean; /** D254 : œil rouge et ce texte sous le bouton (revendiquer réveille une bande voisine). */ reveil?: string; /** C116 : passage à l'âge suivant. */ passage?: boolean; /** D453 : la roue s'ouvre avec le ruban de ce choix déjà déplié. */ deplie?: boolean; /** D466 : ce que le chantier change, chiffré (remplace les flèches et le mot). */ gains?: Gain[] }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -87,6 +89,14 @@ const PASTILLES_PETITES = ["i.dm", "i.mt"].join(",");
 
 export class MenuCirculaire {
   private root = document.createElement("div");
+  /** D466 : nom et état de la région, écrits au centre de la roue. */
+  centre: (() => { titre: string; etat: string } | null) | null = null;
+  private prixRuban: Prix | null = null;
+  /** D466 : le prix du choix dont le ruban est ouvert, et la place que ce ruban prend à l'écran. */
+  prixOuvert(): { prix: Prix; boite: DOMRect } | null {
+    const f = this.ouvert && this.prixRuban ? this.root.querySelector(".fi.rb") : null;
+    return f ? { prix: this.prixRuban!, boite: f.getBoundingClientRect() } : null;
+  }
   ouvert = false;
   /** Appelé quand le menu se ferme (pour désélectionner la case). */
   quandFerme: () => void = () => {};
@@ -101,6 +111,14 @@ export class MenuCirculaire {
       .rad .fi.gris button,.rad .fi.gris .px{opacity:.4!important;filter:grayscale(1)}
       .rad{position:fixed;inset:0;z-index:15;display:none;font-family:Georgia,serif;color:#f2ecdc}
       .rad.on{display:block}
+      .rad .cen{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;padding:12px 6px;border-radius:30px;text-align:center;font-size:12px;line-height:1.25;pointer-events:none;text-shadow:0 1px 2px #000;background:radial-gradient(closest-side,rgba(10,9,20,.9) 55%,rgba(10,9,20,0))}
+      .rad .cen b{display:block;font-weight:normal;font-size:13px;color:#ffd678}
+      .rad .gns{display:inline-flex;align-items:center;gap:10px}
+      .rad .gns span{display:inline-flex;align-items:center;gap:3px}
+      .rad .gns i{font-style:normal;opacity:.8}
+      .rad .gns b{font-weight:600;font-size:14px}
+      .rad .fi.serre .u,.rad .fi.serre .fl{display:none}
+      .rad .gns svg{width:12px;height:10px}
       .rad .roue{position:absolute;box-sizing:border-box;border-radius:50%;pointer-events:none;border-style:solid;border-color:rgba(18,14,30,.42);box-shadow:0 0 0 1px rgba(255,214,120,.28),inset 0 0 0 1px rgba(255,214,120,.28),0 4px 18px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.55) rotate(-40deg);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .25s}
       .rad .roue.arc{border:0;box-shadow:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
       .rad .roue.arc svg{display:block;overflow:visible}
@@ -524,6 +542,7 @@ export class MenuCirculaire {
       items.push(b);
       this.root.appendChild(b);
     });
+    this.ecrireCentre(sx, sy, R - Math.round(33 * k));
     this.ouvert = true;
     // D259 (Thomas, 2026-12-28 17 h 37 : « Essaie de ne rendre transparente que celle qui serait en collision ») :
     // une pastille de recherche ou de construction qui couvre un mot (titre de la moitié, nom d'un choix) s'efface à moitié
@@ -773,13 +792,16 @@ export class MenuCirculaire {
         l2.appendChild(m);
       }
     } else {
-      let effet = c.detail;
-      if (!effet && c.detailHtml) {
+      let effet = c.gains?.length ? "" : c.detail;
+      if (c.gains?.length) l2.append(ecrireGains(c.gains));
+      else if (!effet && c.detailHtml) {
         const t = document.createElement("div");
         t.innerHTML = c.detailHtml;
         effet = (t.querySelector(".ie") ?? t).textContent ?? "";
       }
-      for (const f of c.fleches ?? []) {
+      // D466 : une flèche ne reste que pour ce que les chiffres ne disent pas (la nourriture des Maisons)
+      const fleches = (c.fleches ?? []).filter((f) => !c.gains?.some((g) => PICTO_STOCK[g.stock] === f.picto));
+      for (const f of fleches) {
         const s = document.createElement("span");
         s.className = f.haut ? "fl up" : "fl down";
         s.append(dessin(f.picto, 24, 1, "couleur"));
@@ -788,11 +810,11 @@ export class MenuCirculaire {
           : '<svg viewBox="0 0 10 12"><path d="M5 11 L9.5 5 H6.6 V1 H3.4 V5 H0.5 Z" fill="#ff7a66"/></svg>');
         l2.append(s);
       }
-      if (c.fleches?.length) {
+      if (!c.gains?.length && fleches.length) {
         const t = document.createElement("span");
         t.textContent = effet;
         l2.append(t);
-      } else l2.textContent = effet;
+      } else if (!c.gains?.length) l2.textContent = effet;
       // D430 (Thomas, 31/12 : « retire toujours les durées des menus ») : jamais de durée ici ; la jauge sur la carte suffit
     }
     txt.append(l1, l2);
@@ -822,7 +844,11 @@ export class MenuCirculaire {
     // largeur : du centre de la pastille jusqu'au bouton, plus la queue d'aronde
     corps.style.paddingLeft = droite ? `${bord}px` : "18px";
     corps.style.paddingRight = droite ? "18px" : `${bord}px`;
-    const w = corps.offsetWidth;
+    let w = corps.offsetWidth;
+    if (force !== undefined && (droite ? cx + w > window.innerWidth - 6 : cx - w < 6)) {
+      f.classList.add("serre"); // ni d'un côté ni de l'autre : les chiffres seuls
+      w = corps.offsetWidth;
+    }
     f.style.top = `${cy - d / 2}px`;
     f.style.height = `${d}px`;
     f.style.width = `${w}px`;
@@ -843,6 +869,23 @@ export class MenuCirculaire {
     }
     // la pastille choisie reste par-dessus
     b.classList.add("sel");
+    const payant = !c.age && !c.bloque && STOCKS.some((k) => (c.prix[k] ?? 0) > 0);
+    this.prixRuban = payant ? c.prix : null;
+    const cen = this.root.querySelector<HTMLElement>(".cen"), rc = cen?.getBoundingClientRect(), rf = f.getBoundingClientRect();
+    if (cen && rc) cen.style.visibility = rf.left < rc.right && rf.right > rc.left && rf.top < rc.bottom && rf.bottom > rc.top ? "hidden" : "";
+  }
+
+  /** D466 : le nom de la région et son état, au centre, si le trou de la roue est assez large. */
+  private ecrireCentre(sx: number, sy: number, dedans: number): void {
+    const c = this.centre?.();
+    if (!c || dedans < 46) return;
+    const d = document.createElement("div");
+    d.className = "cen";
+    d.style.cssText = `left:${sx}px;top:${sy}px;width:${Math.round(2 * dedans - 14)}px`;
+    const t = document.createElement("b");
+    t.textContent = c.titre;
+    d.append(t, c.etat);
+    this.root.appendChild(d);
   }
 
   /** Appelé quand on touche hors des bulles (coordonnées écran), après la fermeture. */

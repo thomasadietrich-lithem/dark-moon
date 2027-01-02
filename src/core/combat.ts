@@ -303,6 +303,11 @@ export class Bataille {
     return b;
   }
 
+  /** D444 : la région qu'une bande retranchée encore en vie tient, même quand elle en est sortie. */
+  repaire(id: number): boolean {
+    return this.bandes.some((b) => b.pv > 0 && b.retranchee === id);
+  }
+
   /** Audit 0.0.347 : ajoute `cranes` crânes à une bande existante (5 au plus), avec ses points de vie. */
   /** D421 : les vieilles bandes faibles au repos grossissent jusqu'à `niveau` crânes. Rend le nombre de bandes touchées. */
   rajeunir(jour: number, niveau: number, apresJours: number, exclues: Set<number>): number {
@@ -627,9 +632,14 @@ export class Bataille {
         continue;
       }
       let pas: number | null = null;
+      // D468 : plusieurs assauts à la fois sous la Lune Noire : un chemin qui évite les régions déjà attaquées, choisi de la
+      // même façon à chaque pas ; sinon la bande attendait derrière une autre, ou allait et venait entre deux régions
+      const pris = (x: number): boolean => occupee(x, b);
+      const libreANous = (): number | null => (b.assaut ? this.versCible(b.tuile, carte, (a) => carte.possede(a) && !pris(a), pris) : null);
       if (b.but === "citadelle") {
         if (b.tuile === carte.citadelle) continue;
-        pas = this.versCible(b.tuile, carte, (a) => a === carte.citadelle);
+        if (b.assaut && !pris(carte.citadelle)) pas = this.versCible(b.tuile, carte, (a) => a === carte.citadelle, pris);
+        pas ??= libreANous() ?? this.versCible(b.tuile, carte, (a) => a === carte.citadelle);
       } else if (b.but === "annexer") {
         // C395 (s03 rév. 27) : la bande gagne sa case (cible, sinon celle où elle sort) et l'annexe, puis y reste
         const c = b.cible ?? b.tuile;
@@ -651,7 +661,7 @@ export class Bataille {
         b.repos = jour + STATS_FAMILLE[b.famille].marche + 3 + rng.next() * 6;
       } else {
         if (carte.possede(b.tuile) && !eau(b.tuile)) continue;
-        pas = this.versCible(b.tuile, carte, (a) => carte.possede(a));
+        pas = libreANous() ?? this.versCible(b.tuile, carte, (a) => carte.possede(a));
       }
       // C460 : une seule bande par case (sauf autour de la citadelle) ; elle attend que la case se libère
       // C549 (fil MODE LIBRE, 2026-12-22) : bloquée 3 jours, elle cherche un détour qui évite les cases tenues ; sans

@@ -193,6 +193,8 @@ export class Controle {
       if (B.combatSur(b.tuile)) s.combat = true;
       // l'escouade provocatrice a quitté la région où la bande venait : pas de combat, et ce n'est pas un défaut
       const vise = (s as { vise?: number }).vise ??= b.ordre ?? b.vers;
+      // D469 : une autre bande est venue se battre contre cette escouade avant elle (D367, une seule à la fois) : pas un défaut
+      if (vise !== undefined && B.combatSur(vise)) s.combat = true;
       if (vise !== undefined && !(this.p.jeu().escouades as { tuile: number; vers?: number }[]).some((e) => e.tuile === vise && e.vers === undefined)) s.combat = true;
       // 27/12 : une bande à deux pas de l'escouade (pas annoncé ailleurs) met environ 25 jours (morts-vivants) : 30 jours
       if (!s.combat && b.pv > 0 && jour - s.jour > 30) {
@@ -338,7 +340,8 @@ export class Controle {
     }
     for (const k of [...this.horsSujet.keys()]) if (!vus.has(k)) this.horsSujet.delete(k);
     // rien ne bouge : normal quand le geste est fait (recherche, chantier, escouade en route ou déjà au combat, ennemi pas encore là)
-    const attente = !!this.p.arbre()?.enCours || jeu.chantiers.length > 0 || jeu.escouades.some((x) => x.vers !== undefined) || e.eclaireurEnRoute || !e.taxePrete || (jeu.escouades.length > 0 && !e.bandes.length) || jeu.escouades.some((x) => e.bandes.includes(x.tuile)) || a.bloque;
+    // les deux ponts gardés : les jours se comptent, même si une bande attaque ailleurs
+    const attente = (m.type === "tenir_ponts" && !e.pontsVides?.length) || (m.type === "lepreux" && (!jeu.lepreux || jeu.lepreux.groupes.some((g) => g.region !== undefined))) || !!this.p.arbre()?.enCours || jeu.chantiers.length > 0 || jeu.escouades.some((x) => x.vers !== undefined) || e.eclaireurEnRoute || !e.taxePrete || (jeu.escouades.length > 0 && !e.bandes.length) || jeu.escouades.some((x) => e.bandes.includes(x.tuile)) || a.bloque;
     // la bande que vise l'objectif n'est pas encore arrivée : d'autres bandes rôdent, mais il n'y a qu'à l'attendre
     const aVenir = m.type === "attaque_detruite" && !!m.attaque && e.bande(m.attaque) === undefined;
     if (aVenir || attente || a.cases.length || a.boutons.length || this.montree !== null) { this.muet = null; return; }

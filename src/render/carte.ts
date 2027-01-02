@@ -55,6 +55,7 @@ import "./pictos_extra";
 import { Meteo } from "./meteo";
 import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
 import { REGARD } from "../data/regard";
+import { relierRive } from "./rive";
 
 /** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
@@ -714,6 +715,14 @@ export class AnimatedMap {
     const x = Math.round(mx), y = Math.round(my);
     return x >= 0 && y >= 0 && x < MW && y < MH && this.fosses![y * MW + x] === 1;
   }
+  /** Ce trajet passe-t-il sur le tablier d'un pont ? */
+  passePont(pts: [number, number][]): boolean {
+    return pts.slice(1).some(([x, y], i) => {
+      const [a, b] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(x - a, y - b) / 6));
+      for (let k = 0; k <= n; k++) { const X = a + ((x - a) * k) / n, Y = b + ((y - b) * k) / n; if (this.sousPont(X, Y)) return true; }
+      return false;
+    });
+  }
   surEau(mx: number, my: number): boolean {
     const x = Math.round(mx), y = Math.round(my);
     if (!this.eau || x < 0 || y < 0 || x >= MW || y >= MH) return false;
@@ -1301,8 +1310,7 @@ export class AnimatedMap {
       for (const k of bord) ok[k] = 0;
     }
     const start = Math.round(y0 / S) * GW + Math.round(x0 / S), goal = Math.round(y1 / S) * GW + Math.round(x1 / S);
-    ok[start] = 1;
-    ok[goal] = 1;
+    for (const m of [start, goal]) relierRive(ok, GW, m);
     const dist = new Float32Array(GW * GH).fill(Infinity), prev = new Int32Array(GW * GH).fill(-1);
     // tas binaire minimal
     const heap: number[] = [], hk: number[] = [];
@@ -3667,7 +3675,8 @@ export class AnimatedMap {
       const bat = this.batiments.get(f.id);
       const res = f.ressource ?? null;
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? res ?? (f.ressource ? "aucune" : "friche")), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) ? "" : bat?.picto === "citadelle" ? (this.sousRoue ? "" : tr("Citadelle")) : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
+      // D466 : sous la roue ouverte, le nom s'écrit au centre de la roue, pas à côté
+      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) || (this.sousRoue && this.statuts.get(f.id) === "possede") ? "" : bat?.picto === "citadelle" ? (this.sousRoue ? "" : tr("Citadelle")) : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";
