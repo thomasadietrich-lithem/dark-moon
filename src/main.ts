@@ -142,6 +142,7 @@ import { croixJauge, dessinerJauge } from "./render/jauges";
 import { armesGardees } from "./core/armes";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
+import { quitteLac } from "./render/rive";
 import { placesDeuxBandes, placesPlusieurs } from "./render/deux_bandes";
 import { EntreesMelee, departCamp, eauSurLigne, type Chemin } from "./render/entree_melee";
 import { rangRecherche } from "./core/rangs";
@@ -162,7 +163,7 @@ import { detectPlatform, Telemetry } from "./telemetry/telemetry";
 import { MesurePerf, appareilPerf, batteriePerf } from "./telemetry/perf";
 import { MW, MH } from "./ui/camera";
 import { fermeturesActives, type FermetureJusqua } from "./sim/fermetures";
-import { choisirFront, foyersActifs, majFoyers, secteur, tirerFoyer, type CaseFront, type Foyer } from "./sim/foyers";
+import { aInfester, choisirFront, foyersActifs, majFoyers, secteur, tirerFoyer, type CaseFront, type Foyer } from "./sim/foyers";
 import { batirCalendrier, prochaine as prochaineMetteur, graineTexte, etiquette as etiquettePartie, reglagesDe, type Saison as SaisonMetteur } from "./sim/metteur";
 import { CUEILLETTE } from "./data/maladie";
 
@@ -4975,11 +4976,11 @@ function infesterObjectif(): void {
   const m = OBJECTIFS[jeu.objectif]?.guide;
   if (m?.type === "purifier" && foyersEnJeu()) for (const r of m.regions ?? []) {
     if (map.fermees.has(r)) continue;
-    if (!faites.has(r) && !foyerSur(r)) ouvrirChemin(r);
+    const quoi = aInfester(faites.has(r), map.statuts.get(r), foyerSur(r));
+    if (quoi === "infester") ouvrirChemin(r);
     if (map.hidden.has(r)) map.setHidden(r, false);
-    if (faites.has(r) || foyerSur(r)) continue;
-    if (map.statuts.get(r) === "possede") faites.add(r);
-    else foyers.push({ tuile: r, force: 1, depuis: horloge.jour });
+    if (quoi === "infester") foyers.push({ tuile: r, force: 1, depuis: horloge.jour });
+    else if (quoi === "faite") { faites.add(r); const f = foyerSur(r); if (f) { f.eteint = true; f.gardiens = undefined; } }
   }
   if (faites.size !== avant) jeu.purifiees = [...faites];
 }
@@ -8247,8 +8248,13 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     routeVue.set(b.id, route);
     // D446 (contrôle 0.0.475, mission 8) : deux bandes dans une même région, l'une annonce son départ : elle aussi se met
     // de côté, à allure de marche, au lieu de garder la place où l'autre vient se ranger
-    const pose = reposBandes.get(b.id);
-    if (pose && b.vers !== undefined && b.depart !== undefined && jour < b.depart && passage.has(b.tuile) && (parCase.get(b.tuile)?.length ?? 0) > 1) {
+    let pose = reposBandes.get(b.id);
+    // D469 : au dégel, une bande qui annonce son départ depuis la glace reparaît sur la rive ; l'hiver, elle la rejoint à pied
+    if (pose && b.vers !== undefined && faite(b) < 0.1 && quitteLac(pose, pose, map.gele, (u, v) => map.surEau(u, v))) {
+      reposBandes.set(b.id, pose = place(b, b.tuile));
+      fonduBandes.set(b.id, 0); fonduT.set(b.id, t);
+    }
+    if (pose && b.vers !== undefined && b.depart !== undefined && jour < b.depart && (map.surEau(pose[0], pose[1]) || (passage.has(b.tuile) && (parCase.get(b.tuile)?.length ?? 0) > 1))) {
       const but = place(b, b.tuile), dist = Math.hypot(but[0] - pose[0], but[1] - pose[1]);
       if (dist > 0.5 && dist <= GLISSE_MAX) {
         const k = Math.min(1, (djGlisse * 25 + dtGlisse * 6) / dist);
@@ -8264,6 +8270,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       // cachée jusqu'à une région visible ; à l'arrivée, elle glissait depuis sa dernière place vue, à 800 px, pendant plus
       // d'un mois. Le glissement ne sert qu'à changer de place dans la région : au-delà, elle apparaît sur place en fondu.
       if (avant && Math.hypot(avant[0] - x, avant[1] - y) > GLISSE_MAX) glisseE.delete(b.id);
+      else if (avant && quitteLac(avant, [x, y], map.gele, (u, v) => map.surEau(u, v))) { fonduBandes.set(b.id, 0); fonduT.set(b.id, t); } // D469
       else if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
         // C535 : à allure de marche (25 px par jour de jeu), plus jamais un saut en 0,2 s
         const dist = Math.hypot(x - avant[0], y - avant[1]);
