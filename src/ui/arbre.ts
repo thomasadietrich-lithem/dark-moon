@@ -5,6 +5,8 @@
  * Fenêtre au style des widgets, large (du bord gauche des widgets à la roue crantée), ressources visibles en haut,
  * défilement vertical. Le temps se met en pause pendant la lecture.
  */
+import { CSS_PORTEE, cartesPortee, lotPortee, phraseLigne } from "./a_portee";
+import type { GainLigne } from "../core/apercu";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { marquerBouton, marquerPrix } from "./prixvivants";
 import { modeTelephone, zonesSures } from "./ecran";
@@ -48,6 +50,8 @@ export interface LienArbre {
   cases?(): number;
   /** Le chapitre a la maladie (campagne 2) : l'arbre montre l'Herboristerie. */
   maladie?(): boolean;
+  /** D460 F : ce que toute la ligne gagne avec cette recherche (niveaux II et III des bâtiments de production). */
+  gainLigne?(t: Techno): GainLigne | null;
 }
 
 /**
@@ -71,7 +75,6 @@ export class ArbreTechno {
   /** C331 (Thomas, 2026-12-20, carte : « Oui, payer au démarrage ») : recherches en file d'attente (2 au plus derrière celle
    *  en cours). Chacune se paie quand elle démarre ; s'il manque des ressources, la file attend. */
   file: string[] = [];
-  private fileEl = document.createElement("div");
   /** C373 : en jeu, la recherche en cours et la file, en carrés empilés à côté du bouton Domaine. */
   private pile = document.createElement("div");
   private pileOuverte = false;
@@ -100,13 +103,6 @@ export class ArbreTechno {
       .arb .w{background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.35);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       .arb .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:52px;box-sizing:border-box}
       .arb .hd h2{font-size:22px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em}
-      .arb .fq{display:flex;gap:6px;align-items:center;font-size:13px}
-      .arb .fq:empty{display:none}
-      .arb .fq .ch{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:14px;background:rgba(10,8,18,.55);border:1px solid rgba(255,214,120,.6)}
-      .arb .fq .ch b{color:#ffd678}
-      .arb .fq .ch .jg{display:inline-block;width:54px;height:6px;border-radius:3px;background:#333;overflow:hidden}
-      .arb .fq .ch .jg i{display:block;height:6px;background:#ffd678}
-      .arb .fq .ch button{padding:0 2px!important;border:0!important;background:none!important;font-size:13px;opacity:.8;min-width:0}
       .arb button{font:inherit;color:inherit;background:rgba(255,214,120,.06);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:8px 16px;cursor:pointer;font-size:16px}
       .arb button:hover:not(:disabled){background:rgba(255,214,120,.16)}
       .arb button.on{background:rgba(255,214,120,.28);border-color:#ffd678}
@@ -195,7 +191,7 @@ export class ArbreTechno {
       .arb .fl{gap:8px}.arb .fl .it{padding:6px 8px;box-sizing:border-box;min-height:58px}.arb .fl .it > canvas{width:34px!important;height:34px!important}
       }
       @media (max-height:380px){.arb .fi{gap:3px}.arb .fi hr{display:none}}
-      @media (max-height:520px) and (max-width:760px){.arb .fi{width:158px}.arb th{font-size:12px;letter-spacing:.02em}}`;
+      @media (max-height:520px) and (max-width:760px){.arb .fi{width:158px}.arb th{font-size:12px;letter-spacing:.02em}}${CSS_PORTEE}`;
     document.head.appendChild(css);
     this.root.className = "arb";
     const hd = document.createElement("div");
@@ -215,8 +211,6 @@ export class ArbreTechno {
       this.onglets.push(b);
       hd.appendChild(b);
     }
-    this.fileEl.className = "fq";
-    // C373 : la file ne se lit plus en petit dans l'en-tête, mais en grand à droite (et en jeu sous Domaine)
     const close = document.createElement("button");
     close.textContent = "✕";
     close.title = tr("Fermer");
@@ -305,41 +299,6 @@ export class ArbreTechno {
     this.file.push(t.id);
     if (this.ouvert) this.render();
     return true;
-  }
-
-  private renderFile(): void {
-    this.fileEl.replaceChildren();
-    if (!this.enCours && !this.file.length) return;
-    const lab = document.createElement("span");
-    lab.textContent = tr("File :");
-    lab.style.opacity = "0.8";
-    this.fileEl.appendChild(lab);
-    const ids = [...(this.enCours ? [this.enCours.id] : []), ...this.file];
-    ids.forEach((id, i) => {
-      const t = TECHNOS.find((x) => x.id === id);
-      if (!t) return;
-      const ch = document.createElement("span");
-      ch.className = "ch";
-      ch.title = nomT(t);
-      const n = document.createElement("b");
-      n.textContent = String(i + 1);
-      ch.append(n, icone(t.picto, 22, "couleur"));
-      if (i === 0 && this.enCours) {
-        const jg = document.createElement("span");
-        jg.className = "jg";
-        const f = document.createElement("i");
-        f.style.width = `${Math.round((this.progres(this.horloge.jour) ?? 0) * 100)}%`;
-        jg.appendChild(f);
-        ch.appendChild(jg);
-      } else {
-        const x = document.createElement("button");
-        x.textContent = "✕";
-        x.title = tr("Retirer de la file");
-        x.onclick = (e) => { e.stopPropagation(); this.file = this.file.filter((k) => k !== id); this.render(); };
-        ch.appendChild(x);
-      }
-      this.fileEl.appendChild(ch);
-    });
   }
 
   /**
@@ -525,8 +484,11 @@ export class ArbreTechno {
     return d;
   }
 
+  private lignesVues(): Ligne[] {
+    return LIGNES.filter((l) => l.onglet === this.onglet && (!l.maladie || this.lien.maladie?.()));
+  }
+
   private render(): void {
-    this.renderFile();
     this.onglets.forEach((b, i) => {
       b.classList.toggle("on", ONGLETS[i] === this.onglet);
       // onglet entièrement bloqué dans la mission : grisé (on peut encore le regarder)
@@ -544,7 +506,7 @@ export class ArbreTechno {
       hr.appendChild(th);
     }
     tab.appendChild(hr);
-    const lignes = LIGNES.filter((l) => l.onglet === this.onglet && (!l.maladie || this.lien.maladie?.()));
+    const lignes = this.lignesVues();
     // ordre : chaque ligne suivie des lignes qui en dépendent
     const ordre: Ligne[] = [];
     const poser = (l: Ligne): void => {
@@ -587,6 +549,11 @@ export class ArbreTechno {
     this.renderFiche();
   }
 
+  /** Payable et possible maintenant, ni lancée ni en file. */
+  private aPortee(t: Techno): boolean {
+    return this.etat(t) === "dis" && !this.prevue(t) && STOCKS.every((k) => (this.prixDe(t)[k] ?? 0) <= this.lien.stocks()[k]);
+  }
+
   private pastille(t: Techno): HTMLButtonElement {
     const e = this.etat(t);
     const b = document.createElement("button");
@@ -610,6 +577,7 @@ export class ArbreTechno {
     }
     // C377 : « trop cher » (disponible mais pas les moyens) ne se confond plus avec « inaccessible » (raturé)
     if (e === "dis" && this.enCours?.id !== t.id && !STOCKS.every((k) => (this.prixDe(t)[k] ?? 0) <= this.lien.stocks()[k])) b.classList.add("cher");
+    else if (this.aPortee(t)) b.classList.add("por");
     b.append(rd, this.prixEl(this.prixDe(t), 16, t.ligne === "age" ? this.casesPour(t.age) : 0));
     // ce qu'un âge ouvre n'est plus sous le bouton (frise trop chargée) mais dans la fiche à droite (Thomas, 2026-12-17 20 h 33)
     b.onclick = () => {
@@ -631,7 +599,7 @@ export class ArbreTechno {
   }
 
   /** C373 : la file d'attente en grand dans la colonne de droite : en cours (jauge, jours), puis les suivantes (✕). */
-  private fileGrande(): HTMLElement {
+  private fileGrande(places: number): HTMLElement {
     const d = document.createElement("div");
     d.className = "fl";
     const tt = document.createElement("div");
@@ -639,7 +607,7 @@ export class ArbreTechno {
     tt.textContent = tr("File d'attente");
     d.appendChild(tt);
     const ids = [...(this.enCours ? [this.enCours.id] : []), ...this.file];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < places; i++) {
       const it = document.createElement("div");
       const t = TECHNOS.find((x) => x.id === ids[i]);
       if (!t) {
@@ -685,7 +653,13 @@ export class ArbreTechno {
     const t = this.choisi;
     // C373 (Thomas, 2026-12-20 15 h 47) : plus de texte d'aide ici ; sans pastille choisie, la file d'attente en grand
     if (!t) {
-      f.appendChild(this.fileGrande());
+      // D460 F (Thomas, 2027-01-02) : d'abord ce qu'on peut lancer tout de suite, puis la file
+      const pleine = !!this.enCours && this.file.length >= 2;
+      const vues = this.lignesVues().map((l) => l.id);
+      const nFile = (this.enCours ? 1 : 0) + this.file.length;
+      const lot = pleine ? [] : lotPortee(TECHNOS.filter((x) => x.onglet === this.onglet && vues.includes(x.ligne) && this.aPortee(x)), (x) => this.lien.gainLigne?.(x) ?? null, 4 - Math.max(1, nFile));
+      if (lot.length) f.appendChild(cartesPortee(lot, { icone, nom: nomT, prix: (x) => this.prixEl(this.prixDe(x), 15, x.ligne === "age" ? this.casesPour(x.age) : 0), choisir: (x) => { this.choisi = x; this.render(); } }));
+      f.appendChild(this.fileGrande(lot.length ? Math.max(1, nFile) : 3));
       return;
     }
     const h = document.createElement("h3");
@@ -737,6 +711,8 @@ export class ArbreTechno {
     ta.className = "tt";
     ta.textContent = tr("Apporte");
     f.append(ta, p);
+    const gl = e === "acq" ? null : this.lien.gainLigne?.(t);
+    if (gl?.nb) f.appendChild(phraseLigne(gl, icone));
     if (t.ligne === "age" && DEBLOQUE_AGE[t.age]?.length) {
       const d = document.createElement("div");
       d.className = "debf";

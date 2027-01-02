@@ -28,7 +28,9 @@ import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
 import { BIOME_NOM, RESSOURCE_NOM, type Statut } from "./data/carte";
-import { apercuChantier } from "./core/apercu";
+import { apercuChantier, apercuLigne } from "./core/apercu";
+import { analyserDefaite } from "./core/conseil_defaite";
+import { dangersEnCours } from "./core/dangers";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
 import { versionLibre } from "./data/scenarios/influence_libre";
 /** Fiche d'influence à afficher : sans personnage de la campagne en partie libre (fil ÉVÉNEMENTS, 2026-12-22). */
@@ -94,7 +96,7 @@ import { secretDe } from "./world/secrets";
 import { TOUCHER_SECRET, dessinerSecret, posSecret } from "./ui/pastille_secret";
 import { regionEvenement, type RegionTenue } from "./core/lieu_evenement";
 import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "./core/lieux";
-import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
+import { caseCible, gesteCampagne, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
 import { guider, mesureDe, viserBande, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
@@ -144,6 +146,7 @@ import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
 import { cadrePeint, centrePeint, centrerGroupe, fumeesRuine, peintEn, peintureCase, peintureCitadelle, peintureRuine, viderCachesBatiments } from "./render/batiments";
 import { controleLieux } from "./render/lieux";
+import { REFUS_S, SURPRISE_BOITE, SURPRISE_S, dessinerRefusDit, dessinerSurprise } from "./render/signes";
 import { dessinerFeuxPeur } from "./render/feux_peur";
 import { FEUX_PEUR } from "./data/feux_peur";
 import type { Chantier, Escouade } from "./core/jeu";
@@ -927,11 +930,25 @@ function boucleRepos(id: number, tuile: number, x: number, y: number): { pts: [n
 const BULLES_TOAST = false;
 let toastEl: HTMLDivElement | null = null;
 let toastFin = 0;
+/** D460, n° 1 (Thomas, 2027-01-02 : « Oui, les trois ») : la raison d'un refus s'écrit près du doigt, 2,5 secondes. */
+let refusDit: { texte: string; x: number; y: number; t0: number } | null = null;
+/** Dernier toucher sur la carte (coordonnées de carte). */
+let doigt: [number, number] = [0, 0];
+function montrerRefus(g: CanvasRenderingContext2D): void {
+  if (!refusDit) return;
+  const age = performance.now() / 1000 - refusDit.t0;
+  if (age > REFUS_S) { refusDit = null; return; }
+  const ecus = jeu.escouades.map(ecuEcran).filter((c) => !!c);
+  dessinerRefusDit(g, refusDit.texte, ...versEcran(refusDit.x, refusDit.y), age, cam, (x, y, l, h) => ecus.some((c) => Math.abs(c[0] - x) < l + ECU_R && Math.abs(c[1] - y) < h + ECU_R));
+}
 function toast(texte: string, refusSur?: number | null): void {
   // C458 (Thomas, 2026-12-21 15 h 01) : plus de message qui surgit à l'écran ; il va dans la cloche
   journal.ajouter("info", texte);
   // audit 23/12, constat 6 : un ordre refusé laisse un signe bref sur la case (sans bulle), la raison reste dans la cloche
-  if (refusSur !== undefined && refusSur !== null) map.signalerRefus(refusSur);
+  if (refusSur !== undefined && refusSur !== null) {
+    map.signalerRefus(refusSur);
+    refusDit = { texte, x: doigt[0], y: doigt[1], t0: performance.now() / 1000 };
+  }
   if (!BULLES_TOAST) return;
   if (!toastEl) {
     toastEl = document.createElement("div");
@@ -954,6 +971,17 @@ function toast(texte: string, refusSur?: number | null): void {
 /** C502 : coordonnées de carte → écran. */
 function versEcran(mx: number, my: number): [number, number] {
   return [cam.rx + cam.rw / 2 + (mx - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (my - cam.cy) * cam.k];
+}
+
+/** D460, n° 3 (Thomas, 2027-01-02) : un écu posé en (x, y) cacherait-il un signe d'alerte ? */
+function signeCache(x: number, y: number): boolean {
+  const pris = (c: readonly (number | boolean)[], l: number, h: number) => Math.abs(x - +c[0]) < l + ECU_R && Math.abs(y - +c[1]) < h + ECU_R;
+  for (const s of surprisesVues) {
+    const f = map.fiches[s.tuile], c = f && versEcran(f.x, f.y);
+    if (c && pris([c[0], c[1] - SURPRISE_BOITE.haut], SURPRISE_BOITE.l, SURPRISE_BOITE.h)) return true;
+  }
+  if (map.citadelle < 0) return false;
+  return (!!jeu.alerteEvt && pris(posAlerte(), 26, 26)) || (jeu.mortsAlerte > 0 && pris(posDeuil(), 18, 18)) || (agePret() > 0 && pris(posAgePret(), 26, 30));
 }
 
 /** D293 : hauteur dont l'écu de chaque escouade est monté au-dessus de la pile de consommation (px d'écran). */
@@ -982,7 +1010,8 @@ function ecuEcran(e: Escouade): [number, number, boolean] | null {
   ecuLeve.set(e.id, Math.abs(h - vise) < 0.3 ? vise : h);
   sy -= h;
   const haut = cam.ry + ECU_R + 70, bas = cam.ry + cam.rh - ECU_R - 70;
-  const dessous = sy < haut;
+  // D460, n° 3 : l'écu passe aussi sous l'escouade quand il cacherait une alerte
+  const dessous = sy < haut || signeCache(sx, sy);
   if (dessous) sy = versEcran(p.x, b.y1)[1] + ECU_R + 10;
   sx = Math.min(cam.rx + cam.rw - ECU_R - 6, Math.max(cam.rx + ECU_R + 6, sx));
   sy = Math.min(bas, Math.max(haut, sy));
@@ -2122,6 +2151,8 @@ function poserCaisses(): void {
 }
 
 function jeuTap(mx: number, my: number): void {
+  doigt = [mx, my];
+  refusDit = null;
   // C219 : toucher une caisse de prospection la ramasse ; le gain monte au-dessus d'elle
   for (let i = 0; i < jeu.caisses.length; i++) {
     const c = jeu.caisses[i];
@@ -3566,6 +3597,7 @@ function draw(): void {
         sonEtat = { ...sonEtat, chantiers: n, famine: fam, palier, influence: inf };
       }
       ressources.maj();
+      majDangers();
       ressources.apercu(radial?.prixOuvert() ?? null);
       // morts de faim : animation sur la population
       // C378 (Thomas, 2026-12-20 16 h 07) : voir la Peur baisser : un crâne « −N » vert monte au-dessus de la case
@@ -3652,6 +3684,8 @@ function draw(): void {
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
     dessinerAgePret(ctx, t);
+    dessinerSurprises(ctx);
+    montrerRefus(ctx);
   }
   if (imageMesuree) mesurePerf.dessin(performance.now() - t * 1000);
   requestAnimationFrame(draw);
@@ -6485,7 +6519,7 @@ function agePret(): number {
 }
 function posAgePret(): [number, number] {
   const [x, y] = posCitadelle();
-  return [x - ((jeu.alerteEvt && regionAlerte() === undefined) || jeu.famine() ? 62 : 0), y];
+  return [x - ((jeu.alerteEvt && regionAlerte() === undefined) || jeu.famine() ? 46 : 0), y];
 }
 /** Depuis quand la bulle est là (elle grandit en arrivant). */
 let bulleAgeDepuis = -1;
@@ -6497,10 +6531,13 @@ function dessinerAgePret(g: CanvasRenderingContext2D, t: number): void {
   bulleAge(g, x, y, ROMAIN[a], t, Math.min(1, 0.2 + (t - bulleAgeDepuis) / 0.35));
 }
 
+/** D460, n° 3 : taille de la stèle par rapport au losange de l'événement. */
+const DEUIL_K = 0.66;
 /** C249 : losange des morts, à droite du losange de l'événement quand les deux sont là. */
 function posDeuil(): [number, number] {
   const [x, y] = posCitadelle();
-  return [x + (jeu.alerteEvt && regionAlerte() === undefined ? 62 : 0), y];
+  // D460, n° 3 : plus petite, et rangée contre le losange de l'événement
+  return [x + (jeu.alerteEvt && regionAlerte() === undefined ? 42 : 0), y + 8];
 }
 /**
  * C249 (M3 validé par Thomas, 2026-12-19, fil PICTOS) : même losange rouge que l'événement, la stèle ronde à la place
@@ -6515,6 +6552,7 @@ function dessinerDeuil(g: CanvasRenderingContext2D, t: number): void {
   const R = 26;
   g.save();
   g.translate(x0, y);
+  g.scale(DEUIL_K, DEUIL_K);
   g.rotate(ang);
   const losange = (r: number) => { g.beginPath(); g.moveTo(0, -r); g.lineTo(r, 0); g.lineTo(0, r); g.lineTo(-r, 0); g.closePath(); };
   g.shadowColor = "rgba(0,0,0,.55)";
@@ -6535,7 +6573,9 @@ function dessinerDeuil(g: CanvasRenderingContext2D, t: number): void {
   // stèle d'environ 30 px dans un losange de 26 px (44 px pour 38 px dans la maquette)
   picto(g, "tombe", 0, 1, 30 / 2.7, 1, "couleur");
   g.rotate(-ang);
+  g.scale(1 / DEUIL_K, 1 / DEUIL_K); // le nombre garde sa taille, lisible
   if (n > 1) {
+    const bx = R * DEUIL_K - 7, by = R * DEUIL_K * 0.3;
     const s = `×${n}`;
     g.font = "bold 12px Georgia, serif";
     const w = g.measureText(s).width + 10;
@@ -6543,13 +6583,13 @@ function dessinerDeuil(g: CanvasRenderingContext2D, t: number): void {
     g.strokeStyle = "rgba(255,214,120,.6)";
     g.lineWidth = 1;
     g.beginPath();
-    g.roundRect(R - 12, R - 16, w, 17, 8);
+    g.roundRect(bx, by, w, 17, 8);
     g.fill();
     g.stroke();
     g.fillStyle = "#F4ECD6";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText(s, R - 12 + w / 2, R - 7);
+    g.fillText(s, bx + w / 2, by + 9);
   }
   g.restore();
 }
@@ -6860,42 +6900,42 @@ function alertesReserves(): { reserves: boolean; logis: boolean } {
   return { reserves: !n || n >= 2, logis: !n || n >= 2 };
 }
 
+/** D460, n° 5 : la cloche ne compte que les dangers du moment ; « Voir » mène à la région, ou à la page de la réserve. */
+function majDangers(): void {
+  const aNous = (id: number) => map.statuts.get(id) === "possede";
+  const B = jeu.bataille, gardes = (jeu.brigands?.camps ?? []).map((c) => c.garde);
+  journal.enCours(dangersEnCours({
+    citadelle: map.citadelle, famine: jeu.famine(), nourriture: jeu.stocks.nourriture,
+    hiver: dev.etat("hiver") === "cache" ? new Set<Stock>() : jeu.manqueHiver(),
+    sansAbri: alertesReserves().logis ? jeu.stocks.population - jeu.logement() : 0,
+    bandes: B.bandes.filter((b) => b.pv > 0 && !map.hidden.has(b.tuile)).map((b) => ({
+      region: b.tuile, cranes: b.cranes, chezVous: aNous(b.tuile),
+      // celles qui gardent leur place (gardien, camp, pont, sommeil) ne menacent personne tant qu'elles n'en bougent pas
+      menace: b.vers !== undefined ? aNous(b.vers) : !b.fuite && !b.dort && !b.gardien && !gardes.includes(b.id) && b.retranchee === undefined && map.voisins(b.tuile).some(aNous),
+    })),
+    feux: Object.keys(jeu.feux ?? {}).map(Number).filter(aNous),
+    infectees: Object.entries(jeu.maladie?.infectees ?? {}).filter(([id, m]) => aNous(Number(id)) && !m.cachee).map(([id]) => Number(id)),
+    isolees: (jeu.isolees ?? []).filter(aNous),
+    influence: dev.actif("influence") ? jeu.influence : null,
+    enRetard: jeu.impatience?.[OBJECTIFS[jeu.objectif]?.id ?? ""] !== undefined,
+  }).map((d) => {
+    const mots = (t: string) => tr(t).replace("{n}", String(d.n ?? "")).replace("{c}", String(d.c ?? ""));
+    const f = d.region === undefined ? undefined : map.fiches[d.region];
+    return {
+      cle: d.cle, titre: mots(d.titre), texte: mots(d.texte), picto: d.picto,
+      voir: f ? () => cam.focus(f.x, f.y, Math.max(cam.zoom, 2.2)) : d.reserve ? () => ressources?.ouvrir(d.reserve) : undefined,
+    };
+  }));
+}
+
 /** C551 : bannières « Attaque surprise » posées sur la carte (4 s). */
 const surprisesVues: { tuile: number; t0: number }[] = [];
-function dessinerSurprises(g: CanvasRenderingContext2D, px: number): void {
+function dessinerSurprises(g: CanvasRenderingContext2D): void {
   const now = performance.now();
-  for (let i = surprisesVues.length - 1; i >= 0; i--) if (now - surprisesVues[i].t0 > 4500) surprisesVues.splice(i, 1);
+  for (let i = surprisesVues.length - 1; i >= 0; i--) if (now - surprisesVues[i].t0 > SURPRISE_S * 1000) surprisesVues.splice(i, 1);
   for (const s of surprisesVues) {
     const f = map.fiches[s.tuile];
-    if (!f) continue;
-    const k = (now - s.t0) / 4500;
-    const a = k < 0.08 ? k / 0.08 : k > 0.8 ? (1 - k) / 0.2 : 1;
-    const x = f.x, y = f.y - 70 * px - (k < 0.08 ? (1 - k / 0.08) * 12 * px : 0);
-    g.save();
-    g.globalAlpha = a;
-    g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
-    // D139 (Thomas, 2026-12-26 : « enlève le x1.5 dans le texte (pas l'effet) »)
-    const t1 = tr("Attaque surprise !"), t2 = "";
-    const w1 = g.measureText(t1).width;
-    g.font = `bold ${Math.round(15 * px)}px Georgia, serif`;
-    const w2 = g.measureText(t2).width;
-    const W = w1 + w2 + 20 * px, H = 30 * px;
-    g.fillStyle = "rgba(110,16,14,0.92)";
-    g.strokeStyle = "rgba(255,190,150,0.9)";
-    g.lineWidth = 1.5 * px;
-    g.beginPath();
-    g.roundRect(x - W / 2, y - H / 2, W, H, 6 * px);
-    g.fill();
-    g.stroke();
-    g.textBaseline = "middle";
-    g.textAlign = "left";
-    g.fillStyle = "#fff2e6";
-    g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
-    g.fillText(t1, x - W / 2 + 10 * px, y + 1 * px);
-    g.fillStyle = "#ffb070";
-    g.font = `bold ${Math.round(15 * px)}px Georgia, serif`;
-    g.fillText(t2, x + W / 2 - 10 * px - w2, y + 1 * px);
-    g.restore();
+    if (f) dessinerSurprise(g, ...versEcran(f.x, f.y), (now - s.t0) / 1000);
   }
 }
 
@@ -7296,13 +7336,13 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     g.fill();
     g.stroke();
     // hors du cadre aussi : la flèche du bord dit quel lieu elle montre
-    etiquette = jeu.mode === "libre" && ctf !== null && map.selected !== ctf ? [ctf, dedans ? sx : px, dedans ? sy : py + 12] : null;
+    etiquette = ctf !== null && map.selected !== ctf ? [ctf, dedans ? sx : px, dedans ? sy : py + 12] : null;
   }
   g.restore();
   if (etiquette) etiquetteCible(g, ...etiquette);
 }
 
-/** Parties libres : ce qu'il reste à faire tout de suite sur la case de l'objectif, écrit sous le chevron avec son nom. */
+/** Ce qu'il reste à faire tout de suite sur la case de l'objectif, écrit sous le chevron avec son nom (campagne aussi, D460). */
 function etapeCible(id: number): string {
   const o = SC.objectifs[jeu.objectif];
   const type = ((o ? o.mesure : SC.objectif_final_mesure) as MesureCible | undefined)?.type;
@@ -7311,7 +7351,10 @@ function etapeCible(id: number): string {
     if (a && bandeVisee(a) === undefined) return tr("L'ennemi arrivera par ici");
     return tr(map.hidden.has(id) ? "La bande à détruire est ici, dans la brume" : "La bande à détruire est ici");
   }
-  if (type === "attaque_detruite") return tr("Battez la bande qui attaque");
+  if (jeu.mode === "campagne") {
+    const geste = gesteCampagne(type, { cachee: map.hidden.has(id), escouade: jeu.escouades.some((e) => e.tuile === id && e.vers === undefined) });
+    if (geste !== null) return geste && tr(geste);
+  }
   if (map.hidden.has(id)) return map.explorable(id) ? tr("Explorez cette région") : tr("Explorez jusqu'ici");
   if (map.statuts.get(id) === "possede") return (jeu.contestees ?? []).includes(id) ? tr("Battez la bande sur votre région") : "";
   if (type === "lieu") return "";
@@ -7762,7 +7805,6 @@ const GLISSE_MAX = 120;
 /** Passe « brume » des bandes : ombres qui rôdent, bandes visibles sous les nuages (C521) et leurs flèches, « z z z ». */
 function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonces: AnnonceBande[], t: number, px: number, jour: number): void {
   dessinerElementsScenario(g, px, t);
-  dessinerSurprises(g, px);
   ombresBandes(g, liste, t);
   for (const an of annonces) if (liste.some((d) => d.b === an.b && (d.ombre || d.nuage))) dessinerAnnonce(g, an.b, an.ch, jour);
   // C562 bis : une bande en marche dont le porteur est déjà sur une case découverte reste en couleur
@@ -8875,6 +8917,10 @@ function startMap(): void {
     offerte: (t) => t.ligne !== "age" && jeu.offert("recherche"),
     cases: () => (jeu.infini ? 999 : jeu.casesPossedees),
     maladie: () => !!jeu.maladie,
+    gainLigne: (t) => {
+      const bat = t.niveau > 1 ? Object.values(BATIMENT_RESSOURCE).find((b) => b.id === LIGNES_ENTIERES[t.ligne]) : undefined;
+      return bat ? apercuLigne(jeu, bat, t.niveau) : null;
+    },
   });
   arbre.bloquees = jeu.mode === "libre" ? {} : blocagesScenario();
   // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources), rang des escouades (Troupes I à III), moulin
@@ -8911,6 +8957,7 @@ function startMap(): void {
       bug: (texte: string, ou: string) => stats.message("bug", { ...etiquetteJeu(), texte, ou, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, ecran: Math.round(Math.max(innerWidth, innerHeight)), lang: getLang() }),
       avis: (note: number, texte: string) => stats.message("avis", { ...etiquetteJeu(), note, texte, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, issue: jeu.victoire ? "victoire" : "defaite" }),
     },
+    defaite: (cause) => analyserDefaite(cause, dev.actif("peur") ? jeu.causesPeur() : [], jeu.causesMorts),
     stats: () => ({
       succes: jeu.succesGagnes ?? [],
       place: place(jeu.note, !!jeu.victoire, stats.compare() ? reperes : {}),

@@ -21,7 +21,7 @@ import { normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
 import { brancherStats, CSS_FIN_STATS, chiffresHtml, choixFinHtml, jaugeFinHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
-import { CSS_PAGE_FIN, milieuHtml } from "./page_fin";
+import { analyseHtml, CSS_PAGE_FIN, milieuHtml } from "./page_fin";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
 import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml, ouvrirSucces } from "./menusucces";
 import type { ProfilSucces } from "../core/succes";
@@ -36,6 +36,7 @@ import { DecorMenu } from "./decor";
 import { CSS_REGENTS, choixRegentHtml, ouvrirFicheRegent } from "./regents";
 import { PACK_REGENTS, type RegentId } from "../data/regents";
 import { PICTO_ARCHERS, PICTO_CARTES, PICTO_CHAPITRES, PICTO_DECOR, PICTO_MANDRAGORE } from "../render/sprites/boutique_pictos";
+import type { AnalyseDefaite } from "../core/conseil_defaite";
 import { adminActif, adminHtml, autreGraine, brancherEntreeAdmin, CSS_ADMIN, reglerAdmin, titreGraine } from "./admin";
 
 declare const __VERSION__: string;
@@ -64,6 +65,8 @@ export interface ActionsMenu {
   resume(): { mode: "campagne" | "libre"; mission: number; date: string; finie?: boolean; suivante?: number };
   sauver(): void;
   stats(): StatsFin;
+  /** D460, n° 6 : ce qui a causé la défaite, et un conseil. */
+  defaite(cause: string): AnalyseDefaite;
   /** Qualité visuelle Économe (densité 1, brouillard vivant, voiles et éclaircies coupés, 30 i/s) ou Maximale. */
   qualite(econome: boolean): void;
   /** Taille du texte : coefficient lu par les widgets (1 ou 1,15). */
@@ -1104,7 +1107,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       // C283, D412 : cinq villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
     const avis = `<div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>`;
-    return `<div class="fin parch pf${f.victoire ? "" : " def"}">${ongletsHtml(!!s.partie.morale)}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    return `<div class="fin parch pf${f.victoire ? "" : " def"}">${ongletsHtml(!!s.partie.morale)}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>${f.victoire ? "" : analyseHtml(this.actions.defaite(f.cause))}`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
 ${milieuHtml(chiffresHtml(s.partie), jaugeFinHtml(s.partie.morale), placesHtml(s.succes), avis)}
 ${choixFinHtml(s.partie.morale)}

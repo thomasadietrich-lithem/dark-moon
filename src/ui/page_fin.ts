@@ -3,6 +3,9 @@
  * Même parchemin et mêmes éléments ; au milieu, les chiffres et la jauge à gauche, les succès et l'avis à droite.
  * Image validée : claude/maquettes_menus/d413/page_fin_v4_*.png. La lecture d'un succès dans le menu garde sa taille.
  */
+import { tr } from "../i18n/i18n";
+import type { AnalyseDefaite } from "../core/conseil_defaite";
+
 export const CSS_PAGE_FIN = `
 .m5 .fin.parch.pf,.m5 .fin.parch.pf.stat,.m5 .fin.parch.pf:not(.stat){box-sizing:border-box;width:830px;height:380px;padding:9px 25px 12px;gap:6px;justify-content:space-between}
 .m5 .fin.pf .st-og,.m5 .fin.parch.pf:not(.stat) .st-og,.m5 .fin.pf.stat .st-og{font-size:20px;top:6px;opacity:1}
@@ -58,7 +61,22 @@ export const CSS_PAGE_FIN = `
 .m5 .fin.pf .stf{flex:1;justify-content:space-evenly}
 .m5 .pf .stf .crb svg{width:100%;height:auto}
 .m5 .pf .stf .pil button,.m5 .pf .stf .leg{font-size:15px}.m5 .pf .stf .chf b{font-size:23px}.m5 .pf .stf .chf span{font-size:14.5px}.m5 .pf .stf .tit{font-size:16px}.m5 .pf .stf .rec div{font-size:18px}
+.m5 .fin.parch.pf.def>.cause{font-size:21px;line-height:1.15}
+.m5 .pf .ana{display:flex;flex-direction:column;align-items:center;gap:6px;color:#2a1f16}
+.m5 .pf .ana div{display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}
+.m5 .pf .ana .l{font:17px/1 'IM Fell English SC',Georgia,serif;color:#5a4128;margin-right:4px}
+.m5 .pf .ana div span+span{padding:1px 11px 2px;border:1px solid rgba(142,34,25,.45);border-radius:14px;background:rgba(142,34,25,.08);font-size:17px}
+.m5 .pf .ana b{font-weight:normal;color:#8e2219;margin-left:5px}
+.m5 .pf .ana p{margin:0;font-size:19px;line-height:1.2;border-left:3px solid #c9952f;padding-left:10px;text-wrap:pretty}
+.m5 .pf.def .mid{height:158px}
+.m5 .fin.pf.ecrit .ana{display:none}
 `;
+
+/** D460, n° 6 : ce qui a fait monter la Peur (défaite par la Peur), et un seul conseil. */
+export function analyseHtml(a: AnalyseDefaite): string {
+  const causes = a.causes.length ? `<div><span class="l">${tr("Ce qui l'a fait monter")}</span>${a.causes.map((c) => `<span>${tr(c.cause)}<b>+${c.v}</b></span>`).join("")}</div>` : "";
+  return `<div class="ana">${causes}<p>${tr(a.conseil.texte).replace("{n}", String(a.conseil.n ?? ""))}</p></div>`;
+}
 
 /** Le milieu de la page : chiffres et jauge à gauche, succès et avis à droite. */
 export function milieuHtml(chiffres: string, jauge: string, succes: string, avis: string): string {

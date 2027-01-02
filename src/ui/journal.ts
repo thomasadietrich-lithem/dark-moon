@@ -1,18 +1,22 @@
 /**
  * Fil d'actualité (Thomas, 2026-12-18) : un bouton en bas à gauche ouvre la liste des notifications de la partie,
  * pour en reprendre connaissance : alertes, nouveaux objectifs, astuces et messages. La plus récente en haut.
+ * D460, n° 5 (Thomas, 2027-01-02) : la pastille rouge ne compte que les dangers du moment (src/core/dangers.ts), en tête de
+ * leur colonne avec un bouton « Voir » ; les alertes passées tiennent en une ligne dessous.
  * Lot 2 de l'audit joueur (Thomas, 2026-12-25) : le danger dans sa colonne, le reste regroupé par mois ; la pastille
  * rouge ne compte que les dangers, un point doré signale les autres nouvelles.
  */
 import { tr } from "../i18n/i18n";
 import { htmlPictos, hydrater, imagePicto } from "./pictostexte";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
-import { DANGER_RECENT } from "../data/recompenses";
 
 export type Genre = "alerte" | "objectif" | "astuce" | "info" | "hiver" | "evenement";
 
 interface Entree { genre: Genre; titre: string; texte: string; jour: number; /** Combien de fois. */ fois: number; /** Image à la place du signe du genre (D373). */ picto?: string }
 export const estDanger = (g: Genre): boolean => g === "alerte" || g === "hiver";
+
+/** Un danger du moment, prêt à lire ; `voir` y mène. */
+export interface DangerVu { cle: string; titre: string; texte: string; picto: string; voir?: () => void }
 
 const MAX = 60;
 const PICTO: Record<Genre, string> = { alerte: "!", objectif: "⚑", astuce: "?", info: "•", hiver: "❄", evenement: "◆" };
@@ -24,7 +28,8 @@ export class Journal {
   private bouton = document.createElement("button");
   private panneau = document.createElement("div");
   private liste: Entree[] = [];
-  private dangers = 0;
+  private presents: DangerVu[] = [];
+  private sigPresents = "";
   private autres = 0;
   ouvert = false;
   /** Le joueur a déjà ouvert le fil (l'astuce de la cloche ne revient plus). */
@@ -54,7 +59,13 @@ export class Journal {
 .jnp h4{margin:0;padding:7px 14px 3px;font-weight:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#ffb3a3}
 .jnp .rs h4{color:#ffd678}
 .jnp li.ms{padding:6px 6px 0;font-size:11px;letter-spacing:.06em;color:#ffd678;opacity:.85;border:0}
-.jnp li.passe{opacity:.5}
+.jnp li.vif{background:rgba(224,90,70,.24);border:1px solid rgba(255,140,115,.65);margin:0 0 6px;align-items:center}
+.jnp li.vif .vo{flex:none;font:14px Georgia,serif;color:#ffe9aa;background:rgba(20,14,26,.75);border:1px solid rgba(255,214,120,.6);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer}
+.jnp li.tp{border:0;padding:5px 6px 1px;color:#e8c9bd;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.jnp li.pa{border:0;padding:4px 8px;flex-wrap:wrap;gap:0 8px;justify-content:space-between;font-size:13px;line-height:19px;color:#e8d8cc;opacity:.85;cursor:pointer}
+.jnp li.pa span:last-of-type{opacity:.8}
+.jnp li.pa p{display:none;flex:1 0 100%;margin:0 0 3px;font-size:12.5px;line-height:1.3}
+.jnp li.pa.ou p{display:block}
 .jnp li em{font-style:normal;color:#ffd678;margin-left:6px}
 .jnp ul{flex:1;min-height:0;list-style:none;margin:0;padding:2px 8px 10px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,214,120,.45) transparent}
 .jnp ul::-webkit-scrollbar{width:6px}
@@ -103,8 +114,7 @@ export class Journal {
     if (this.liste.length > MAX) this.liste.length = MAX;
     if (this.ouvert) this.dessiner();
     else {
-      if (estDanger(genre)) this.dangers++;
-      else this.autres++;
+      this.autres++;
       this.majPastille();
     }
   }
@@ -113,17 +123,29 @@ export class Journal {
   retirer(titre: string, texte: string): void {
     const i = this.liste.findIndex((e) => e.titre === titre && e.texte === texte);
     if (i < 0) return;
-    const [e] = this.liste.splice(i, 1);
-    if (estDanger(e.genre)) this.dangers = Math.max(0, this.dangers - 1);
-    else this.autres = Math.max(0, this.autres - 1);
+    this.liste.splice(i, 1);
+    this.autres = Math.max(0, this.autres - 1);
     this.majPastille();
     if (this.ouvert) this.dessiner();
   }
 
   vider(): void {
     this.liste = [];
-    this.dangers = this.autres = 0;
+    this.autres = 0;
+    this.presents = [];
+    this.sigPresents = "";
     this.majPastille();
+    if (this.ouvert) this.dessiner();
+  }
+
+  /** Les dangers du moment, redonnés régulièrement par le jeu ; rien ne se redessine s'ils n'ont pas changé. */
+  enCours(l: DangerVu[]): void {
+    const sig = l.map((d) => `${d.cle}|${d.titre}|${d.texte}`).join("\n");
+    const neuf = l.some((d) => !this.presents.some((p) => p.cle === d.cle));
+    this.presents = l; // « Voir » mène toujours à la position la plus récente
+    if (sig === this.sigPresents) return;
+    this.sigPresents = sig;
+    this.majPastille(neuf);
     if (this.ouvert) this.dessiner();
   }
 
@@ -148,7 +170,7 @@ export class Journal {
     this.ouvert = true;
     this.dejaOuvert = true;
     try { localStorage.setItem("dm_journal_vu", "1"); } catch { /* rien */ }
-    this.dangers = this.autres = 0;
+    this.autres = 0;
     this.majPastille();
     this.dessiner();
     this.panneau.classList.add("on");
@@ -159,31 +181,42 @@ export class Journal {
     this.panneau.classList.remove("on");
   }
 
-  private majPastille(): void {
-    const b = this.bouton.querySelector("b")!;
-    b.textContent = this.dangers > 9 ? "9+" : String(this.dangers);
-    this.bouton.classList.toggle("neuf", this.dangers > 0);
-    this.bouton.classList.toggle("nouv", this.autres > 0);
+  /** `sonner` : un danger vient d'apparaître, la cloche se balance. */
+  private majPastille(sonner = false): void {
+    const n = this.presents.length, c = this.bouton.classList;
+    this.bouton.querySelector("b")!.textContent = n > 9 ? "9+" : String(n);
+    if (sonner && c.contains("neuf")) { c.remove("neuf"); void this.bouton.offsetWidth; }
+    c.toggle("neuf", n > 0);
+    c.toggle("nouv", this.autres > 0);
   }
 
   private dessiner(): void {
     const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const ici = this.jour();
     // C140 puis C165 (Thomas, 2026-12-18) : chaque ligne s'efface, objectifs compris
     const ligne = (e: Entree, i: number): string =>
-      `<li${estDanger(e.genre) && ici - e.jour > DANGER_RECENT ? ' class="passe"' : ""}><i style="color:${COULEUR[e.genre]}" data-pi="${e.picto ?? ""}">${e.picto ? "" : PICTO[e.genre]}</i><div><b>${esc(e.titre)}${e.fois > 1 ? `<em>×${e.fois}</em>` : ""}</b>${e.texte ? htmlPictos(esc(e.texte)) : ""}${estDanger(e.genre) ? `<small>${esc(this.date(e.jour))}</small>` : ""}</div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`;
+      `<li><i style="color:${COULEUR[e.genre]}" data-pi="${e.picto ?? ""}">${e.picto ? "" : PICTO[e.genre]}</i><div><b>${esc(e.titre)}${e.fois > 1 ? `<em>×${e.fois}</em>` : ""}</b>${e.texte ? htmlPictos(esc(e.texte)) : ""}</div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`;
     let mois = "";
-    const danger: string[] = [], reste: string[] = [];
+    const vus = this.presents.map((d) => d.cle);
+    const reste: string[] = [];
+    const danger = this.presents.map((d, i) => `<li class="vif"><i data-pi="${d.picto}"></i><div><b>${esc(d.titre)}</b>${esc(d.texte)}</div>${d.voir ? `<button class="vo" data-v="${i}">${tr("Voir")}</button>` : ""}</li>`);
+    // une alerte dont le danger dure encore est déjà au-dessus
+    const passes = this.liste.filter((e) => estDanger(e.genre) && !this.presents.some((d) => d.titre === e.titre));
+    if (passes.length) {
+      if (danger.length) danger.push(`<li class="tp">${tr("Passés")}</li>`);
+      for (const e of passes) danger.push(`<li class="pa"><span>${esc(e.titre)}${e.fois > 1 ? ` ×${e.fois}` : ""}</span><span>${esc(this.date(e.jour))}</span>${e.texte ? `<p>${htmlPictos(esc(e.texte))}</p>` : ""}</li>`);
+    }
     this.liste.forEach((e, i) => {
-      if (estDanger(e.genre)) { danger.push(ligne(e, i)); return; }
+      if (estDanger(e.genre)) return;
       const m = this.mois(e.jour);
       if (m !== mois) reste.push(`<li class="ms">${esc(mois = m)}</li>`);
       reste.push(ligne(e, i));
     });
     const colonne = (cls: string, titre: string, l: string[], vide: string): string =>
       `<section class="${cls}"><h4>${titre}</h4>${l.length ? `<ul>${l.join("")}</ul>` : (vide ? `<div class="vide">${vide}</div>` : "")}</section>`;
-    this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">${CROIX}</button><div class="cols">${colonne("dg", tr("Dangers"), danger, "") /* D337 (Thomas, 30/12) : plus de « Aucun danger. », rien à la place */}${colonne("rs", tr("Nouvelles"), reste, tr("Rien pour l'instant."))}</div>`;
+    const haut = Array.from(this.panneau.querySelectorAll("ul")).map((u) => u.scrollTop);
+    this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">${CROIX}</button><div class="cols">${colonne("dg", tr(this.presents.length ? "Dangers en ce moment" : passes.length ? "Dangers passés" : "Dangers"), danger, "") /* D337 (Thomas, 30/12) : plus de « Aucun danger. », rien à la place */}${colonne("rs", tr("Nouvelles"), reste, tr("Rien pour l'instant."))}</div>`;
     hydrater(this.panneau);
+    this.panneau.querySelectorAll("ul").forEach((u, i) => { u.scrollTop = haut[i] ?? 0; });
     for (const i of Array.from(this.panneau.querySelectorAll<HTMLElement>('i[data-pi]:not([data-pi=""])'))) i.appendChild(imagePicto(i.dataset.pi!, 26));
     for (const b of Array.from(this.panneau.querySelectorAll<HTMLButtonElement>(".ef"))) {
       b.onclick = (e: MouseEvent) => {
@@ -192,6 +225,14 @@ export class Journal {
         this.dessiner();
       };
     }
+    for (const b of Array.from(this.panneau.querySelectorAll<HTMLButtonElement>(".vo"))) b.onclick = (e) => {
+      e.stopPropagation();
+      const cle = vus[Number(b.dataset.v)];
+      this.fermer();
+      this.presents.find((d) => d.cle === cle)?.voir?.();
+    };
+    // une ligne passée se déplie pour relire son texte
+    for (const l of Array.from(this.panneau.querySelectorAll<HTMLElement>(".pa"))) l.onclick = (e) => { e.stopPropagation(); l.classList.toggle("ou"); };
     (this.panneau.querySelector(".x") as HTMLButtonElement).onclick = (e) => {
       e.stopPropagation();
       this.fermer();
