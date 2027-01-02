@@ -24,6 +24,8 @@ export interface EtatMaladie {
   remedes: number;
   /** Remèdes préparés depuis le début du chapitre. */
   produits: number;
+  /** Ceux d'avant l'objectif en cours. */
+  produitsAvant?: number;
   /** Régions soignées, avec le jour du dernier soin. */
   soignees: Record<number, number>;
   /** Fruits qui restent sur chaque lande à mandragore. */
@@ -69,6 +71,8 @@ export interface ReglageMaladie {
   apparitions?: { premier: number; tousLes: [number, number]; max: number };
   /** Progression du mal dans ce chapitre (D306 : crescendo au fil de la campagne) : jours entre deux morts, entre deux contagions ; 0 = jamais. `max` : régions du joueur malades en même temps, au-delà le mal n'en gagne plus. */
   rythme?: { mort: number; contagion: number; max?: number };
+  /** Le mal ne dépasse jamais la moitié de vos régions bâties (D444, règle 6). */
+  moitie?: boolean;
   /** Landes où une Herboristerie travaille déjà au départ. */
   cueillettes?: number[];
   /** Durée du remède dès le début du chapitre (après le jour des rechutes) ; absente : tout le chapitre. */
@@ -131,6 +135,8 @@ export interface ContexteMaladie {
   rythme?: ReglageMaladie["rythme"];
   alea: () => number;
   apparitions?: ReglageMaladie["apparitions"];
+  /** Régions du joueur malades en même temps, au plus, si le chapitre le limite à la moitié de ses régions bâties. */
+  plafond?: number;
   /** Régions où le mal peut apparaître de lui-même. */
   candidates: () => number[];
   /** La maison de soins, debout, touche cette région : ses malades y sont soignés, plus personne n'y meurt. */
@@ -184,7 +190,7 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
     }
     while (contagion > 0 && age >= contagion * (inf.contagions + 1)) {
       inf.contagions++;
-      if (nosMalades(m, c.aNous) >= (c.rythme?.max ?? Infinity)) continue;
+      if (nosMalades(m, c.aNous) >= Math.min(c.rythme?.max ?? Infinity, c.plafond ?? Infinity)) continue;
       const saines = c.voisins(id).filter((v) => c.aNous(v) && peutTomber(m, v, jour, c));
       if (!saines.length) continue;
       const v = saines[Math.floor(c.alea() * saines.length)];
@@ -197,7 +203,7 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
   const ap = c.apparitions;
   if (ap && m.prochaine !== undefined && jour >= m.prochaine) {
     m.prochaine = jour + ap.tousLes[0] + Math.floor(c.alea() * (ap.tousLes[1] - ap.tousLes[0] + 1));
-    if (nbInfectees(m) < ap.max) {
+    if (nbInfectees(m) < ap.max && nosMalades(m, c.aNous) < (c.plafond ?? Infinity)) {
       const l = c.candidates().filter((id) => peutTomber(m, id, jour, c));
       const id = l[Math.floor(c.alea() * l.length)];
       if (id !== undefined && infecter(m, id, jour, c)) faits.push({ type: "infection", region: id });

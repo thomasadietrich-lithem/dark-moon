@@ -115,6 +115,8 @@ export class RenduMaladie {
   private plant: HTMLCanvasElement | null = null;
   /** D328 : la carte peut changer avec l'île (sans recharger la page) ; on la relit à chaque usage. */
   constructor(private source: () => CarteMaladie) {}
+  /** D441 : ce que l'étiquette d'une région malade dit de plus (lépreux au travail, région méfiante). */
+  precise?: (id: number) => string | undefined;
   private carteVue: CarteMaladie | null = null;
   private get carte(): CarteMaladie {
     const c = this.source();
@@ -340,7 +342,7 @@ export class RenduMaladie {
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k), f = this.carte.fiches[id];
       // D362 (Thomas, 30/12 : « retire le nombre de morts ») : l'étiquette dit seulement « Infectée » ; la tombe « −1 » reste (D309)
-      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, inf.cachee ? tr("Volets fermés") : tr("Infectée"), inf.cachee ? "volets" : "main_tachee");
+      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, inf.cachee ? tr("Volets fermés") : this.precise?.(id) ?? tr("Infectée"), inf.cachee ? "volets" : "main_tachee");
     }
     for (const [k, fin] of Object.entries(m.protegees)) {
       const id = Number(k), f = this.carte.fiches[id];
