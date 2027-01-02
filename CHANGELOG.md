@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.478
+- D441 : Campagne 2, chapitre 6 : les lépreux soignent ceux qui les accusent, et une foule en colère s'arrête sans la combattre (NARRATION)
+- D460 : un ordre refusé dit pourquoi, là où vous touchez ; la cloche montre les dangers du moment ; une défaite explique sa cause ; l'arbre montre les recherches à votre portée et ce qu'elles rapportent
+- D469 : les bandes quittent les lacs au dégel ; une région que vous revendiquez n'est plus infestée par un objectif (TROUPES)
+
 ## 0.0.477
 - D441 : Campagne 2, chapitre 1 : le pont des brigands ne se bloque plus, et le camp du chef se défend pendant qu'on le cherche ; chapitre 2 : partagez le seigle entre trois hameaux, puis choisissez où les charrettes passent la nuit (NARRATION)
 - D465 : Campagne 2 : au chapitre 5, atteignez l'Âge IV et installez un village ailleurs ; au chapitre 7, atteignez l'Âge V et suivez la cloche de Colin (NARRATION)
