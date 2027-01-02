@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 88,
+ "revision": 89,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -1717,7 +1717,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : la Lune Noire",
-     "texte": "Quatre mois après la recherche Armement II, la Lune Noire se lèvera pour trois mois. Vos terres ne produiront plus rien et des squelettes attaqueront : remplissez vos réserves avant. Le calendrier la montre en violet."
+     "texte": "Quatre mois après la recherche Armement II, la Lune Noire se lèvera pour trois mois. Vos terres ne produiront plus rien et des bandes attaqueront de plusieurs côtés à la fois : remplissez vos réserves avant. Le calendrier la montre en violet."
     }
    ],
    "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. »"
@@ -1972,19 +1972,94 @@ export const S05: Scenario = {
  ],
  "plafond_cranes_note": "2026-12-22, fil TROUPES : 2 crânes au plus avant l'objectif 3, puis 3. Au plus 1 bande à la fois avant l'objectif 3, 2 ensuite. 2026-12-24 (audit D42, accord de Thomas) : 4 crânes au plus à partir de l'objectif 4 (après l'âge IV et le fer, l'âge des Armes II) ; vagues finales inchangées.",
  "vagues_finales": {
-  "famille": "morts",
-  "cranes": 2,
-  "ecart_jours": 10,
-  "une_a_la_fois": true,
-  "cotes_differents": true,
-  "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une bande sort dès l'ouverture de la fin, puis une autre 15 jours après la mort de la précédente, jusqu'à ce que le but soit atteint.",
-  "note_flux": "Thomas, 2026-12-24 17 h 11 (D93) : « légèrement augmenter le flux de squelettes sur l'objectif 9 ». 15 → 10 jours, toujours une bande à la fois et 2 crânes.",
-  "ecart_sorties": 15,
   "butin": {
-   "nourriture": 12
+   "nourriture": 4
   },
-  "reveil_jours": 15,
-  "peur_region_perdue": 5
+  "peur_region_perdue": 2,
+  "assauts": [
+   {
+    "jour": 0,
+    "bandes": [
+     {
+      "cranes": 2
+     },
+     {
+      "cranes": 2
+     }
+    ]
+   },
+   {
+    "jour": 14,
+    "bandes": [
+     {
+      "cranes": 3
+     },
+     {
+      "cranes": 3
+     },
+     {
+      "cranes": 2
+     }
+    ]
+   },
+   {
+    "jour": 30,
+    "bandes": [
+     {
+      "cranes": 4
+     },
+     {
+      "cranes": 3
+     },
+     {
+      "cranes": 3
+     }
+    ]
+   },
+   {
+    "jour": 46,
+    "bandes": [
+     {
+      "famille": "engeance",
+      "cranes": 3,
+      "but": "citadelle"
+     },
+     {
+      "cranes": 3
+     },
+     {
+      "cranes": 3
+     }
+    ],
+    "alerte": {
+     "titre": "Un monstre approche",
+     "texte": "Un monstre de la brume marche sur la citadelle. Réunissez vos escouades pour l'arrêter."
+    }
+   },
+   {
+    "jour": 62,
+    "bandes": [
+     {
+      "famille": "engeance",
+      "cranes": 3,
+      "but": "citadelle"
+     },
+     {
+      "cranes": 4
+     },
+     {
+      "cranes": 3
+     },
+     {
+      "cranes": 3
+     }
+    ],
+    "alerte": {
+     "titre": "Le dernier assaut",
+     "texte": "Un second monstre et des bandes de squelettes attaquent ensemble. Gardez d'abord la citadelle."
+    }
+   }
+  ]
  },
  "cadence": {
   "corps_max": 2,

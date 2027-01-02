@@ -39,6 +39,7 @@ function evInfluence(id: string) {
 import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { EV_GENERIQUES } from "./data/scenarios/generiques";
 import { EV_PRODUCTION } from "./data/scenarios/production";
+import { assautDu, bandesDe, sortieAssaut, type Assaut } from "./core/assauts_noire";
 import { compteursDus } from "./core/compteurs";
 import { choixForce, moralite, valeurMorale, type ChoixMoral } from "./core/moralite";
 import { EV_RESERVES } from "./data/scenarios/reserves_hautes";
@@ -4279,6 +4280,36 @@ function finNoire(): number | null {
   const m = SC.objectif_final_mesure as { type?: string; jours?: number } | undefined;
   return m?.type === "survivre_lune" && noireCourante ? noireCourante.jour + (m.jours ?? 120) : null;
 }
+/** D468 : lance l'assaut de la Lune Noire dont le jour est venu, une bande par côté. */
+function lancerAssaut(plan: readonly Assaut[], v: NonNullable<Jeu["vagueFin"]>, jourLune: number): void {
+  const B = jeu.bataille, i = assautDu(plan, v.assauts ?? 0, jourLune);
+  if (i < 0) return;
+  v.assauts = i + 1;
+  const faites: number[] = [];
+  const dist = (a: number, b: number): number => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y);
+  const gardes = (t: number): number => jeu.escouades.filter((e) => e.tuile === t || map.voisinsTerre(t).includes(e.tuile)).length;
+  const nos = new Set([...map.statuts].filter(([id, st]) => st === "possede" && !map.caseDEau(id)).map(([id]) => id));
+  for (const d of bandesDe(plan[i], jeu.escouades.length, B.bandes.filter((x) => x.assaut && x.pv > 0).length)) {
+    const libre = (id: number): boolean => !map.fermees.has(id) && !map.caseDEau(id) && !B.bandes.some((x) => x.pv > 0 && (x.tuile === id || x.vers === id));
+    let cands = map.fiches.map((f) => f.id).filter((id) => !map.statuts.get(id) && libre(id) && map.voisinsTerre(id).some((u) => nos.has(u)));
+    // plus aucune région libre autour : la bande surgit sur l'une des nôtres, sans escouade, jamais sur la citadelle (D148)
+    if (!cands.length) cands = [...nos].filter((id) => id !== map.citadelle && libre(id) && !jeu.escouades.some((e) => e.tuile === id));
+    const t = sortieAssaut(cands, faites, v.sorties.slice(-3), dist, gardes);
+    if (t === undefined) continue;
+    const b = B.ajouterBande((d.famille ?? "morts") as Famille, d.cranes, t, horloge.jour);
+    b.butFixe = b.assaut = b.presse = true;
+    b.corrompt = false;
+    b.but = d.but ?? "territoire";
+    faites.push(t);
+    v.sorties.push(t);
+    (v.bandes ??= []).push(b.id);
+  }
+  if (!faites.length) return;
+  v.sortie = horloge.jour;
+  jeu.premiereAttaque = true;
+  const a = plan[i].alerte;
+  if (a) journal.ajouter("alerte", tr(a.titre), tr(a.texte));
+}
 /** Bandes sur une région du joueur, ou sur une région qu'elles lui ont prise ; aussi en marche, et même si la région tombée est redevenue libre : sinon la partie se gagnait sans se battre (D438). */
 function bandesSurNosTerres(): Bande[] {
   return jeu.bataille.bandes.filter((b) => b.pv > 0 && !b.gardien && (["possede", "corruption", "corrompu", "isolee"].includes(map.statuts.get(b.tuile) as string) || !!jeu.perdues?.includes(b.tuile)));
@@ -5422,9 +5453,9 @@ function combats(): void {
   // choix durs : un « retour » arrive une seule fois, à son jour, dans la cloche ou dans la fenêtre « Conséquence » (D114)
   if (jeu.echos?.length) majConsequences();
   // s05 rév. 54 (Thomas, 2026-12-22 10 h 21) : vagues finales : pendant la fin, une bande à la fois, la première dès
-  // l'ouverture, puis une autre `ecart_jours` après la mort de la précédente, chaque fois d'un autre côté
+  // l'ouverture ; D468 : remplacées par des assauts à dates fixes (src/core/assauts_noire.ts)
   {
-    const vf = (SC as { vagues_finales?: { famille?: string; cranes?: number; ecart_jours?: number; ecart_sorties?: number; reveil_jours?: number; butin?: Record<string, number> } }).vagues_finales;
+    const vf = (SC as { vagues_finales?: { reveil_jours?: number; butin?: Record<string, number>; assauts?: Assaut[] } }).vagues_finales;
     // D148 (Thomas, 2026-12-26 14 h 48 : « il n'y a aucun assaut, aucune attaque ») : les assauts commencent dès que la
     // Lune Noire se lève, même si l'objectif d'avant n'est pas rempli
     // audit 23/12 (constat 13) : partie gagnée = plus de vagues ni de Peur rendue (recharger rejouait le −4)
@@ -5438,7 +5469,11 @@ function combats(): void {
         enCours.dort = false;
         if (enCours.vers === undefined) enCours.presse = true;
       }
-      if (!vivante && v.bande !== undefined) {
+      // D468 : les bandes des assauts abattues depuis la dernière fois
+      const abattues = (v.bandes ?? []).filter((id) => !B.bandes.some((x) => x.id === id && x.pv > 0));
+      if (abattues.length) v.bandes = v.bandes!.filter((id) => !abattues.includes(id));
+      if (!vivante && v.bande !== undefined) abattues.push(v.bande);
+      for (const _ of abattues) {
         // C559 : chaque bande finale abattue fait redescendre la Peur de 4 de plus que le barème des victoires
         jeu.effrayer(-4, "Victoires");
         v.bande = undefined; v.mort = horloge.jour;
@@ -5448,42 +5483,20 @@ function combats(): void {
             const s = k as Stock;
             jeu.stocks[s] = Math.max(jeu.stocks[s], Math.min(jeu.capacite(s), jeu.stocks[s] + n));
           }
-          journal.ajouter("alerte", tr("Grain repris"), tr("La bande abattue traînait des sacs volés : {n} /f reviennent dans vos réserves.").replace("{n}", String(vf.butin.nourriture ?? 0)));
+          if (!v.grain) journal.ajouter("alerte", tr("Grain repris"), tr("La bande abattue traînait des sacs volés : {n} /f reviennent dans vos réserves.").replace("{n}", String(vf.butin.nourriture ?? 0)));
+          v.grain = true;
         }
       }
       const finN = finNoire();
       // D178 : la durée passée, plus aucun nouvel assaut : il reste à chasser les bandes encore sur nos terres
       const assezDure = finN !== null && horloge.jour >= finN;
-      if (assezDure && !v.dite && bandesSurNosTerres().length) {
+      if (assezDure && !v.dite) {
         v.dite = true;
-        journal.ajouter("alerte", tr("La Lune Noire faiblit"), tr("Chassez les dernières bandes de vos terres, et la lune reviendra."));
+        // D468 : la lune s'en va, les bandes qui restent perdent la moitié de leur vie : la fin ne traîne pas
+        for (const b of B.bandes) if (b.assaut && b.pv > 0) b.pv = Math.min(b.pv, Math.ceil(b.pvMax / 2));
+        if (bandesSurNosTerres().length) journal.ajouter("alerte", tr("La Lune Noire faiblit"), tr("Les dernières bandes perdent leurs forces. Chassez-les de vos terres, et la lune reviendra."));
       }
-      if (!vivante && !assezDure && (v.mort === undefined || horloge.jour >= Math.max(v.mort + (vf.ecart_jours ?? 15), (v.sortie ?? -Infinity) + (vf.ecart_sorties ?? 0)))) {
-        // C559 : à 1 case du territoire, du côté le moins défendu, et loin des sorties d'avant
-        // D172 : jamais un lac, où aucune bande n'attaque : la bande partait alors pour un long détour
-        const nos = new Set([...map.statuts].filter(([id, st]) => st === "possede" && !map.caseDEau(id)).map(([id]) => id));
-        const libre = (id: number) => !map.fermees.has(id) && !map.caseDEau(id) && !B.bandes.some((x) => x.tuile === id);
-        let cands = map.fiches.map((f) => f.id).filter((id) => !map.statuts.get(id) && libre(id) && map.voisinsTerre(id).some((u) => nos.has(u)));
-        // D148 : plus aucune région libre autour de nos terres : la bande surgit sur l'une d'elles, sans escouade, jamais
-        // sur la citadelle ; l'assaut a donc lieu même si tout est revendiqué et purifié
-        if (!cands.length) cands = [...nos].filter((id) => id !== map.citadelle && libre(id) && !jeu.escouades.some((e) => e.tuile === id));
-        const dist = (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y);
-        const loin = (t: number) => v.sorties.length ? Math.min(...v.sorties.map((u) => dist(t, u))) : 0;
-        const gardes = (t: number) => jeu.escouades.filter((e) => e.tuile === t || map.voisinsTerre(t).includes(e.tuile)).length;
-        const score = (t: number) => loin(t) - 200 * gardes(t);
-        const t = cands.sort((p, q) => score(q) - score(p))[0];
-        if (t !== undefined) {
-          const b = B.ajouterBande((vf.famille ?? "morts") as Famille, Math.min(vf.cranes ?? 2, plafondCranes()), t, horloge.jour);
-          b.butFixe = true;
-          b.corrompt = false;
-          b.but = "territoire";
-          b.assaut = b.presse = true;
-          v.bande = b.id;
-          v.sortie = horloge.jour;
-          v.sorties.push(t);
-          jeu.premiereAttaque = true;
-        }
-      }
+      if (vf.assauts && !assezDure && noireCourante) lancerAssaut(vf.assauts, v, horloge.jour - noireCourante.jour);
       // D172 : sous la Lune Noire, les bandes endormies se relèvent une à une et marchent sur nos terres, la plus proche
       // d'abord ; jamais plus de deux bandes d'assaut à la fois
       if (vf.reveil_jours && !assezDure && horloge.jour >= (v.reveil ??= horloge.jour + vf.reveil_jours) && B.bandes.filter((x) => x.assaut && x.pv > 0).length < 2) {

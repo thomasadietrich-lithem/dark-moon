@@ -1964,3 +1964,4 @@ import "./feux_malade.test";
 import "./racine4.test";
 import "./seigle.test";
 import "./village.test";
+import "./assauts_noire.test";
