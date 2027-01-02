@@ -9,11 +9,19 @@ import type { EnvoiEscouade } from "./envoi";
 import type { EtatPiste } from "./piste";
 import type { EtatFamilles } from "./familles";
 import type { EtatNuit } from "./nuit_morts";
+import type { EtatPonts } from "./ponts_gardes";
+import type { EtatVisions } from "./visions";
+import type { EtatMarche } from "./marche";
+import type { EtatFeux } from "./feux";
+import type { EtatMalade } from "./premier_malade";
+import type { EtatRecolte } from "./recolte";
+import type { EtatRoutes } from "./routes_mal";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
 import type { SuiviHautes } from "./reserves_hautes";
 import type { RegentId } from "../data/regents";
+import type { Offres } from "./depart";
 import type { SuccesGagne } from "./succes";
 import { DUREE_ETOILES_MAX, JOURS_REFERENCE_DEFAUT, MORTS_ETOILE, PAS_ETOILE, PEUR_ETOILES } from "../data/temps";
 import { relevesNeufs, type Releves } from "./releves";
@@ -45,8 +53,8 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour" | "etage" | "purification" | "reparation";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { /** D442 : partie pour un choix d'événement ; aucun autre ordre avant son retour. */ envoi?: EnvoiEscouade; /** D27 : escouade de morts relevée par la Fossoyeuse (fragile, sans entretien, hors du maximum). */ mort?: boolean; /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean; /** Marche en cours sur l'eau, comptée à l'arrivée (succès). */ passage?: "barques" | "glace" }
-export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix; /** événement que la fin du chantier appelle (étage de « La tour de trop ») */ appelle?: string }
+export interface Escouade { /** D454 : escouade offerte par le Capitaine (sans entretien au début). */ offerte?: boolean; /** D442 : partie pour un choix d'événement ; aucun autre ordre avant son retour. */ envoi?: EnvoiEscouade; /** D27 : escouade de morts relevée par la Fossoyeuse (fragile, sans entretien, hors du maximum). */ mort?: boolean; /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean; /** Marche en cours sur l'eau, comptée à l'arrivée (succès). */ passage?: "barques" | "glace" }
+export interface Chantier { /** D454 : geste offert par le régent, rendu si on annule. */ offert?: boolean; tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix; /** événement que la fin du chantier appelle (étage de « La tour de trop ») */ appelle?: string }
 
 /**
  * Étoiles de fin de partie (Thomas, 2026-12-17 : « entre 1 et 5 étoiles, argent à or, en fonction du temps et du niveau
@@ -92,6 +100,10 @@ export class Jeu {
   mode: "campagne" | "libre" = "campagne";
   /** D27, D232 : régent choisi au départ (le Gouverneur = règles habituelles). Gardé dans la sauvegarde. */
   regent: RegentId = "gouverneur";
+  /** D454 : gestes encore offerts par le régent (gardés dans la sauvegarde). */
+  offres?: Offres;
+  /** D454 : mois de jeu jusqu'auquel l'escouade du Capitaine ne coûte rien. */
+  soldeOfferteJusqua = 0;
   /** Mission de la campagne (1, 2…) ; prise en main validée par Thomas le 2026-12-18. */
   mission = 1;
   /** Éléments de l'écran allumés pendant la mission (dévoilement) : leur astuce « Nouveau : … » est déjà passée. */
@@ -368,7 +380,7 @@ export class Jeu {
 
   /** Nombre maximum d'escouades à l'âge atteint. */
   maxEscouades(): number {
-    const n = ESCOUADES_PAR_AGE[this.age] ?? 3;
+    const n = Math.max(this.regent === "capitaine" ? 1 : 0, ESCOUADES_PAR_AGE[this.age] ?? 3); // D454 : le Capitaine en a une dès l'âge I
     // D27 : le Vieux Maréchal n'a qu'une escouade
     return this.regle("une_escouade") || this.regent === "marechal" ? Math.min(1, n) : n;
   }
@@ -420,12 +432,20 @@ export class Jeu {
   brigands?: EtatBrigands;
   /** D441 : la piste du camp caché. */
   piste?: EtatPiste;
-  /** Campagne 2, « Le dernier village » : sort du village qui a fixé la fin, familles enfuies, jour où les squelettes sont devant la barrière. */
+  /** Campagne 2, « Le dernier village » : sort du village qui a fixé la fin, familles enfuies. */
   sortFin?: "soignee" | "brulee";
   familles?: EtatFamilles;
-  barriere?: number;
   /** Campagne 2, « Le jour des rechutes » : landes gardées ou volées, sacs repris. */
   racine?: EtatRacine;
+  ponts?: EtatPonts;
+  visions?: EtatVisions;
+  marche?: EtatMarche;
+  feux_corvaux?: EtatFeux;
+  premierMalade?: EtatMalade;
+  /** Campagne 2, « La racine » : récolte de nuit, routes du mal, région rendue à la lande. */
+  recolte?: EtatRecolte;
+  routesMal?: EtatRoutes;
+  sacrifice?: { region: number; depuis: number; finie?: boolean; /** Jours où la jeune racine a été gardée, et la bande qui la vise. */ vu?: number; gardee?: number; assaut?: number; voleurs?: number };
   /** La nuit des morts, et les squelettes installés sur une Herboristerie. */
   nuitMorts?: EtatNuit;
   herboPrise?: Record<number, number>;
@@ -475,7 +495,8 @@ export class Jeu {
   feux: Record<number, { debut: number; duree: number }> = {};
   /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
   enPause(tuile: number): boolean {
-    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.perdues ?? []).includes(tuile) || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile];
+    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.perdues ?? []).includes(tuile) || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile]
+      || !!this.routesMal?.fermees.some((f) => f.loin === tuile) || this.sacrifice?.region === tuile;
   }
   /** D141 : le bâtiment de cette case ne produit pas en ce moment (hiver pour champs et pêcheurs, Lune Noire, pause). */
   caseArretee(tuile: number): boolean {
@@ -648,10 +669,20 @@ export class Jeu {
     return c;
   }
 
+  /** D454 : l'escouade du Capitaine ne coûte rien avant l'âge II, ni pendant les premiers mois. */
+  sansSolde(e: Escouade): boolean {
+    return !!e.offerte && (this.age < 2 || this.moisEnCours < this.soldeOfferteJusqua);
+  }
+
+  /** D454 : reste-t-il un geste offert de cette sorte ? */
+  offert(sorte: keyof Offres): boolean {
+    return (this.offres?.[sorte] ?? 0) > 0;
+  }
+
   /** Entretien mensuel de toutes les escouades (solde et vivres), selon leur rang. */
   entretien(): Prix {
     const u = ENTRETIEN_ESCOUADE[Math.min(2, Math.max(0, this.rangMilitaire))];
-    const n = this.escouades.filter((e) => !e.mort).length, d = this.escouadesDehorsHiver(); // D27 : les morts relevés sont sans entretien
+    const n = this.escouades.filter((e) => !e.mort && !this.sansSolde(e)).length, d = this.escouadesDehorsHiver(); // D27 : les morts relevés sont sans entretien
     const p: Prix = { or: (u.or ?? 0) * n, nourriture: (u.nourriture ?? 0) * n + HIVER_DEHORS.nourriture * d + DEHORS_ESCOUADE.nourriture * this.escouadesDehors() };
     if (d) p.bois = HIVER_DEHORS.bois * d;
     return p;
@@ -940,6 +971,7 @@ export class Jeu {
     if (c.type === "decouverte" && this.pisteurs > 1) c.debut = this.debutParallele(c.debut, c.type, this.pisteurs);
     else if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
     c.prix = { ...prix };
+    if ((c.type === "prise" || c.type === "tour" || c.type === "brasero") && this.offert(c.type)) { c.offert = true; this.offres![c.type]!--; }
     this.chantiers.push(c);
     return true;
   }
@@ -952,6 +984,7 @@ export class Jeu {
     const i = this.chantiers.indexOf(c);
     if (i < 0) return;
     this.chantiers.splice(i, 1);
+    if (c.offert && this.offres && (c.type === "prise" || c.type === "tour" || c.type === "brasero")) this.offres[c.type] = (this.offres[c.type] ?? 0) + 1;
     // tout chantier s'annule désormais, constructions et escouades comprises (Thomas, 2026-12-17 20 h 09)
     const prix = c.prix ?? prixDefaut;
     const POSTE: Record<string, string> = { decouverte: "Explorations", prise: "Revendications", construction: "Constructions", escouade: "Escouades" };

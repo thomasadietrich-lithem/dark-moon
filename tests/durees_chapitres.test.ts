@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CAMPAGNE_2, MISSIONS } from "../src/data/missions";
-import { bloque, jugerDurees, rapportDurees, type Cibles } from "../scripts/robot/durees.mjs";
+import { aRejouer, bloque, jugerDurees, rapportDurees, type Cibles } from "../scripts/robot/durees.mjs";
 import cibles from "../scripts/robot/cibles.json";
 
 const chapitres = [...MISSIONS, ...CAMPAGNE_2].map((s, i) => String(i < MISSIONS.length ? i + 1 : s.mission));
@@ -49,4 +49,11 @@ test("durées : une dérogation s'arrête, ne couvre pas pire, et reste écrite"
   assert.equal(juger([4, 4, 4], d, "0.0.481"), "court");
   assert.match(rapportDurees(jugerDurees(parties(4, 4, 4), ["11"], "moyen", d, "0.0.480"), "moyen", () => "x"), /à dire à Thomas/);
   for (const [m, x] of Object.entries(cibles.derogations as Record<string, Record<string, unknown>>)) for (const k of ["moyen", "habile", "jusqua", "raison", "accord"]) assert.ok(x[k], `dérogation ${m} sans « ${k} »`);
+});
+
+test("durées : un chapitre qui bloque ou qui passe de justesse est rejoué avant d'être jugé", () => {
+  const encore = (...m: number[]) => aRejouer(jugerDurees(parties(...m), ["11"], "moyen", C, "0.0.476")).length;
+  assert.equal(encore(6.1, 6.1, 6.1), 1);
+  assert.equal(encore(5, 5, 5), 1);
+  assert.equal(encore(6.9, 6.9, 6.9), 0);
 });

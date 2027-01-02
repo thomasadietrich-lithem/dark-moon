@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Bataille, type Bande, type UniteAlliee } from "../src/core/combat";
-import { placesDeuxBandes, type Place } from "../src/render/deux_bandes";
+import { placesDeuxBandes, placesPlusieurs, type Place } from "../src/render/deux_bandes";
 
 const carte = { voisins: (i: number) => [i - 1, i + 1].filter((x) => x >= 0 && x < 10), possede: (i: number) => i === 0, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
 const poser = (B: Bataille, t: number, but: number): Bande => Object.assign(B.ajouterBande("brigands", 2, t, 0), { butFixe: true, but: "cible" as const, cible: but, repos: 0, corrompt: false });
@@ -70,4 +70,25 @@ test("une bande qui annonçait son départ rejoint la mêlée si l'on se bat dé
   Object.assign(part, { vers: 5, depart: 1, arrivee: 16 });
   B.avance(1.2, E, 0, carte);
   assert.equal(part.vers, 5);
+});
+
+test("trois bandes ou quatre dans une région se tiennent à l'écart, chacune vers sa sortie (contrôle 0.0.476, chapitre 5)", () => {
+  for (const vers of [[undefined, [-200, 0], [200, 0]], [[0, 200], [5, 200], [-5, 200]], [undefined, undefined, [200, 0], [0, -200]]] as (Place | undefined)[][]) {
+    const L = placesPlusieurs([0, 0], vers, () => true);
+    assert.equal(L.length, vers.length);
+    for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(L[i][0] - L[j][0], (L[i][1] - L[j][1]) * 1.2) >= 45, `${vers.length} bandes : ${L[i]} et ${L[j]}`);
+  }
+  // de l'eau partout à l'est : personne n'y met les pieds
+  const L = placesPlusieurs([0, 0], [undefined, [200, 0], undefined], (x) => x < 40);
+  assert.ok(L.every((p) => p[0] < 40));
+});
+
+test("après un combat, les bandes de trop quittent la région l'une après l'autre (contrôle 0.0.476, chapitre 5)", () => {
+  const B = new Bataille(), etoile = { ...carte, voisins: (i: number) => (i === 4 ? [3, 5, 6] : [4]), possede: () => false };
+  const L = [3, 3, 3].map((c) => Object.assign(B.ajouterBande("morts", c, 4, 0), { butFixe: true, but: "cible" as const, cible: 4, corrompt: false }));
+  for (let j = 1; j < 8; j += 0.1) B.avance(j, [], 0, etoile);
+  const partent = L.filter((b) => b.vers !== undefined).sort((a, b) => a.depart! - b.depart!);
+  assert.equal(partent.length, 2);
+  assert.notEqual(partent[0].vers, partent[1].vers);
+  assert.ok(partent[1].depart! >= (partent[0].depart! + partent[0].arrivee!) / 2 - 0.01);
 });

@@ -6,6 +6,8 @@
 import type { Prises } from "./prises";
 import type { Choix } from "../../src/ui/radial";
 import { ORDRE_C2 } from "../../src/data/campagne2";
+import cibles from "./cibles.json";
+import { Nouveautes } from "./nouveautes";
 
 /** Seuils, au-delà desquels un point est signalé. Hypothèses à corriger avec les retours de Thomas. */
 export const SEUILS_FRUSTRATION = {
@@ -18,8 +20,14 @@ export const SEUILS_FRUSTRATION = {
 const PREMIERE_FOIS: Record<string, number> = { "région infectée": 6, "lande à mandragore": 6, "compteur de remèdes": 6, Herboristerie: 6, "remède qui ne dure pas": 8, "malades cachés": 10 };
 const dejaVu = (nom: string, mission: number): boolean => ORDRE_C2.includes(mission) && ORDRE_C2.indexOf(mission) > ORDRE_C2.indexOf(PREMIERE_FOIS[nom] ?? mission);
 
-/** Ce qui bloque la mise en ligne (D444, trois règles) ; le reste de `points` est à relire. */
+/** Ce qui bloque la mise en ligne (D444) ; le reste de `points` est à relire. */
 export interface Grave { regle: string; titre: string; detail: string }
+/** Règle 6 (D444, accord de Thomas) : trop de régions malades. Une règle qui « attend » ne bloque pas. La règle 5 se juge entre chapitres, dans durees.mjs. */
+export function gravesSeuils(pirePart: number, p: { max: number; attend?: string } = cibles.frustration.part_malades): Grave[] {
+  const l: Grave[] = [];
+  if (!p.attend && pirePart > p.max) l.push({ regle: "trop_de_malades", titre: "Trop de régions bâties malades en même temps", detail: `${Math.round(pirePart * 100)} % pour ${p.max * 100} % au plus.` });
+  return l;
+}
 export interface Mort { jour: number; cause: string; n: number; dite: boolean; parade: boolean }
 export interface Frustration {
   premierMort: number | null; morts: Mort[]; mortsMuettes: number; mortsSansParade: number;
@@ -43,13 +51,15 @@ export interface Frustration {
   /** Ressources au compteur, ou régions à nous, que l'âge ne permet pas d'exploiter. */
   inutiles: string[];
   points: string[]; graves: Grave[];
+  /** Tout ce que la partie a montré, avec son premier jour (nouveautes.ts). */
+  vus: Record<string, number>;
 }
 
 const mots = (s: string): number => s.replace(/<[^>]+>/g, " ").split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
 const DIT: Record<string, RegExp> = { maladie: /mal des ardents|maladie|malade/i, faim: /faim|famine|nourriture/i, froid: /froid|bois/i };
 
 export class Mesures {
-  private f: Frustration = { premierMort: null, morts: [], mortsMuettes: 0, mortsSansParade: 0, courbe: [], pirePart: 0, infections: [], choix: [], nouveautes: [], objectifsLongs: [], objectifsCaches: [], objectifsRemplis: [], attente: { max: 0, jour: 0 }, fenetres: [], inutiles: [], points: [], graves: [] };
+  private f: Frustration = { premierMort: null, morts: [], mortsMuettes: 0, mortsSansParade: 0, courbe: [], pirePart: 0, infections: [], choix: [], nouveautes: [], objectifsLongs: [], objectifsCaches: [], objectifsRemplis: [], attente: { max: 0, jour: 0 }, fenetres: [], inutiles: [], points: [], graves: [], vus: {} };
   private causes: Record<string, number> = {};
   private objectif: number;
   private ouvertLe = -1e9;
@@ -64,10 +74,13 @@ export class Mesures {
   private fenetre: string | null = null;
   private recents: { m: Mort; jusqua: number }[] = [];
   private pas = 0;
+  private nouveautes: Nouveautes;
   private infecteesDebut: number;
 
   constructor(private p: Prises) {
     this.objectif = p.jeu().objectif;
+    this.nouveautes = new Nouveautes(p);
+    this.f.vus = this.nouveautes.vus;
     this.causes = { ...p.jeu().causesMorts };
     this.infecteesDebut = Object.keys(p.jeu().maladie?.infectees ?? {}).map(Number).filter((r) => this.aNous(r)).length;
     const sc = p.sc() as { recit?: string };
@@ -86,6 +99,7 @@ export class Mesures {
   fenetreOuverte(e: { id?: string; t?: string; tx?: string; o?: unknown[][] }): void {
     const cle = `${e.id ?? e.t}`;
     if (this.fenetre === cle) return;
+    this.nouveautes.fenetre(e, this.jour());
     this.fenetre = cle;
     if (document.querySelector(".objfete") && performance.now() - this.reussi.a < 3000 && !this.f.objectifsCaches.includes(this.reussi.titre)) this.f.objectifsCaches.push(this.reussi.titre);
     const texte = [e.t, e.tx, ...(e.o ?? []).map((o) => String(o[0]))].join(" ");
@@ -123,6 +137,7 @@ export class Mesures {
     this.dort = { or: Math.max(this.dort.or, Math.floor(jeu.stocks.or)), remedes: Math.max(this.dort.remedes, jeu.maladie?.remedes ?? 0) };
     this.maladie(jour);
     this.ressources(jour);
+    this.nouveautes.relever(jour);
   }
 
   private longueur(titre: string, jour: number): void {
@@ -134,7 +149,7 @@ export class Mesures {
   private mourir(cause: string, n: number, jour: number): void {
     const mal = this.p.jeu().maladie;
     // une parade : le joueur a eu, avant la mort, de quoi soigner la région qui tue
-    const parade = cause !== "maladie" || !mal ? true : this.f.infections.filter((x) => x.fin === null).some((x) => x.soin !== null);
+    const parade = cause !== "maladie" || !mal ? true : this.f.infections.filter((x) => x.fin === null).some((x) => x.soin !== null) || !!this.p.jeu().routesMal; // D441 : fermer la route est la parade
     const m: Mort = { jour, cause, n, dite: cause.startsWith("evenement") || (this.p.map().gains as { mort?: boolean }[]).some((g) => g.mort), parade };
     this.f.premierMort ??= jour;
     this.f.morts.push(m);
@@ -179,6 +194,7 @@ export class Mesures {
   }
   private nouveau(nom: string, re: RegExp, jour: number): void {
     if (this.vus.has(nom)) return;
+    this.nouveautes.note(nom, jour);
     this.vus.add(nom);
     const jeu = this.p.jeu();
     if (jeu.mode === "campagne" && dejaVu(nom, jeu.mission ?? 0)) return;
@@ -240,6 +256,7 @@ export class Mesures {
     if (f.mortsSansParade) grave("mort_sans_parade", "Le mal tue avant qu'on puisse soigner", `${f.mortsSansParade} morts sur ${total}.`);
     for (const o of f.objectifsRemplis) grave("rempli_en_s_ouvrant", "Un objectif est réussi dès qu'il s'affiche", `« ${o} ».`);
     for (const o of f.objectifsCaches) grave("reussi_cache", "Un objectif est réussi derrière une fenêtre", `« ${o} ».`);
+    f.graves.push(...gravesSeuils(f.pirePart));
     // l'attente reste à relire : elle compte les jours sans geste du robot, qui peut économiser exprès
     return f;
   }

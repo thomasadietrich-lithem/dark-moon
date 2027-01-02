@@ -20,6 +20,13 @@ export interface MesureGuide {
   camp?: string;
   /** Campagne 2 : régions d'où partent les familles enfuies ; d'où partent les voleurs de racine, et par où ils sortent. */
   departs?: number[]; sorties?: number[]; /** Départ de la famille que des squelettes poursuivent. */ poursuivie?: number;
+  /** Campagne 2, « tenir_ponts » : région où poster l'escouade, région où les malades attendent. */
+  ponts?: { region: number; dehors: number }[];
+  /** « visions » : d'où elles partent (un départ par groupe) et d'où sortent les vraies bandes ; « marche » : départ et but. */
+  visions?: { region: number; vers: number }[][]; vraies?: number[][]; depart?: number; vers?: number;
+  /** « feux » : un côté par nombre de feux ; « premier_malade » : les témoins, et où il peut se cacher. */
+  /** « routes_mal » : d'où part le mal. */ entrees?: number[];
+  cotes?: number[]; temoins?: number[]; cachettes?: { region: number; indices: string[] }[];
   /** D441 : « piege » : région où attendre la bande. */
   depuis?: number;
   /** D432 : « au_choix » : les voies possibles, une seule suffit. */
@@ -78,6 +85,18 @@ export interface EtatGuide {
   /** La nuit des morts : absente tant qu'elle n'est pas venue, sinon où sont ses bandes. */
   nuitMorts?: number[];
   voleurs?: number[];
+  /** Les deux ponts à tenir : ceux que personne ne garde. */
+  pontsVides?: number[];
+  /** Toutes les bandes que voient les guetteurs, vraies ou non : le guide ne dit pas lesquelles. */
+  apparitions?: number[];
+  /** La marche des malades : où poster les soldats pour qu'elle avance vers son but. */
+  pousser?: number[];
+  /** Les témoins pas encore entendus (ou, bien plus tard, la cachette). */
+  temoins?: number[];
+  /** « sacrifice » : régions que le joueur peut rendre à la lande, puis celle qu'il a rendue. */
+  tetesMal?: number[]; aRendre?: number[]; rendue?: number;
+  /** Les trois côtés d'où viennent les squelettes de Corvaux. */
+  cotes?: number[];
   /** D441 : région de ce camp, tant qu'il est debout. */
   regionCamp?: (id: string) => number | undefined;
   /** D432 : régions de la charrette escortée et de la suivante ; `seule` : l'escouade n'est pas avec elle ; `bande` : région à libérer. */
@@ -392,6 +411,25 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     const l = (e.mal?.rechutees ?? []).filter((r) => e.mal!.infectees.includes(r) && !e.mal!.soignee(r));
     return l.some((r) => e.mal!.assez(r)) ? soigner(l, e) : mener(l.length ? l : [e.citadelle], e);
   },
+  // une escouade par pont ; quand les deux sont gardés, rien à faire de plus
+  tenir_ponts: (_, e) => {
+    const l = e.pontsVides ?? [], libres = e.escouades.filter((x) => !x.enMarche);
+    if (!l.length) return rien();
+    return e.choisie !== null ? { ...rien(), cases: l } : e.escouades.length ? { ...rien(), cases: libres.length ? l : [] } : mener(l, e);
+  },
+  visions: (_, e) => mener(e.apparitions ?? [], e),
+  marche: (_, e) => mener(e.pousser ?? [], e),
+  // les trois côtés : c'est au joueur de lire les feux
+  feux: (_, e) => mener(e.cotes ?? [], e),
+  // entre deux nuits : l'escouade près de la lande, ou contre ceux que le cri a réveillés ; les routes : là où est le mal
+  recolte: (m, e) => mener(e.bandes.length ? e.bandes : (m.regions ?? []).slice(0, 1), e),
+  routes_mal: (_, e) => ({ ...rien(), cases: e.tetesMal ?? [] }),
+  sacrifice: (_, e) => {
+    if (e.rendue === undefined) return { ...rien(), chemin: [`${ROUE}[data-picto="mandragore"]`], cases: e.aRendre ?? [] };
+    if (e.bandes.includes(e.rendue)) return mener([e.rendue], e);
+    return e.occupee(e.rendue) || e.mal?.landes.find((l) => l.id === e.rendue)?.cueillette ? mener([e.rendue], e) : { ...rien(), chemin: [`${ROUE}[data-picto="herboristerie"]`], cases: [e.rendue] };
+  },
+  premier_malade: (_, e) => mener(e.temoins ?? [], e),
   garder_landes: (m, e) => mener((m.attaques ?? []).map((a) => e.bande(a)).filter((r): r is number => r !== undefined), e),
   reprendre_racine: (_, e) => mener(e.voleurs ?? [], e),
   piste: (m, e) => { const l = (m.regions ?? []).filter((r) => e.explorable(r)); return { ...rien(), cases: l.length ? l : explorables(e) }; },
@@ -452,8 +490,13 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "peur_sous": return ["braseros"];
     case "escorte": return ["drapeau"];
     case "au_choix": return [...new Set((m.voies ?? []).flatMap((v) => pictosMesure(v.mesure)))];
-    case "familles": return ["population"];
+    case "familles": case "marche": return ["population"];
+    case "visions": case "feux": return ["#crane"];
+    case "recolte": case "sacrifice": return ["mandragore"];
+    case "routes_mal": return ["main_tachee"];
+    case "premier_malade": return ["population"];
     case "nuit_morts": return ["#lune"];
+    case "tenir_ponts": return ["milice"];
     case "garder_landes": case "reprendre_racine": return ["herboristerie"];
     case "raids_chasses": case "piege": case "camp_vide": case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
     case "lune": return ["#lune"];

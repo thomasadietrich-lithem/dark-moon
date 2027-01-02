@@ -43,12 +43,16 @@ export interface EtatMaladie {
   mortRechute?: number;
   /** Jour des rechutes. */
   jourRechute?: number;
+  /** Combien de fois les rechutes sont venues (chapitre 3 : deux vagues). */
+  vagues?: number;
   /** Régions du jour des rechutes (chapitre 3). */
   rechutees: number[];
   /** Villages à barrière qui ont déjà rejoint le royaume : perdus ensuite, ils se reprennent comme une autre région. */
   ouverts?: number[];
   /** Prochaine apparition spontanée du mal. */
   prochaine?: number;
+  /** Région rendue à la lande : part déjà prise par la corruption (0 à 1). */
+  rendues?: Record<number, number>;
   /** Maison de soins brûlée à moitié (chapitre 5) : elle ne sert plus avant sa réparation. */
   maisonAbimee?: boolean;
 }
@@ -259,10 +263,12 @@ export function rechuter(m: EtatMaladie, regions: number[], jour: number, duree:
   for (const [k, fin] of Object.entries(m.protegees)) if (fin >= JAMAIS) m.protegees[Number(k)] = jour + duree;
   for (const id of regions) {
     delete m.protegees[id];
-    m.infectees[id] = { depuis: jour, morts: 0, contagions: 0, trouvee: true };
+    // une région encore malade le reste, depuis le même jour
+    m.infectees[id] = { ...(m.infectees[id] ?? { depuis: jour, morts: 0, contagions: 0 }), trouvee: true };
     delete m.soignees[id];
     delete m.sorts[id];
   }
   m.rechutees = [...regions];
   m.jourRechute = jour;
+  m.vagues = (m.vagues ?? 0) + 1;
 }

@@ -47,6 +47,8 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
   // une partie rapide dure un peu moins que sa référence
   const fin = debut + 0.8 * ((trame && JOURS_REFERENCE_LIBRE[trame]) || JOURS_REFERENCE_DEFAUT);
   const ms = mesures(sc);
+  // D465 : passer à l'Âge V demande dix régions, beaucoup d'or et une longue partie
+  const capitale = ms.some((m) => m.type === "age" && (m.but ?? 1) >= 5);
   // D379 : sur la plaine, le bois est souvent plus loin et les ponts sont rares ; un hiver de plus y fait perdre 6 parties
   // sur 16 au robot débutant, contre 2 sur 24 avec les autres règles
   if ((id === "hiver_long" || id === "partir_hiver") && SANS_HIVER.includes((sc as { ile?: string }).ile ?? "")) return false;
@@ -54,7 +56,7 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
     // sans escouade possible (âge I), les squelettes ne se chassent pas
     case "morts_relevent": return age >= 2;
     // un objectif d'habitants, ou une longue route à relier, demande de s'étendre ; comme un nombre de régions à tenir (D97)
-    case "dix_terres": return !ms.some((m) => m.type === "population" || m.type === "aucune_case_isolee" || m.type === "regions") && terresNecessaires(t, citadelle, sc) <= TERRES_MAX;
+    case "dix_terres": return !capitale && !ms.some((m) => m.type === "population" || m.type === "aucune_case_isolee" || m.type === "regions") && terresNecessaires(t, citadelle, sc) <= TERRES_MAX;
     // tous les braseros d'un grand projet (D68) brûleraient trop de bois : robot, partie bloquée 300 jours
     // ni sur une longue route à relier (D131, audit : braseros le long de la route, Peur à 100)
     case "feu_faim": return age >= 2 && !ms.some((m) => m.type === "aucune_case_isolee" || (m.type === "construit" && m.id === "brasero" && (m.but ?? 1) >= BRASEROS_MIN));
@@ -65,15 +67,16 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
     case "pluies": return fin - debut >= 180;
     // la lune ajoutée doit tomber pendant la partie, pas trop tôt ; les lunes écrites par une intrigue la chasseraient
     // ni sur une longue route à relier : une seule escouade ne tient pas la route contre quatre bandes de plus (D131, robot)
-    case "lunes_rapprochees": return !ms.some((m) => m.type === "aucune_case_isolee") && !(sc as { metteur?: { lunes?: unknown[] } }).metteur?.lunes?.length && lunesEnPlus().some((d) => d >= debut + 45 && d <= fin);
+    case "lunes_rapprochees": return !capitale && !ms.some((m) => m.type === "aucune_case_isolee") && !(sc as { metteur?: { lunes?: unknown[] } }).metteur?.lunes?.length && lunesEnPlus().some((d) => d >= debut + 45 && d <= fin);
     // D330 : une longue route à relier sans rien récolter avant mars : tout le monde mourait de faim dès le jour 45 (robot, 3 parties sur 8)
-    case "partir_hiver": return !ms.some((m) => m.type === "aucune_case_isolee");
+    // D465 : ni à l'Âge IV, où 25 habitants finissent leurs réserves avant mars (robot, défaite au jour 75)
+    case "partir_hiver": return age < 4 && !ms.some((m) => m.type === "aucune_case_isolee");
     case "pas_impot": return !ms.some((m) => m.type === "impots_leves");
     // ni sur une longue route à relier : l'escouade prend quatre des sept habitants, les autres meurent en un mois (31/12, robot)
     case "exode": return !ms.some((m) => m.type === "population" || m.type === "aucune_case_isolee");
     // la deuxième escouade s'ouvre à l'âge IV : la règle ne se sent que dans une partie déjà avancée
     // ni quand l'histoire demande de meilleures troupes (D241, « Le fer des morts »)
-    case "une_escouade": return age >= 3 && !ms.some((m) => m.type === "recherche" && !!m.id?.startsWith("troupes"));
+    case "une_escouade": return age >= 3 && !ms.some((m) => m.type === "escouades" || m.type === "recherche" && !!m.id?.startsWith("troupes"));
     default: return true;
   }
 }
@@ -104,5 +107,5 @@ export function appliquerAuDepart(sc: Scenario, id: IdVariateur): void {
     sc.saisons = { ...(sc.saisons ?? { mode: "normal" }), debut_jour: DEPART_HIVER.jour };
     sc.depart = Object.fromEntries(Object.entries(sc.depart ?? {}).map(([k, v]) => [k, typeof v === "number" && k !== "nourriture" ? Math.round(v * DEPART_HIVER.stocks) : v])) as Scenario["depart"];
   }
-  if (id === "exode") sc.depart = { ...(sc.depart ?? {}), population: Math.round(POPULATION_DEPART * EXODE_PART) } as Scenario["depart"];
+  if (id === "exode") sc.depart = { ...(sc.depart ?? {}), population: Math.round((((sc.depart as Record<string, number> | undefined)?.population) ?? POPULATION_DEPART) * EXODE_PART) } as Scenario["depart"];
 }

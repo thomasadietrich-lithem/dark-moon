@@ -4,6 +4,7 @@
  * jusqu'à la réparation). Code pur : la carte lui donne les régions tenues.
  */
 import type { Evenement } from "../data/scenarios/s01";
+import { prixBatiment, REPARATION, type Batiment, type Stock } from "../data/batiments";
 
 export type EtatProduction = "intacte" | "abimee" | "ruine";
 export interface EffetProduction { etat: EtatProduction; mois?: number }
@@ -11,15 +12,18 @@ export interface EffetProduction { etat: EtatProduction; mois?: number }
 export interface RegionAbimee { etat: "abimee" | "ruine"; fin?: number }
 export type EvProduction = Evenement & { source: string; saisons?: string[] };
 
-/** D284 (Thomas, 2026-12-29 12 h 50 : « la réparation ne devrait pas pouvoir être immédiate », « Faut que le prix de réparation soit très élevé ») ; chiffres du fil EQUILIBRAGE. */
-export const REPARATION: Record<RegionAbimee["etat"], { prix: Record<string, number>; jours: number }> = {
-  abimee: { prix: { or: 40, bois: 15 }, jours: 30 },
-  ruine: { prix: { or: 90, bois: 30, argile: 10 }, jours: 60 },
-};
-/** Jamais payée avec ce que la région produit, ni en briques sans briqueterie en marche : la réparation resterait hors de portée. */
-export function reparation(etat: RegionAbimee["etat"], produit: string | null | undefined, briques: boolean): { prix: Record<string, number>; jours: number } {
-  const { prix, jours } = REPARATION[etat];
-  return { jours, prix: Object.fromEntries(Object.entries(prix).filter(([k]) => k !== produit && (k !== "argile" || briques))) };
+/**
+ * D462 : le prix suit le bâtiment touché (multiple de son prix à son niveau, réglages REPARATION de src/data/batiments.ts).
+ * Jamais payée avec ce que la région produit, ni en briques sans briqueterie en marche : la réparation resterait hors de portée.
+ */
+export function reparation(etat: RegionAbimee["etat"], bat: { id: string; niveau: number; produit: Stock | null } | undefined, briques: boolean): { prix: Record<string, number>; jours: number } {
+  const r = REPARATION[etat];
+  const base: Record<string, number> = bat ? { ...prixBatiment({ id: bat.id, produit: bat.produit } as Batiment, Math.max(1, bat.niveau)) } : { or: 10 };
+  const prix: Record<string, number> = {};
+  for (const [k, v] of Object.entries(base)) if (v) prix[k] = Math.ceil(v * r.mult);
+  if (r.briques) prix.argile = (prix.argile ?? 0) + r.briques;
+  prix.or = Math.max(REPARATION.orMin, prix.or ?? 0);
+  return { jours: r.jours, prix: Object.fromEntries(Object.entries(prix).filter(([k]) => k !== bat?.produit && (k !== "argile" || briques))) };
 }
 /** Pas d'accident pendant les premiers jours d'une partie : il faut une économie à abîmer. */
 export const ACCIDENT_DEBUT = 90;

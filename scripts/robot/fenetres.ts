@@ -112,8 +112,21 @@ export class Fenetres {
     });
   }
 
+  /** D441 : la récolte de nuit. Il arrache tant que la racine d'après ne réveille pas plus de deux crânes (un seul pour un débutant). */
+  private recolter(): boolean {
+    const bs = document.querySelectorAll<HTMLButtonElement>(".rec button");
+    if (bs.length < 2) return false;
+    const d = document.querySelector(".rec .ici"), suivante = (d ? d.nextElementSibling : document.querySelector(".rec .ca div"))?.textContent ?? "";
+    const cranes = Number(/(\d+) cr/.exec(suivante.slice(1))?.[1] ?? 0);
+    if (!bs[0].disabled && (bs[1].disabled || cranes <= 1)) { bs[0].click(); return true; }
+    this.noter(`récolte de nuit : ${document.querySelector(".rec .ti")?.textContent}, ${d?.textContent}`);
+    bs[1].click();
+    return true;
+  }
+
   /** Règle la fenêtre ouverte. Rend vrai tant qu'il y en a une. */
   regler(courant: Evenement | null): boolean {
+    if (this.recolter()) return true;
     const f = this.p.evenement();
     if (!f?.ouvert) return false;
     const bs = Array.from(document.querySelectorAll<HTMLButtonElement>(".evt .bil"));

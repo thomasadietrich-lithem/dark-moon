@@ -44,7 +44,7 @@ Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu
 - **Tirages** (D190) : `npm run controle` lance 18 parties libres depuis le mode admin et l'écran des parties du jour ; la partie et le parchemin doivent être ceux de l'intrigue choisie.
 - **Croisements** (Thomas, 23/12 18 h 06) : `npm run controle` lance aussi des centaines de rencontres entre une escouade et une bande (face à face, case traversée, sens inverse, bande qui entre pendant le départ). Deux troupes qui se touchent sans combat bloquent la mise en ligne ; seul le repli d'un combat engagé est permis. Code : scripts/robot/croisements.mjs.
 
-- **Durée de chaque chapitre (D444)** : `npm run controle:durees` joue chaque chapitre écrit, campagne 2 comprise, trois fois en joueur moyen et trois fois en habile. La durée jugée est celle d'un joueur qui connaît les textes. Sous 85 % de la cible (`connus` dans `cibles.json`), la mise en ligne est bloquée. Un chapitre tout juste écrit sans cible fait échouer `npm test`. Dérogation : `derogations` dans `cibles.json`, accordée par Thomas seulement, avec une version de fin ; elle est écrite dans chaque rapport. On ne rallonge jamais un chapitre par une attente ou un objectif de remplissage. Un chapitre perdu une fois sur trois, sur neuf parties, bloque aussi. Code : durees.mjs.
+- **Durée de chaque chapitre (D444)** : `npm run controle:durees` joue chaque chapitre écrit, campagne 2 comprise, trois fois en joueur moyen et trois fois en habile. La durée jugée est celle d'un joueur qui connaît les textes. Sous 85 % de la cible (`connus` dans `cibles.json`), la mise en ligne est bloquée. Un chapitre tout juste écrit sans cible fait échouer `npm test`. Dérogation : `derogations` dans `cibles.json`, accordée par Thomas seulement, avec une version de fin ; elle est écrite dans chaque rapport. On ne rallonge jamais un chapitre par une attente ou un objectif de remplissage. Un chapitre perdu une fois sur trois, sur neuf parties, bloque aussi. Code : durees.mjs. Un chapitre qui bloquerait, ou qui passe à moins de 7 % du plancher, est rejoué jusqu'à neuf parties avant d'être jugé.
 - **Règles de contenu (D444)** : `tests/regles_thomas.test.ts` refuse les mots interdits par Thomas et tout nouvel objectif de remplissage en campagne.
 - **Campagne 2 (D444)** : `npm run controle:c2` la joue avec les mêmes règles que la campagne 1. Ne pas refaire ici les essais communs (trajets, rencontres, tirages) : le contrôle de la campagne 1 les fait.
 
@@ -56,6 +56,14 @@ mois, le nombre de choix et la longueur de leurs textes, les nouveautés des dix
 objectifs réussis derrière une fenêtre, l'attente sans geste, les ressources montrées avant l'âge qui les exploite. Chaque point
 sort sur une ligne « FRUSTRANT ». Trois règles bloquent (D444, `graves`) : mort sans cause écrite à l'écran, mort du mal avant qu'on
 puisse soigner, objectif réussi dès qu'il s'affiche ou derrière une fenêtre. Les seuils (`SEUILS_FRUSTRATION`) sont des hypothèses.
+
+Trois seuils de plus, acceptés par Thomas le 1er janvier 2027, sont dans `frustration` de `cibles.json`. Plus de trois nouveautés
+dans les dix premiers jours d'un chapitre bloque, dans les deux campagnes : `nouveautes.ts` note tout ce que la partie montre
+(ce que le jeu dévoile, bâtiments, ennemis visibles, genres de fenêtre), et `controle:durees` ne garde que ce qu'aucun chapitre
+plus tôt n'a montré. Il faut donc jouer les chapitres dans l'ordre ; les compteurs visibles dès la première seconde du jeu (or,
+bois, nourriture) ne comptent pas. Une mécanique neuve se compte seule si elle est dans `devoilement` ; sinon l'ajouter dans
+`nouveautes.ts`. Un objectif de plus de 200 jours (médiane du joueur moyen, Lune Noire à part) bloque aussi. Plus de la moitié
+des régions bâties malades en même temps aussi.
 
 Le robot ne voit ni la laideur ni les collisions peintes sur la carte (étiquettes, ponts, couleur des routes, vitesse d'une
 animation) : `telephone.mjs` photographie la partie au format téléphone, et quelqu'un doit regarder ces images.

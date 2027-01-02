@@ -14,7 +14,7 @@ import { controlerCroisements } from "./croisements.mjs";
 import { controlerTirages } from "./tirages.mjs";
 import { controlerReleve } from "./releve.mjs";
 import { controlerCycle } from "./cycle.mjs";
-import { bloque, jugerDurees, PARTIES_SI_DEFAITE, rapportDurees, VICTOIRES_MIN } from "./durees.mjs";
+import { aRejouer, bloque, jugerDurees, nouveautesDebut, mediane, objectifsLongs, PARTIES_SI_DEFAITE, rapportDurees } from "./durees.mjs";
 
 const arg = (nom, defaut) => {
   const i = process.argv.indexOf(`--${nom}`);
@@ -193,10 +193,12 @@ if (controle && DEFAITES_TOLEREES === null && profil !== "immobile") {
     console.log(`Partie ${b.mission} perdue, rejouée ${REPRISES} fois : encore perdue ${b.reperdues} fois`);
   }
 }
-// D444 : trois parties suffisent si elles sont toutes gagnées ; sinon le chapitre est rejoué jusqu'à neuf parties, pour savoir
-// s'il est vraiment trop souvent perdu (le contrôle « honnête » ne voit pas ce que perd un joueur moyen)
+// D444 : trois parties suffisent si elles sont toutes gagnées et loin du plancher ; sinon le chapitre est rejoué jusqu'à neuf
+// parties, pour savoir s'il est vraiment trop perdu, trop court ou trop long (le contrôle « honnête » ne le voit pas)
 if (durees) {
-  await Promise.all(missions.filter((m) => bilans.filter((b) => b.mission === m && b.issue === "victoire").length < VICTOIRES_MIN).map(async (m) => {
+  const cibles = JSON.parse(await readFile("scripts/robot/cibles.json", "utf8")), { version } = JSON.parse(await readFile("package.json", "utf8"));
+  const longs = profil === "moyen" ? objectifsLongs(bilans, missions, cibles.frustration.objectif_long).map((x) => x.mission) : [];
+  await Promise.all([...new Set([...aRejouer(jugerDurees(bilans, missions, profil, cibles, version)), ...longs])].map(async (m) => {
     for (let g = graine0 + graines; g < graine0 + PARTIES_SI_DEFAITE; g++) {
       try { bilans.push(await jouer(m, g)); } catch (e) { console.log(`ÉCHEC mission ${m}, graine ${g} : ${e.message}`); }
     }
@@ -242,11 +244,18 @@ if (durees) {
   const cibles = JSON.parse(await readFile("scripts/robot/cibles.json", "utf8")), { version } = JSON.parse(await readFile("package.json", "utf8"));
   const lignes = jugerDurees(bilans, missions, profil, cibles, version);
   const nom = (m) => cibles.connus?.[m]?.nom ?? `mission ${m}`, graves = bilans.flatMap((b) => (b.frustration?.graves ?? []).map((g) => `- ${nom(b.mission)}, graine ${b.graine} : ${g.titre}. ${g.detail}`));
-  const texte = `${rapportDurees(lignes, profil, nom)}${graves.length ? `\n\n**Ce qui frustre, BLOQUE**\n${[...new Set(graves)].join("\n")}` : ""}`;
+  const longs = profil === "moyen" ? objectifsLongs(bilans, missions, cibles.frustration.objectif_long) : [];
+  const neuf = nouveautesDebut(bilans, missions, cibles.ordre, cibles.frustration.nouveautes);
+  const listeNeuf = neuf.map((x) => `- ${nom(x.mission)} : ${x.juge ? `${x.noms.length}${x.bloque ? ", BLOQUE" : ""}${x.noms.length ? ` (${x.noms.join(", ")})` : ""}` : "pas jugé, il faut jouer aussi les chapitres plus tôt"}`).join("\n");
+  const suivis = Object.entries(cibles.frustration.a_surveiller).map(([cle, note]) => {
+    const [m, id] = cle.split(":"), j = bilans.filter((b) => b.mission === m && b.menace?.[id]).map((b) => b.menace[id].jours);
+    return j.length ? `- ${nom(m)}, « ${id} » : ${Math.round(mediane(j))} jours ici ; ${note}` : "";
+  }).filter(Boolean).join("\n");
+  const texte = `${rapportDurees(lignes, profil, nom)}${graves.length ? `\n\n**Ce qui frustre, BLOQUE**\n${[...new Set(graves)].join("\n")}` : ""}${longs.length ? `\n\n**Objectifs de plus de ${cibles.frustration.objectif_long.max} jours${longs[0].bloque ? ", BLOQUE" : " (à corriger, ne bloque pas encore)"}**\n${longs.map((x) => `- ${nom(x.mission)}, « ${x.id} » : ${Math.round(x.jours)} jours`).join("\n")}` : ""}\n\n**Nouveautés des dix premiers jours, ${cibles.frustration.nouveautes.max} au plus**\n${listeNeuf}${suivis ? `\n\n**À surveiller, ne bloque pas**\n${suivis}` : ""}`;
   mkdirSync(CAPTURES, { recursive: true });
   writeFileSync(`${CAPTURES}/durees_${profil}.md`, `${texte}\n`);
   console.log(`\n${texte}`);
-  if (bloque(lignes) || graves.length) process.exitCode = 1;
+  if (bloque(lignes) || graves.length || longs.some((x) => x.bloque) || neuf.some((x) => x.bloque)) process.exitCode = 1;
 }
 
 if (controle) {

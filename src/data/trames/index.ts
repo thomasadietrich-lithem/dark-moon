@@ -112,10 +112,11 @@ import TOUR from "./tour.json";
 import DETTE from "./dette.json";
 import VILLAGE from "./village.json";
 import FER_MORTS from "./fer_morts.json";
+import NOUVELLE_CAPITALE from "./nouvelle_capitale.json";
 import COMMUNS_JSON from "./communs.json";
 
 /** Trames jouables, dans l'ordre d'ajout. */
-export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU, BOUCHES, PORTE, INSOMNIE, COURSE, PARTAGE, TOUR, DETTE, VILLAGE, FER_MORTS] as unknown as Trame[];
+export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU, BOUCHES, PORTE, INSOMNIE, COURSE, PARTAGE, TOUR, DETTE, VILLAGE, FER_MORTS, NOUVELLE_CAPITALE] as unknown as Trame[];
 
 export const COMMUNS = COMMUNS_JSON as unknown as Communs;
 

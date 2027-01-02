@@ -23,3 +23,6 @@ export const REGARD = {
    *  courbe : creux de la grande courbe (part de la longueur) ; vague : hauteur (unités de carte), nombre sur le fil, vitesse (par s). */
   lien: { courbe: 0.34, respire: 0.1, vague: 9, vagues: 2, vitesse: 0.7, ecart: 5, epaisseur: 2.2, bord: 3.4 },
 };
+
+/** Prix pour revendiquer (Thomas, 2026-12-17) : une escouade postée sur la région lui fait perdre 1 or tous les `joursParOr` jours, jamais sous `plancherOr`. */
+export const PRISE_ESCOUADE = { joursParOr: 3, plancherOr: 3 };

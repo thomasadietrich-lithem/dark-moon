@@ -31,6 +31,10 @@ export class Armee {
   familles: number[] = [];
   /** D432 : région devant la charrette à escorter. */
   escorter: number | null = null;
+  /** D441 : ponts où poster une escouade. */
+  ponts: number[] = [];
+  /** D441 : où se placer pour pousser la marche des malades ; régions à laisser libres. */
+  pousser: number[] = [];
   /** Cases qui portent un foyer allumé. */
   private foyers(): number[] {
     return ((this.p.jeu().foyers ?? []) as { tuile: number; eteint?: boolean }[]).filter((f) => !f.eteint).map((f) => f.tuile);
@@ -128,6 +132,8 @@ export class Armee {
     }
     // D432 : avec la charrette, une région devant ; une bande sur nos terres passe avant, et la charrette attend
     if (this.escorter !== null && !out.some((c) => c.tuile === this.escorter)) out.push({ tuile: this.escorter, bandes: [], poids: 7.5, quoi: "escorter" });
+    for (const id of this.pousser) if (!out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: 7.4, quoi: "pousser la marche" });
+    for (const id of this.ponts) if (!out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: 7.6, quoi: "tenir le pont" });
     for (const id of this.familles) if (!map.hidden.has(id) && !out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: 6.5, quoi: "rattraper une famille" });
     // campagne 2, chapitre 5 : une escouade trouve les malades cachés de la région où elle va
     for (const [k, inf] of Object.entries(jeu.maladie?.infectees ?? {})) {
@@ -232,7 +238,7 @@ export class Armee {
         // (D263 : pareil pour un sol corrompu, sinon une escouade blessée y restait des mois sans se soigner)
         if (vie < VIE_PURIFIER && !c.bandes.length && (c.quoi === "purifier" || this.foyers().includes(c.tuile))) continue;
         if (prises.has(c.tuile) || (c.tuile !== e.tuile && !this.p.atteignable(e.tuile, c.tuile))) continue;
-        const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : c.quoi === "escorter" || c.quoi === "rattraper une famille" ? 1 : vie; // la route est à nous : elle s'y soigne aussi
+        const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : c.quoi === "escorter" || c.quoi === "tenir le pont" || c.quoi === "pousser la marche" || c.quoi === "rattraper une famille" ? 1 : vie; // la route est à nous : elle s'y soigne aussi
         if (reste >= this.profil.prudence * (c.poids >= 9 ? 0.5 : c.poids <= 3 ? 1.6 : 1)) { ordre = c; break; }
       }
       if (ordre) {

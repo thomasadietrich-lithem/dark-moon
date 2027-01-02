@@ -2,13 +2,16 @@
  * Objectifs de la mission : successifs, un seul actif à la fois ; le dernier fait gagner. Les textes viennent du
  * scénario de la mission (src/data/scenarios/s0N.ts).
  */
+import type { EtatPonts } from "../core/ponts_gardes";
+import { feuxFinis } from "../core/feux";
+import { PONTS_GARDES } from "./maladie";
 import { landesReglees, type EtatRacine } from "../core/racine";
 import type { Scenario } from "./scenarios/s01";
 import { mesureDe, type MesureGuide } from "../core/guide";
 
 export interface EtatObjectif {
   /** Campagne 2 (D233) : le mal des ardents (src/ui/maladie.ts, mesures). */
-  mal?: { sains: number; produits: number; cueillettes: number; maison: boolean; soignee(region: number): boolean; sort(region: number): string | undefined; rechutes: number; rechutesSoignees: number };
+  mal?: { sains: number; produits: number; cueillettes: number; maison: boolean; soignee(region: number): boolean; sort(region: number): string | undefined; rechutes: number; rechutesSoignees: number; vagues?: number };
   /** Objectif déjà tenu une fois, même s'il attend encore un événement. */
   tenu?: (id: string) => boolean;
   /** C463 : crânes abattus depuis le début de l'objectif en cours. */
@@ -60,6 +63,16 @@ export interface EtatObjectif {
   /** La nuit des morts : venue, et toutes ses bandes battues. */
   nuitMorts?: { venue: boolean; tenue: boolean };
   racine?: EtatRacine;
+  /** Campagne 2 : vraies bandes battues parmi les visions ; la marche des malades. */
+  visionsBattues?: number;
+  marche?: { finie?: boolean };
+  /** Campagne 2 : nuits où les squelettes ont été arrêtés ; le premier malade. */
+  feux?: { arretees: number; passees: number };
+  /** Campagne 2, « La racine ». */
+  racine4?: { racines: number; joursRoutes: number; rendue?: number; enCours: boolean; plantee: boolean; resteGarde?: number };
+  malade?: { entendus: number[]; indices: string[]; trouve?: boolean };
+  /** Campagne 2 : les deux ponts à tenir. */
+  ponts?: EtatPonts;
   voleurs?: number;
   /** D432 : régions parcourues par la charrette escortée, et ce qui l'arrête. */
   escorte?: { rang: number; arret?: string; perdue?: boolean };
@@ -167,7 +180,7 @@ export const FINAL: Record<string, { but: number; mesure: (e: EtatObjectif) => n
 };
 
 /** Mesures de la campagne 2, pour les objectifs et la fin. */
-function mesureMal(m: { type?: string; but?: number; region?: number; regions?: number[] } | undefined): { but: number; mesure: (e: EtatObjectif) => number } | undefined {
+function mesureMal(m: { type?: string; vague?: number; but?: number; region?: number; regions?: number[] } | undefined): { but: number; mesure: (e: EtatObjectif) => number } | undefined {
   const but = m?.but ?? 1, l = m?.regions ?? [], jusqu = (n: number, f: (e: NonNullable<EtatObjectif["mal"]>) => number) => ({ but: n, mesure: (e: EtatObjectif) => (e.mal ? Math.min(n, f(e.mal)) : 0) });
   switch (m?.type) {
     case "sains": return jusqu(but, (x) => x.sains);
@@ -175,7 +188,8 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
     case "cueillettes": return jusqu(but, (x) => x.cueillettes);
     case "soigner_villages": return jusqu(l.length, (x) => l.filter((r) => x.soignee(r)).length);
     // une région rechutée que le joueur a brûlée ne compte plus parmi les malades
-    case "soigner_rechutes": return jusqu(but, (x) => (x.rechutes ? x.rechutesSoignees + Math.max(0, but - x.rechutes) : 0));
+    // D441 : `vague` 2 = la seconde vague ; avant elle, rien ne compte
+    case "soigner_rechutes": return jusqu(but, (x) => (x.rechutes && (x.vagues ?? 1) >= (m.vague ?? 1) ? x.rechutesSoignees + Math.max(0, but - x.rechutes) : 0));
     case "maison_soins": return jusqu(1, (x) => (x.maison ? 1 : 0));
     case "sort_village": return jusqu(1, (x) => (x.sort(m.region ?? -1) ? 1 : 0));
     default: return undefined;
@@ -184,7 +198,7 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
 
 const ENCORE_PISTE = { fraiche: "Traces fraîches : explorer les régions voisines", ancienne: "Vieilles traces : chercher le camp plus loin", aucune: "Aucune trace ici : chercher le camp ailleurs" };
 /** D425 : mesures du camp de brigands. */
-function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: string; attaques?: string[] }): Pick<Objectif, "but" | "mesure" | "encore"> | undefined {
+function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: string; attaques?: string[] }): Pick<Objectif, "but" | "mesure" | "encore" | "reste"> | undefined {
   const vide = (e: EtatObjectif): boolean => (m?.camp ? (e.campsVides ?? []).includes(m.camp) : !!e.campsVides?.length);
   // D441 : { type: "piege", attaque, depuis } = attirer la bande retranchée, puis la battre ; { type: "piste", camp, regions } = trouver le camp
   if (m?.type === "piege") return { but: 1, mesure: (e) => ((e.attaquesDetruites ?? []).includes(m.attaque ?? "") ? 1 : 0) };
@@ -192,6 +206,14 @@ function mesureCamp(m?: { type?: string; but?: number; camp?: string; attaque?: 
   // campagne 2 : { type: "familles", departs, but }, { type: "garder_landes", attaques }, { type: "reprendre_racine", departs, sorties, but }
   if (m?.type === "familles") { const but = m.but ?? 3; return { but, mesure: (e) => Math.min(but, e.famillesPrises ?? 0) }; }
   if (m?.type === "nuit_morts") return { but: 1, mesure: (e) => (e.nuitMorts?.tenue ? 1 : 0), encore: (e) => (e.nuitMorts?.venue ? null : "La nuit des morts approche : soigner encore, ou placer les escouades") };
+  if (m?.type === "tenir_ponts") return { but: PONTS_GARDES.jours, reste: true, mesure: (e) => Math.floor(Math.min(PONTS_GARDES.jours, e.ponts?.jours ?? 0)), encore: (e) => (e.ponts?.reprend !== undefined ? "Les deux ponts sont passés : d'autres malades arrivent" : null) };
+  if (m?.type === "visions") { const but = m.but ?? 2; return { but, mesure: (e) => Math.min(but, e.visionsBattues ?? 0) }; }
+  if (m?.type === "marche") return { but: 1, mesure: (e) => (e.marche?.finie ? 1 : 0) };
+  if (m?.type === "feux") { const but = m.but ?? 2; return { but, mesure: (e) => (e.feux && feuxFinis(e.feux, but) ? but : e.feux?.arretees ?? 0) }; }
+  if (m?.type === "premier_malade") return { but: 1, mesure: (e) => (e.malade?.trouve ? 1 : 0), encore: (e) => (!e.malade || e.malade.trouve ? null : e.malade.entendus.length ? "Chercher la région qui convient aux indices" : "Envoyer l'escouade chez un témoin") };
+  if (m?.type === "recolte") { const but = m.but ?? 9; return { but, mesure: (e) => Math.min(but, e.racine4?.racines ?? 0), encore: () => "Attendre la prochaine nuit, et battre les squelettes réveillés" }; }
+  if (m?.type === "routes_mal") { const but = m.but ?? 40; return { but, reste: true, mesure: (e) => Math.min(but, e.racine4?.joursRoutes ?? 0) }; }
+  if (m?.type === "sacrifice") return { but: 1, mesure: (e) => (e.racine4?.plantee ? 1 : 0), encore: (e) => (e.racine4?.enCours ? "La corruption gagne la région" : e.racine4?.resteGarde !== undefined ? "Garder la jeune racine sans ennemi sur sa région" : e.racine4?.rendue !== undefined ? "Bâtir une Herboristerie sur la région perdue" : "Choisir la région à perdre") };
   if (m?.type === "garder_landes") { const l = m.attaques ?? []; return { but: l.length, mesure: (e) => landesReglees(e.racine, l) }; }
   if (m?.type === "reprendre_racine") { const but = m.but ?? 1; return { but, mesure: (e) => Math.min(but, e.racine?.reprisDebut === undefined ? 0 : e.racine.repris - e.racine.reprisDebut), encore: (e) => (e.voleurs ? null : "Attendre le retour des voleurs près des landes") }; }
   if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e: EtatObjectif) => (vide(e) ? but : Math.min(but, e.raidsChasses ?? 0)), encore: (e: EtatObjectif) => (e.butinEnRoute ? "Rattraper les voleurs avant qu'ils rentrent au camp" : null) }; }
@@ -281,6 +303,8 @@ export function chargerObjectifs(sc: Scenario): void {
     const regs = mo?.type === "regions" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.possedees) } : undefined;
     // D68 (Thomas, 2026-12-24) : { type: "population", but, par_region } = nombre d'habitants ; chaque région revendiquée en amène
     const pop = mo?.type === "population" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.population) } : undefined;
+    // D465 : { type: "escouades", but } = escouades levées (la troisième s'ouvre à l'Âge V)
+    const esc = mo?.type === "escouades" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.escouades) } : undefined;
     // D97 : { type: "etages", region, but, prix, appelle } et { type: "dette", but }
     const eta = mo?.type === "etages" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.etages ?? 0) } : undefined;
     const det = mo?.type === "dette" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.dettePayee ?? 0) } : undefined;
@@ -296,7 +320,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    const x: Objectif = { id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? camp ?? mesureEscorte(mo as never) ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) };
+    const x: Objectif = { id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? esc ?? rep ?? att ?? camp ?? mesureEscorte(mo as never) ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) };
     // un objectif tenu qui attend un événement reste acquis : l'événement fait souvent retomber la Peur ou les habitants en bonne santé
     if (mo?.type === "sains" || mo?.type === "peur_sous") { const lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
     return x;

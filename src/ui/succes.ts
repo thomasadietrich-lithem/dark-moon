@@ -3,6 +3,8 @@
  * la rangée glisse au-delà ; toucher un succès l'ouvre en grand sur le même parchemin, avec le moins de texte possible.
  */
 import type { SuccesGagne, SuccesVu } from "../core/succes";
+import { regentDuSucces } from "../core/verrous";
+import { PICTO_REGENT } from "../render/sprites/regents_pictos";
 import { CAMPAGNES, PALIERS, SUCCES, type Campagne, type Palier } from "../data/succes";
 import { getLang, tr } from "../i18n/i18n";
 
@@ -41,6 +43,7 @@ export const CSS_SUCCES = `
 .m5 .lit .av{margin-top:12px;font-size:17px}
 .m5 .lit .av div{height:6px;border-radius:3px;background:rgba(90,60,30,.25);margin-top:5px;width:244px;overflow:hidden}
 .m5 .lit .av i{display:block;height:100%;background:#8e2219}
+.m5 .lit .lgain{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:15px;color:#5a3a1e;white-space:nowrap}.m5 .lit .lgain svg{width:30px;height:30px;flex:none}
 .m5 .lit .fl{top:0;bottom:50px}.m5 .lit .fl.p{left:8px}.m5 .lit .fl.n{right:8px}
 .m5 .lit .bas{position:absolute;left:0;right:0;bottom:13px;display:flex;justify-content:center}
 .m5 .lit .pts{position:absolute;left:0;right:0;top:18px;display:flex;gap:7px;justify-content:center}
@@ -118,6 +121,8 @@ function lectureHtml(gagnes: (SuccesGagne | SuccesVu)[], i: number, taille: numb
     const rang = aGagner ? -1 : PALIERS.indexOf(g.palier), but = s.seuils[Math.min(rang + 1, 3)], fait = Math.min(g.fait, but);
     suite = `<div class="crs">${s.seuils.map((n, j) => `<div${j > rang ? ' class="no"' : ""}>${couronne(PALIERS[j])}${nb(n)}</div>`).join("")}</div><div class="av">${nb(fait)} / ${nb(but)}<div><i style="width:${(100 * fait) / but}%"></i></div></div>`;
   }
+  const gain = regentDuSucces(s.id);
+  if (gain) suite += `<div class="lgain">${PICTO_REGENT[gain.regent.id]}<span>${tr(gain.verrou.texte)} : ${tr(gain.regent.nom)}</span></div>`;
   const points = gagnes.length > 1 ? `<div class="pts">${gagnes.map((_, j) => `<i${j === i ? ' class="on"' : ""}></i>`).join("")}</div>` : "";
   return `${points}<div class="g${aGagner ? " gris" : ""}">${jeton(g, taille)}</div><div><h3>${nomDe(g)}</h3><p>${condDe(g)}</p>${suite}</div>`
     + `<button class="fl p" aria-label="${tr("Précédent")}"${i > 0 ? "" : " hidden"}>${FLECHE}</button><button class="fl n" aria-label="${tr("Suivant")}"${i < gagnes.length - 1 ? "" : " hidden"}>${FLECHE}</button>`
