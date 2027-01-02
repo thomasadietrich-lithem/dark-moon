@@ -6,13 +6,13 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const MAISON = 20;
 
 export const S09: Scenario = {
-  id: "s09", revision: 6, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
+  id: "s09", revision: 7, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
   titre: "La maison à l'écart",
   tuile: "Protégez les lépreux que toute la vallée accuse.",
   recit: "Le mal a frappé trois villages le même jour, et la vallée veut un coupable. Elle a choisi les lépreux, qui vivent à l'écart et que personne ne défend.",
   fin_texte: "La guérisseuse Hersende a examiné les onze lépreux, et aucun n'a le mal des ardents. Ils vivent pourtant au milieu des malades : qu'est-ce qui les protège ?",
   depart: { or: 60, bois: 35, nourriture: 45, population: 18, argile: 10 },
-  age_depart: 3, base_depart: { maisons: 2, depot_nourriture: 1, depot_bois: 1 }, recherches_depart: ["herboristerie1", "argiliere1", "lumiere1", "elevage1"], peur_depart: 30, influence_depart: { a: 30, m: 30, c: 30 },
+  age_depart: 4, base_depart: { maisons: 2, depot_nourriture: 1, depot_bois: 1 }, recherches_depart: ["herboristerie1", "argiliere1", "lumiere1", "elevage1"], peur_depart: 30, influence_depart: { a: 30, m: 30, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 456 },
   carte: citadelle("ardents_4", 32),
@@ -21,7 +21,7 @@ export const S09: Scenario = {
   // la citadelle est au bout de la vallée : le chemin des landes est déjà à vous
   cases_depart: [{ region: 21, niveau: 1 }, { region: 22, niveau: 0 }, { region: 31, niveau: 2 }, { region: 24, niveau: 1 }, { region: 23, niveau: 2 }],
   paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [8, 3]], plafond_cranes: [[0, 2], [5, 3]], surprises_max: 2, foyers: [46, 4],
-  recherches_bloquees: { ids: ["age4"] },
+  recherches_bloquees: { ids: ["age5"] },
   maladie: {
     infectees: [{ region: 24 }], landes: [9, 45], remedes: 3, duree_remede: 60,
     maison_soins: { region: MAISON },

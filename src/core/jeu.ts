@@ -15,6 +15,8 @@ import type { EtatMarche } from "./marche";
 import type { EtatFeux } from "./feux";
 import type { EtatMalade } from "./premier_malade";
 import type { EtatRecolte } from "./recolte";
+import type { EtatCamp, EtatPartage } from "./seigle";
+import type { EtatCloche, EtatDemenagement } from "./village";
 import type { EtatRoutes } from "./routes_mal";
 import type { EtatRacine } from "./racine";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
@@ -442,6 +444,12 @@ export class Jeu {
   marche?: EtatMarche;
   feux_corvaux?: EtatFeux;
   premierMalade?: EtatMalade;
+  /** Campagne 2, « La route du seigle » : sacs donnés aux hameaux, et charrettes rangées pour la nuit. */
+  partage?: EtatPartage;
+  /** Campagne 2 : village installé ailleurs ; familles que Colin cherche avec sa cloche. */
+  demenagement?: EtatDemenagement;
+  cloche?: EtatCloche;
+  camp?: EtatCamp;
   /** Campagne 2, « La racine » : récolte de nuit, routes du mal, région rendue à la lande. */
   recolte?: EtatRecolte;
   routesMal?: EtatRoutes;
@@ -496,7 +504,7 @@ export class Jeu {
   /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
   enPause(tuile: number): boolean {
     return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.perdues ?? []).includes(tuile) || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile]
-      || !!this.routesMal?.fermees.some((f) => f.loin === tuile) || this.sacrifice?.region === tuile;
+      || !!this.routesMal?.fermees.some((f) => f.loin === tuile) || this.sacrifice?.region === tuile || (!!this.demenagement && !this.demenagement.finie && this.demenagement.vers === tuile);
   }
   /** D141 : le bâtiment de cette case ne produit pas en ce moment (hiver pour champs et pêcheurs, Lune Noire, pause). */
   caseArretee(tuile: number): boolean {
@@ -1064,7 +1072,7 @@ export class Jeu {
   impotsAuDebut?: number;
   detruitesAuDebut?: { total: number; fam: Partial<Record<string, number>> };
   /** s05 rév. 54 : vagues finales (une bande à la fois) : bande en vie, jour de la mort de la précédente, cases de sortie. */
-  vagueFin?: { bande?: number; mort?: number; sortie?: number; sorties: number[]; /** D172 : jour du prochain réveil d'une bande endormie. */ reveil?: number; /** D178 : l'alerte « chassez les dernières bandes » est passée. */ dite?: boolean };
+  vagueFin?: { /** D468 : assauts déjà partis, bandes vivantes des assauts, alerte du grain déjà dite. */ assauts?: number; bandes?: number[]; grain?: boolean; bande?: number; mort?: number; sortie?: number; sorties: number[]; /** D172 : jour du prochain réveil d'une bande endormie. */ reveil?: number; /** D178 : l'alerte « chassez les dernières bandes » est passée. */ dite?: boolean };
   /** C467 : liste des objectifs de la mission au début de la partie ; si le scénario l'a changée, la sauvegarde repart de zéro. */
   idsObjectifs?: string;
   /** D87 : plus grand numéro de bande déjà compté (chaque nouvelle bande ennemie fait monter la Peur de 1). */
@@ -1182,6 +1190,22 @@ export class Jeu {
     // (sinon il restait à 0 = janvier, et les champs « dormaient » en été au début de la mission 2)
     this.moisEnCours = mois;
     return finis;
+  }
+
+  /**
+   * D461 / D467 : une recherche de niveau améliore d'un coup tous les bâtiments d'un type (id du bâtiment → niveau
+   * acquis). Ne baisse jamais un niveau ; un bâtiment en ruine ou en chantier suit dès qu'il est debout. Rend les régions changées.
+   */
+  monterLignes(niveaux: Record<string, number>): number[] {
+    const changees: number[] = [];
+    for (const [tuile, b] of this.batiments) {
+      const n = niveaux[b.id] ?? 0;
+      if (b.niveau <= 0 || b.niveau >= n) continue;
+      if (n >= 3) this.faits.niveau3++;
+      b.niveau = n;
+      changees.push(tuile);
+    }
+    return changees;
   }
 
   /** Fixe le produit d'un bâtiment au moment de lancer sa construction (pour la production une fois fini). */

@@ -1,15 +1,29 @@
 /** Campagne 2, chapitre 2, « La route du seigle » (D326). Sans maladie. À l'Âge II, pour ne pas reculer d'un âge au chapitre 3. */
 import type { Scenario } from "./s01";
+import type { Camp, Hameau } from "../seigle";
 import { CAMPAGNE, TOUT_OUVERT, citadelle } from "./c2";
 
-/** La route : le grenier du sud, puis les trois régions tenues par les squelettes. */
-const INFESTEES = [43, 44, 46], ROUTE = [42, ...INFESTEES];
+/** La route : le grenier du sud, puis les deux régions tenues par les squelettes, et le bois avant Corvaux. */
+const INFESTEES = [43, 44], ROUTE = [42, ...INFESTEES, 46];
+/** D441 (Thomas, 01/01/2027, « Oui, les deux ») : qui nourrir, et où passer la nuit. Règles : src/core/seigle.ts. */
+const HAMEAUX: Hameau[] = [
+  { region: 41, nom: "Le hameau du pré", garde: [42, 43], rang: 0 },
+  { region: 45, nom: "Le hameau des carriers", garde: [44], rang: 1 },
+  { region: 47, nom: "Le hameau de l'est", garde: [46], rang: 2 },
+];
+const CAMPS: Camp[] = [
+  { region: 42, nom: "Près de vous", note: "et vos champs seront attaqués aussi", hameau: 41, bandes: [{ de: 33, cranes: 2, jour: 0, vise: "camp" }, { de: 16, cranes: 2, jour: 6, vise: "champs" }] },
+  { region: 44, nom: "Sur la route", note: "l'une après l'autre", hameau: 45, bandes: [{ de: 33, cranes: 2, jour: 0, vise: "camp" }, { de: 48, cranes: 1, jour: 9, vise: "camp" }, { de: 33, cranes: 2, jour: 18, vise: "camp" }] },
+  { region: 46, nom: "Au fond du bois", note: "très forte et loin de chez vous", hameau: 47, bandes: [{ de: 48, cranes: 3, jour: 0, vise: "camp" }] },
+];
+
+type Mesure = Scenario["objectifs"][number]["mesure"];
 
 export const S12: Scenario = {
-  id: "s12", revision: 3, campagne: CAMPAGNE, mission: 12, ile: "plaine_3",
+  id: "s12", revision: 4, campagne: CAMPAGNE, mission: 12, ile: "plaine_3",
   titre: "La route du seigle",
   tuile: "Escortez le seigle du duc à travers une plaine infestée.",
-  recit: "Le duc envoie son seigle à Corvaux, où la récolte a manqué, et la neige arrive. La route traverse la plaine, et des squelettes en tiennent trois régions.",
+  recit: "Le duc envoie son seigle à Corvaux, où la récolte a manqué, et la neige arrive. La route traverse la plaine, et des squelettes en tiennent deux régions.",
   fin_texte: "Les charrettes ont laissé le seigle devant la barrière de Corvaux, fermée depuis des mois. De l'autre côté, une femme a crié aux conducteurs de ne pas entrer.",
   depart: { or: 50, bois: 28, nourriture: 38, population: 16, argile: 0 },
   age_depart: 2, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["elevage1", "argiliere1", "lumiere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 25 },
@@ -27,41 +41,38 @@ export const S12: Scenario = {
   objectifs: [
     { id: "escouade", texte: "Former une escouade pour garder la route", categorie: "mil", mesure: { type: "escouades", but: 1 }, action_attendue: "construction" },
     { id: "briqueterie_route", texte: "Bâtir une Briqueterie", categorie: "eco", mesure: { type: "construit", id: "briqueterie", but: 1 }, action_attendue: "construction" },
-    { id: "purifier_route", texte: "Purifier les trois régions infestées de la route", categorie: "ter", mesure: { type: "purifier", regions: INFESTEES }, action_attendue: "combat" },
-    { id: "route", texte: "Tenir les quatre régions de la route", categorie: "ter", mesure: { type: "possede_tous", regions: ROUTE }, action_attendue: "construction" },
+    { id: "purifier_route", texte: "Purifier les deux régions infestées de la route", categorie: "ter", mesure: { type: "purifier", regions: INFESTEES }, action_attendue: "combat" },
+    { id: "partage", texte: "Partager vingt sacs de seigle entre trois hameaux et Corvaux", categorie: "eco", mesure: { type: "partage", hameaux: HAMEAUX } as Mesure, action_attendue: "combat" },
     // D432 (« ok » de Thomas, 01/01/2027) : la charrette avance si l'escouade est avec elle, et les terres sont moins défendues
     { id: "escorte", texte: "Escorter la charrette du duc jusqu'au bout de la route", categorie: "mil", mesure: { type: "escorte", regions: ROUTE }, action_attendue: "combat" },
   ],
-  objectif_final: "Repousser les squelettes venus du nord, puis de l'est",
-  objectif_final_mesure: { type: "attaque_detruite", attaque: "sang_nord", attaques: ["sang_nord", "sang_est"] },
+  objectif_final: "Garder les charrettes jusqu'au matin, là où vous les avez rangées",
+  objectif_final_mesure: { type: "camp_nuit", camps: CAMPS } as Scenario["objectif_final_mesure"],
   objectif_final_action: "combat",
   attaques: [
     { id: "morts_neige", quand: "objectif", objectif: "briqueterie_route", delai_jours: 20, famille: "morts", cranes: 1, tuile: 16, but: "territoire" },
     { id: "harceleurs", quand: "objectif", objectif: "purifier_route", delai_jours: 12, famille: "morts", cranes: 1, tuile: 16, but: "case_ressource" },
     { id: "route_ouverte", quand: "apres_evenement", evenement: "c2_charrette_neige", si_choix: { evenement: "c2_charrette_neige", options: [0] }, delai_jours: 3, famille: "morts", cranes: 2, tuile: 33, but: "territoire" },
-    { id: "retour_route", quand: "objectif", objectif: "route", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
+    { id: "retour_route", quand: "objectif", objectif: "partage", delai_jours: 40, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
     // pendant l'escorte : une bande vise la charrette, une autre vos terres ; une seule escouade doit choisir
     { id: "embuscade", quand: "objectif", objectif: "escorte", delai_jours: 5, famille: "morts", cranes: 2, tuile: 33, but: "escorte", prioritaire: true },
     { id: "maraude", quand: "objectif", objectif: "escorte", delai_jours: 16, famille: "morts", cranes: 1, tuile: 16, but: "case_ressource", prioritaire: true },
-    { id: "sang_nord", quand: "lune_sang", rang: 1, famille: "morts", cranes: 3, tuile: 16, but: "citadelle", prioritaire: true },
-    // le second côté attaque quelques jours après le premier : une seule escouade doit pouvoir traverser la plaine
-    { id: "sang_est", quand: "apres_evenement", evenement: "c2_lune_route", delai_jours: 9, famille: "morts", cranes: 2, tuile: 47, but: "case_ressource", prioritaire: true },
   ] as Scenario["attaques"],
   evenements_cles: [
     { id: "c2_sac_vole", objectif: "briqueterie_route", moment: "debut", delai_jours: 12 },
     // D442 : au premier choix, l'escouade part vraiment (`envoi`), et la bande « route_ouverte » sort pendant ce temps
     // à date fixe, en janvier : il y a toujours de la neige
     { id: "c2_charrette_neige", mois: 3 },
-    { id: "c2_mains_charretier", objectif: "route", moment: "debut", delai_jours: 20 },
+    { id: "c2_mains_charretier", objectif: "partage", moment: "debut", delai_jours: 20 },
   ],
   lunes_sang: [
     {
       rang: 1, id: "c2_lune_route", t: "La lune sur la route", th: "lune", ty: "L", gravure: "ecarlate",
-      tx: "La lune se lève rouge, et les squelettes marchent vers la citadelle. Les conducteurs du duc refusent de passer la nuit sur la route.",
+      tx: "La lune se lève rouge. Les conducteurs du duc ont froid et peur, et ils veulent laisser les charrettes là et rentrer chez eux.",
       o: [
-        ["Abriter les conducteurs dans la citadelle", { nou: 5 }, { p: -1 }, { retour: { jours: [2, 4], texte: "Vous avez abrité les conducteurs dans la citadelle. Au matin, ils ont retrouvé leurs charrettes griffées, mais pas un sac ne manquait." } }],
-        ["Allumer des feux le long de la route", { bois: 8 }, { p: -2 }, { retour: { jours: [2, 4], texte: "Les feux ont brûlé toute la nuit le long de la route. Aucun squelette n'a touché les charrettes." } }],
-        ["Laisser les conducteurs sous leurs charrettes", {}, { p: 2 }, { retour: { jours: [2, 4], ecran: true, texte: "Vous avez laissé les conducteurs sous leurs charrettes. L'un d'eux a été tué, et les autres ont repris la route sans vous saluer." } }],
+        ["Leur porter une soupe chaude", { nou: 5 }, { p: -1 }, { retour: { jours: [12, 18], texte: "Vous avez porté une soupe chaude aux conducteurs. Ils sont tous restés, et aucun n'a dormi." } }],
+        ["Allumer des feux autour des charrettes", { bois: 8 }, { p: -2 }, { retour: { jours: [12, 18], texte: "Les feux ont brûlé toute la nuit autour des charrettes. Les conducteurs sont restés, serrés près des flammes." } }],
+        ["Les enchaîner à leurs charrettes", {}, { p: 2 }, { retour: { jours: [12, 18], ecran: true, texte: "Vous avez enchaîné les conducteurs à leurs charrettes. L'un d'eux s'est coupé un doigt pour se libérer." } }],
       ],
     },
   ] as Scenario["lunes_sang"],
